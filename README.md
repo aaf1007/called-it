@@ -8,7 +8,7 @@ A two-player guessing game for a date. Pick an answer in secret, pass the iPhone
   <img src="Screenshots/Illustrated/10-snack-hunt.png" width="30%" alt="A shared snack hunt with three steps and a no-spend option">
 </p>
 
-[Product requirements](docs/PRD.md) · [MVPs and features](docs/MVPs-and-features.md) · [Full screenshot sequence](Screenshots/Illustrated)
+[Product requirements](docs/PRD.md) · [MVPs and features](docs/MVPs-and-features.md) · [Download the Word guide](docs/Called-It-MVPs-and-Features.docx?raw=true) · [Full screenshot sequence](Screenshots/Illustrated)
 
 ## Play the prototype
 

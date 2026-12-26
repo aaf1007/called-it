@@ -1,21 +1,21 @@
 # Called It MVPs and features
 
-The first MVP is playable. Two people can finish either free date offline on one iPhone. The next decision is whether couples can get to the first reveal in 90 seconds and finish without help. We can answer that before building checkout.
+The first MVP includes two free dates that work offline on one iPhone. Before adding checkout, we’ll test whether couples reach the first reveal within 90 seconds and finish all six questions without help.
 
-This guide tracks the 26 December 2026 build against the [original product requirements](PRD.md). Called It is a working title.
+This guide follows the [26 December 2026 product requirements](PRD.md). Called It is a working title.
 
 ## What each MVP tests
 
 | Stage | Status | Question to answer |
 | --- | --- | --- |
 | MVP 1 · Playable prototype | Built | Can a couple start, pass the phone and finish on their own? |
-| MVP 2 · Commercial pilot | Planned | Will a couple return on another day or pay CA$3.99 for three more dates? |
+| MVP 2 · Commercial pilot | Planned | How many pairs return on another day? How many buy the CA$3.99 pack? |
 | MVP 3 · Anniversary edition | Proposed test | Will one partner pay CA$9.99 to make a date feel personal? |
 | MVP 4 · Return play | Proposed test | Which gives couples a reason to play again, a recap or a prediction for next time? |
 
 ## MVP 1 · The shared phone game
 
-Both games are free. Quick Show appears first. Each illustrated cover starts its own setup in one tap.
+Quick Show appears first. Tap either illustrated cover to set up a free game.
 
 | Date | Time and place | What players do |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ Sam picks sour candy in private and passes the phone. Alex predicts buttery popc
 | M1–M2 | Snack hunt | Agree on a meeting spot. Each partner finds a snack for the other. One keeps the phone. The optional five-minute timer prompts a reunion with no penalty. |
 | M3 | Private votes | Show both items, vote separately and reveal together. Two hits earn the Snack stars badge. The quiz score stays unchanged. Skipping goes to question four. |
 
-**Privacy and recovery.** The lock hides the game during a handoff. Going to the background covers the screen. Closing mid-turn clears private picks and nicknames. Resume restarts the turn from the last committed score. Unfinished games expire after 24 hours or clear on reset or replacement.
+**Privacy and recovery.** The lock and app switcher both hide the game. Closing mid-turn clears private picks and nicknames. Resume restarts that turn from the last committed score. An unfinished game expires after 24 hours or when players reset or replace it.
 
 **Accessibility.** Text identifies a match or miss. Controls have accessibility labels, content scales with Dynamic Type and Reduce Motion suppresses the reveal animation. Players see a warning about spoken answers.
 
@@ -77,7 +77,7 @@ Then recruit 50 couples who start a game. Compare a reaction clip, a Snack Run r
 
 ### Proposed pilot targets
 
-These are proposed minimums for the first cohort. No cohort results have been collected in this build.
+These are minimum targets for the first cohort. We have no results from couples yet.
 
 | Measure | Target | Counting rule |
 | --- | --- | --- |
