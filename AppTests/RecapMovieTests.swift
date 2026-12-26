@@ -32,11 +32,7 @@ final class RecapMovieTests: XCTestCase {
         XCTAssertEqual(duration.seconds, 1.6, accuracy: 0.04)
         // The source has 24 frames hidden before the visible 48 by a QuickTime edit list.
         XCTAssertEqual(try storedFrames(in: output), 48)
-        try await Task.detached(priority: .utility) { [url = files.movie] in
-            let rendered = AVURLAsset(url: url)
-            let tracks = try await rendered.loadTracks(withMediaType: .video)
-            try Self.checkVisibleColours(in: rendered, video: XCTUnwrap(tracks.first))
-        }.value
+        try await checkVisibleColours(in: asset)
     }
 
     func testExportAndSourceAreOnlyReadableByThisUser() async throws {
@@ -90,24 +86,27 @@ final class RecapMovieTests: XCTestCase {
         }
     }
 
-    private static func checkVisibleColours(in asset: AVAsset, video: AVAssetTrack) throws {
-        let reader = try AVAssetReader(asset: asset)
-        let output = AVAssetReaderTrackOutput(
-            track: video,
-            outputSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
-        reader.add(output)
-        XCTAssertTrue(reader.startReading())
-        var frames = 0
-        while let sample = output.copyNextSampleBuffer() {
-            let buffer = try XCTUnwrap(CMSampleBufferGetImageBuffer(sample))
-            CVPixelBufferLockBaseAddress(buffer, .readOnly)
-            defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
-            let pixel = try XCTUnwrap(CVPixelBufferGetBaseAddress(buffer)).assumingMemoryBound(to: UInt8.self)
-            XCTAssertGreaterThan(pixel[1], pixel[2], "Frame \(frames) must be green instead of hidden red.")
-            frames += 1
+    private func checkVisibleColours(in asset: AVAsset) async throws {
+        let frames = AVAssetImageGenerator(asset: asset)
+        frames.requestedTimeToleranceBefore = .zero
+        frames.requestedTimeToleranceAfter = .zero
+        let times = (0..<48).map { CMTime(value: Int64($0), timescale: 30) }
+        let context = try XCTUnwrap(
+            CGContext(
+                data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        )
+        let pixel = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
+        var decoded = 0
+        for await frame in frames.images(for: times) {
+            let image = try frame.image
+            XCTAssertEqual(try frame.actualTime, frame.requestedTime)
+            let patch = try XCTUnwrap(image.cropping(to: CGRect(x: 0, y: 0, width: 4, height: 4)))
+            context.draw(patch, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            XCTAssertGreaterThan(pixel[1], pixel[0], "Frame \(decoded) contains hidden red.")
+            decoded += 1
         }
-        XCTAssertEqual(reader.status, .completed)
-        XCTAssertEqual(frames, 48)
+        XCTAssertEqual(decoded, times.count)
     }
 
     private func storedFrames(in data: Data) throws -> UInt32 {
