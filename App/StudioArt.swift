@@ -1,4 +1,17 @@
+import DateGame
 import SwiftUI
+
+extension Episode {
+    var artwork: ImageResource {
+        switch self {
+        case .quick: .television
+        case .snack: .cart
+        case .order: .bistro
+        case .style: .fittingRoom
+        case .remix: .photoStrip
+        }
+    }
+}
 
 struct Wordmark: View {
     var body: some View {

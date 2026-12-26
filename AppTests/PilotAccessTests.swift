@@ -1,4 +1,5 @@
 import DateGame
+import UIKit
 import XCTest
 @testable import CalledIt
 
@@ -15,6 +16,11 @@ final class PilotAccessTests: XCTestCase {
         XCTAssertEqual(pilot.decks.map(\.id), [.quick, .snack])
         XCTAssertEqual(pilot.pack.map(\.id), [.order, .style, .remix])
         XCTAssertTrue(pilot.pack.allSatisfy { $0.mission != nil && !$0.prompts.isEmpty })
+    }
+
+    func testEveryEpisodeHasItsOwnPrintableScene() {
+        let pictures = Episode.allCases.compactMap { UIImage(resource: $0.artwork).pngData() }
+        XCTAssertEqual(Set(pictures).count, Episode.allCases.count)
     }
 
     func testAccessIsCheckedAgainAfterSetupAndBeforeEveryPaidRestart() throws {

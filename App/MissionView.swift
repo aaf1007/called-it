@@ -7,8 +7,6 @@ struct MissionStyle {
     let ready: String
     let reunited: String
     let background: Color
-    let cardArt: ImageResource
-    let voteArt: ImageResource
 }
 
 extension Episode {
@@ -19,31 +17,33 @@ extension Episode {
             MissionStyle(
                 activity: "a snack hunt", header: "Snack mission",
                 ready: "We have a meeting spot", reunited: "We’re back together",
-                background: .butter, cardArt: .groceries, voteArt: .cart)
+                background: .butter)
         case .order:
             MissionStyle(
                 activity: "an order swap", header: "Order mission",
                 ready: "We have a menu", reunited: "Both orders are ready",
-                background: .apricot, cardArt: .letter, voteArt: .letter)
+                background: Color(hex: 0xFFBCAE))
         case .style:
             MissionStyle(
                 activity: "an outfit swap", header: "Style mission",
                 ready: "We’re ready to style", reunited: "Both outfits are ready",
-                background: .peach, cardArt: .highFive, voteArt: .letter)
+                background: Color(hex: 0xA8E5CE))
         case .remix:
             MissionStyle(
                 activity: "a memory hunt", header: "Memory mission",
                 ready: "We’re ready to hunt", reunited: "We’re back together",
-                background: .butter, cardArt: .television, voteArt: .television)
+                background: Color(hex: 0xB8DFFF))
         }
     }
 }
 
 extension PlayScreen {
     @ViewBuilder func missionView(_ mission: Mission, style: MissionStyle) -> some View {
+        let picture = game.deck.id.artwork
+        let card = MissionCard(mission: mission, artwork: game.deck.id == .snack ? .groceries : picture)
         switch game.phase {
         case .brief:
-            MissionCard(mission: mission, artwork: style.cardArt)
+            card
             Text("Two hits earn a shared badge. Your scores stay the same.")
                 .detail(.subheadline).padding(.top, 6)
             Spacer(minLength: 2)
@@ -55,7 +55,7 @@ extension PlayScreen {
                 ActionButton("Start 5-minute timer", "timer", primary: false) { pilot.send(.startTimer) }
             }
             Spacer(minLength: 2)
-            MissionCard(mission: mission, artwork: style.cardArt)
+            card
             Spacer(minLength: 2)
             ActionButton(style.reunited, "arrow.right") { pilot.send(.reunite) }
         case .firstVote, .secondVote:
@@ -66,7 +66,7 @@ extension PlayScreen {
                 if player == .a { Text(mission.reunion).detail(align: .leading) }
             }
             Spacer(minLength: 2)
-            Illustration(style.voteArt, width: 192)
+            Illustration(picture, width: 192)
             Spacer(minLength: 5)
             ActionButton("Yes, a hit!", "heart.fill") { pilot.send(.vote(true)) }
             ActionButton("Not this time", primary: false) { pilot.send(.vote(false)) }
@@ -78,7 +78,7 @@ extension PlayScreen {
                 Text("Two hits!").titleStyle()
                 Text("You earned the \(mission.badge) badge.").detail()
             } else {
-                Illustration(style.voteArt, width: 240)
+                Illustration(picture, width: 240)
                 Text("Picks revealed").titleStyle()
             }
             Spacer(minLength: 10)

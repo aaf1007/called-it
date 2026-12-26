@@ -47,3 +47,7 @@ draw("Oops", 336, 184) { $0.surprise() }
 draw("Trophy", 336, 234) { $0.trophy() }
 draw("Groceries", 256, 214) { $0.provisions() }
 draw("Medal", 270, 275) { $0.snackMedal() }
+draw("Bistro", 300, 224) { $0.bistro() }
+draw("FittingRoom", 300, 224) { $0.fittingRoom() }
+draw("PhotoStrip", 300, 224) { $0.photoStrip() }
+draw("Keepsake", 300, 224) { $0.keepsake() }

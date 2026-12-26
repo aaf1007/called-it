@@ -110,7 +110,6 @@ private struct GameCover: View {
     private var paint: Color { snack ? .toffee : .grape }
     private var compact: Bool { height < 235 }
     private var title: ImageResource { snack ? .snackType : .showType }
-    private var scene: ImageResource { snack ? .cart : .television }
 
     var body: some View {
         let cut = RoundedRectangle(cornerRadius: 27, style: .continuous)
@@ -122,7 +121,7 @@ private struct GameCover: View {
                     } else {
                         HStack(spacing: 7) {
                             Image(title).resizable().scaledToFit().frame(width: width * 0.36)
-                            Image(scene).resizable().scaledToFit()
+                            Image(deck.id.artwork).resizable().scaledToFit()
                         }
                     }
                     details
@@ -147,7 +146,7 @@ private struct GameCover: View {
                 }
                 .frame(minHeight: height)
                 .background(alignment: .trailing) {
-                    Image(scene).resizable().scaledToFit()
+                    Image(deck.id.artwork).resizable().scaledToFit()
                         .frame(width: width * (compact ? 0.545 : 0.565))
                         .padding(.top, height * 0.135)
                         .padding(.trailing, width * 0.025)
