@@ -9,25 +9,40 @@
 /* Begin PBXBuildFile section */
 		0AEA56A94498DA5474E17DE2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3601710B4E7655B187E6616D /* Assets.xcassets */; };
 		0B99017B35047B7058D4C9F5 /* MissionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB7B118E428940325FA91C1 /* MissionView.swift */; };
+		1E06BF632A50A6C6B5FABADA /* Pilot.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 2ECEAC62E695E9EEE456171A /* Pilot.storekit */; };
 		22F793D55307F0AB616D8609 /* DateGame in Frameworks */ = {isa = PBXBuildFile; productRef = EEAA62EC263B1E0E087A44D7 /* DateGame */; };
 		441059B55DD3D5B47F498488 /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6227DDD453CB9CF09F2A2161 /* Design.swift */; };
 		46EAE186300208D20539009B /* CalledItApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C02685C2BD7768064AD7A6 /* CalledItApp.swift */; };
 		57A64C4794CAE25E7F472469 /* Home.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E2B1E911E2C872821C60028 /* Home.swift */; };
 		71F5A0A13DA87B5D92A4CA05 /* StudioArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4758FB589971E49A6CEEEC9D /* StudioArt.swift */; };
 		722CEE4DCDCE272161C6D8A8 /* Lobby.swift in Sources */ = {isa = PBXBuildFile; fileRef = 918088C10906107BF51714BC /* Lobby.swift */; };
+		76060580177952D042E02045 /* LocalStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A30BD7AF66B20AE58FDA8345 /* LocalStoreTests.swift */; };
 		EB040FEB03E585F717F83E20 /* Pilot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29656B267542BA89116801B3 /* Pilot.swift */; };
 		FB85AA4B4505109924507B09 /* PlayScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E713B489940A0510F0337D /* PlayScreen.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		DB954973DEFA393690694B69 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5BAC97360A172EF0400F9DD1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3C4DB981B120F01021B60E5A;
+			remoteInfo = CalledIt;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		12C02685C2BD7768064AD7A6 /* CalledItApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalledItApp.swift; sourceTree = "<group>"; };
 		29656B267542BA89116801B3 /* Pilot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pilot.swift; sourceTree = "<group>"; };
 		2A036F28F25F5F6A308EA66B /* CalledIt.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CalledIt.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2ECEAC62E695E9EEE456171A /* Pilot.storekit */ = {isa = PBXFileReference; path = Pilot.storekit; sourceTree = "<group>"; };
 		3601710B4E7655B187E6616D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		3E2B1E911E2C872821C60028 /* Home.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Home.swift; sourceTree = "<group>"; };
 		4758FB589971E49A6CEEEC9D /* StudioArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioArt.swift; sourceTree = "<group>"; };
 		6227DDD453CB9CF09F2A2161 /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
 		918088C10906107BF51714BC /* Lobby.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lobby.swift; sourceTree = "<group>"; };
+		92CE3AE55E29137162B00F62 /* CalledItTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CalledItTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A30BD7AF66B20AE58FDA8345 /* LocalStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalStoreTests.swift; sourceTree = "<group>"; };
 		CFB7B118E428940325FA91C1 /* MissionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MissionView.swift; sourceTree = "<group>"; };
 		D9E713B489940A0510F0337D /* PlayScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayScreen.swift; sourceTree = "<group>"; };
 		E0BDC401FEEE0289FF442386 /* called-it */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "called-it"; path = .; sourceTree = SOURCE_ROOT; };
@@ -57,8 +72,18 @@
 			isa = PBXGroup;
 			children = (
 				2A036F28F25F5F6A308EA66B /* CalledIt.app */,
+				92CE3AE55E29137162B00F62 /* CalledItTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		982AA94C0118914730AE1C20 /* AppTests */ = {
+			isa = PBXGroup;
+			children = (
+				A30BD7AF66B20AE58FDA8345 /* LocalStoreTests.swift */,
+				2ECEAC62E695E9EEE456171A /* Pilot.storekit */,
+			);
+			path = AppTests;
 			sourceTree = "<group>";
 		};
 		C02CD55ACB328E0898E2E19B /* App */ = {
@@ -81,6 +106,7 @@
 			isa = PBXGroup;
 			children = (
 				C02CD55ACB328E0898E2E19B /* App */,
+				982AA94C0118914730AE1C20 /* AppTests */,
 				3D9060ECA26F3D1548FE1390 /* Packages */,
 				4924E82592A7F37C7705E206 /* Products */,
 			);
@@ -108,6 +134,25 @@
 			productName = CalledIt;
 			productReference = 2A036F28F25F5F6A308EA66B /* CalledIt.app */;
 			productType = "com.apple.product-type.application";
+		};
+		7CB1099C3B523952310D36BA /* CalledItTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = ACF621227BE4ACFE8A858FF3 /* Build configuration list for PBXNativeTarget "CalledItTests" */;
+			buildPhases = (
+				E5966B82BD397160C1CDB0C3 /* Sources */,
+				8BF336C26862A51CEFC1F2A1 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				97A739EB5F566934826A7AC3 /* PBXTargetDependency */,
+			);
+			name = CalledItTests;
+			packageProductDependencies = (
+			);
+			productName = CalledItTests;
+			productReference = 92CE3AE55E29137162B00F62 /* CalledItTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -138,6 +183,7 @@
 			projectRoot = "";
 			targets = (
 				3C4DB981B120F01021B60E5A /* CalledIt */,
+				7CB1099C3B523952310D36BA /* CalledItTests */,
 			);
 		};
 /* End PBXProject section */
@@ -148,6 +194,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				0AEA56A94498DA5474E17DE2 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8BF336C26862A51CEFC1F2A1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1E06BF632A50A6C6B5FABADA /* Pilot.storekit in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -169,7 +223,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E5966B82BD397160C1CDB0C3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				76060580177952D042E02045 /* LocalStoreTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		97A739EB5F566934826A7AC3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3C4DB981B120F01021B60E5A /* CalledIt */;
+			targetProxy = DB954973DEFA393690694B69 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		253C3A774B693BACF390EA65 /* Release */ = {
@@ -190,6 +260,38 @@
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
+		};
+		7AB1F7160A6CC48500ECCDB2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ca.calledit.pilot.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CalledIt.app/CalledIt";
+			};
+			name = Release;
+		};
+		856092BF4AE89021B8D7335F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ca.calledit.pilot.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CalledIt.app/CalledIt";
+			};
+			name = Debug;
 		};
 		8960A6C191A5A2AB12B5838A /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -343,6 +445,15 @@
 			buildConfigurations = (
 				DCE6401DBEB366BDD63EBF04 /* Debug */,
 				DAF96E6A23E8A463EA92CDC8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		ACF621227BE4ACFE8A858FF3 /* Build configuration list for PBXNativeTarget "CalledItTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				856092BF4AE89021B8D7335F /* Debug */,
+				7AB1F7160A6CC48500ECCDB2 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

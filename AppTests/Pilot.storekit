@@ -1,0 +1,47 @@
+{
+  "identifier": "C7BDB285",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "3.99",
+      "familyShareable": false,
+      "internalID": "0FB62D10",
+      "localizations": [
+        {
+          "description": "Unlock Order for Me, Style Swap and First Date Remix on this phone.",
+          "displayName": "Three more dates",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "ca.calledit.pilot.dates",
+      "referenceName": "Three more dates",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "0FB62D11",
+      "localizations": [
+        {
+          "description": "Create a personal date from six of your memories and selected photos.",
+          "displayName": "Anniversary edition",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "ca.calledit.pilot.anniversary",
+      "referenceName": "Anniversary edition",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "CAN",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

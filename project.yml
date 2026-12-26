@@ -27,8 +27,26 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  CalledItTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: AppTests
+        excludes: ["Pilot.storekit"]
+      - path: AppTests/Pilot.storekit
+        buildPhase: resources
+    dependencies:
+      - target: CalledIt
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ca.calledit.pilot.tests
 schemes:
   CalledIt:
     build:
       targets:
         CalledIt: all
+    run:
+      storeKitConfiguration: AppTests/Pilot.storekit
+    test:
+      targets:
+        - CalledItTests
