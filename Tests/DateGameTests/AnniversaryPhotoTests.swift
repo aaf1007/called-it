@@ -70,3 +70,18 @@ private func encodedPhoto(width: Int, height: Int, orientation: Int = 1) throws 
         try withPhotoFile(data, MemoryPhoto.init(contentsOf:))
     }
 }
+
+@Test(arguments: [true, false])
+func onlyTemporaryCopiesAreDeleted(isOriginal: Bool) throws {
+    try withPhotoFile(encodedPhoto(width: 40, height: 30)) { file in
+        _ = try MemoryPhoto(receiving: file, isOriginal: isOriginal)
+        #expect(FileManager.default.fileExists(atPath: file.path) == isOriginal)
+    }
+}
+
+@Test func unreadableTemporaryCopyIsStillDeleted() throws {
+    try withPhotoFile(Data("not a photo".utf8)) { file in
+        #expect(throws: MemoryPhotoError.unreadable) { try MemoryPhoto(receiving: file, isOriginal: false) }
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+    }
+}

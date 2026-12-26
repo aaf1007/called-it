@@ -45,13 +45,20 @@ public struct MemoryPhoto: Sendable {
         }
         self.image = image
     }
+
+    /// Reads a transferred photo without leaving its temporary copy behind.
+    init(receiving file: URL, isOriginal: Bool) throws {
+        defer {
+            if !isOriginal { try? FileManager.default.removeItem(at: file) }
+        }
+        try self.init(contentsOf: file)
+    }
 }
 
 extension MemoryPhoto: Transferable {
     public static var transferRepresentation: some TransferRepresentation {
-        // The system owns the received file. Only the smaller in-memory image leaves this closure.
         FileRepresentation(importedContentType: .image) { received in
-            try MemoryPhoto(contentsOf: received.file)
+            try MemoryPhoto(receiving: received.file, isOriginal: received.isOriginalFile)
         }
     }
 }
