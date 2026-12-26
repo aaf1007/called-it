@@ -44,7 +44,7 @@ Sam picks sour candy in private and passes the phone. Alex predicts buttery popc
 | M1–M2 | Snack hunt | Agree on a meeting spot. Each partner finds a snack for the other. One keeps the phone. The optional five-minute timer prompts a reunion with no penalty. |
 | M3 | Private votes | Show both items, vote separately and reveal together. Two hits earn the Snack stars badge. The quiz score stays unchanged. Skipping goes to question four. |
 
-**Privacy and recovery.** The lock and app switcher both hide the game. Closing mid-turn clears private picks and nicknames. Resume restarts that turn from the last committed score. An unfinished game expires after 24 hours or when players reset or replace it.
+**Privacy and recovery.** The lock and app switcher clear unconfirmed picks and hide the game. Closing mid-turn clears private picks and nicknames. Resume restarts that turn from the last committed score. An unfinished game expires after 24 hours or when players reset or replace it.
 
 **Accessibility.** Text identifies a match or miss. Controls have accessibility labels, content scales with Dynamic Type and Reduce Motion suppresses the reveal animation. Players see a warning about spoken answers.
 
@@ -105,7 +105,7 @@ After the final score, choose a prediction, a recap or neither. Both experiments
 
 **S2 · A 15-second recap.** Both players agree before filming outside the app. Edit in Photos, then select one clip up to 15 seconds long. Watch the silent preview all the way through. Two more approvals open the system share sheet. The app never records or posts a clip on its own.
 
-**What gets deleted.** The recap session allows 15 minutes for preparation and preview. An approved share keeps its file until the sheet closes. Discarding removes app copies. The original stays in Photos, where the owner can delete it if either player declines.
+**What gets deleted.** The 15-minute preview window starts when a clip loads. Discarding clears the app’s copy. An approved share keeps its file until the sheet closes. If either player declines, delete the original in Photos too. If the app closes while filming, Home offers a way back for 24 hours. Only an expiry time is saved. Both people must confirm again.
 
 <p>
   <img src="../Screenshots/Pilot/09-prediction.png" width="30%" alt="Choose what might happen next time">

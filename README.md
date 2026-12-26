@@ -53,14 +53,14 @@ swift test --jobs 2
 
 For hosted app tests, select **CalledIt** and press **⌘U** in Xcode. The suite includes real image rendering and a synthetic [trimmed movie](AppTests/Fixtures/Trimmed.mov) with hidden frames, sound and dummy location metadata. See the [test guide](docs/Pilot-testing.md) for the checks that need a real iPhone, a working StoreKit test session or two players.
 
-The main Xcode project is checked in. Regenerate it with `xcodegen generate` after changing [project.yml](project.yml) or adding app and test files. The Swift package loads its own resources.
+Each CalledIt app build checks the [five embedded decks](QA/verify-decks.sh) against their bundled JSON sources. A missing or stale copy fails the build. The main Xcode project is checked in. Regenerate it with `xcodegen generate` after changing [project.yml](project.yml) or adding app and test files. The Swift package loads its own resources.
 
 ## Privacy
 
 - The game saves the minimum needed to resume for up to 24 hours. Private choices, votes and nicknames stay out of the checkpoint. Closing mid-turn restarts that turn at the last committed score.
 - Scorecards omit names and answers. Both players approve a preview before the system share sheet opens. Nothing posts automatically.
-- Memory cards stay in memory. A sealed prediction keeps one predefined choice on the phone until it’s opened or discarded.
-- The app has no camera or microphone capture. Both players approve filming before leaving the app, then watch the silent preview and approve sharing separately. The app deletes its copies. The original in Photos stays under the owner’s control.
+- Memory cards stay in memory. Resuming a paused draft hides the answers. A sealed prediction keeps one predefined choice on the phone until it’s opened or discarded.
+- The app has no camera or microphone capture. If the app closes while the couple films, Home can show a return link for up to 24 hours. The link stores only its expiry and grants no approvals. Both players approve filming before leaving the app, then watch the silent preview and approve sharing separately. The app deletes its copies. The original in Photos stays under the owner’s control.
 - Optional pilot data starts off. Both players can opt in through Settings. A random ID links local events. Either player can erase the record. Exporting a report is a separate, manual action. There is no analytics server.
 
 ## Project layout
@@ -71,7 +71,7 @@ The main Xcode project is checked in. Regenerate it with `xcodegen generate` aft
 | [Sources/DateGame](Sources/DateGame) | Game rules, recovery, commerce, consent and experiment state |
 | [Decks](Sources/DateGame/Decks) | Five versioned JSON decks with 72 prompts |
 | [Tests](Tests/DateGameTests) and [AppTests](AppTests) | Package tests and hosted iOS integration tests |
-| [QA](QA) | Simulator checkout preview and a script to regenerate the synthetic video fixture |
+| [QA](QA) | Simulator checkout preview and a script to regenerate the synthetic video fixtures |
 | [Artwork](Artwork) | Swift drawing sources for the hosts, covers, badges and app icon |
 
 The app uses the checked-in artwork. Redraw it on macOS after changing the illustration sources.
