@@ -20,13 +20,27 @@ final class StoreKitClient: StoreClient {
         }
     }
 
-    func prices() async throws -> [StoreProduct: String] {
+    func offers() async throws -> [StoreProduct: StoreOffer] {
         let catalog = try await Product.products(for: StoreProduct.allCases.map(\.rawValue))
-        var prices: [StoreProduct: String] = [:]
+        var offers: [StoreProduct: StoreOffer] = [:]
         for product in catalog where product.type == .nonConsumable {
-            if let key = StoreProduct(rawValue: product.id) { prices[key] = product.displayPrice }
+            guard let key = StoreProduct(rawValue: product.id) else { continue }
+            offers[key] = StoreOffer(displayPrice: product.displayPrice) { token in
+                switch try await product.purchase(options: [.appAccountToken(token)]) {
+                case .userCancelled: return .cancelled
+                case .pending: return .pending
+                case .success(let result):
+                    guard let record = Self.record(result) else { throw StorefrontError.verificationFailed }
+                    return .success(record)
+                @unknown default: throw StorefrontError.purchaseFailed
+                }
+            }
         }
-        return prices
+        return offers
+    }
+
+    func sync() async throws {
+        try await AppStore.sync()
     }
 
     func currentEntitlements() async -> [StoreRecord] {

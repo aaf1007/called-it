@@ -11,10 +11,27 @@ final class TestStore: StoreClient {
     var entitlements: [StoreRecord] = []
     var syncCount = 0
     var finished: [UInt64] = []
+    var orders: [StoreProduct] = []
+    var tokens: [StoreProduct: UUID] = [:]
+    var checkout: @MainActor (StoreProduct, UUID) async throws -> CheckoutResult = { _, _ in .cancelled }
+    var syncAction: @MainActor () async throws -> Void = {}
     var connectivity: @MainActor (Bool) async -> Void = { _ in }
 
-    func prices() async throws -> [StoreProduct: String] {
-        try catalog.get()
+    func offers() async throws -> [StoreProduct: StoreOffer] {
+        var offers: [StoreProduct: StoreOffer] = [:]
+        for (product, price) in try catalog.get() {
+            offers[product] = StoreOffer(displayPrice: price) { [self] token in
+                orders.append(product)
+                tokens[product] = token
+                return try await checkout(product, token)
+            }
+        }
+        return offers
+    }
+
+    func sync() async throws {
+        syncCount += 1
+        try await syncAction()
     }
 
     func currentEntitlements() async -> [StoreRecord] {
