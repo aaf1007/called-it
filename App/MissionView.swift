@@ -1,15 +1,53 @@
 import DateGame
 import SwiftUI
 
+struct MissionStyle {
+    let activity: String
+    let header: String
+    let ready: String
+    let reunited: String
+    let background: Color
+    let cardArt: ImageResource
+    let voteArt: ImageResource
+}
+
+extension Episode {
+    var missionStyle: MissionStyle? {
+        switch self {
+        case .quick: nil
+        case .snack:
+            MissionStyle(
+                activity: "a snack hunt", header: "Snack mission",
+                ready: "We have a meeting spot", reunited: "We’re back together",
+                background: .butter, cardArt: .groceries, voteArt: .cart)
+        case .order:
+            MissionStyle(
+                activity: "an order swap", header: "Order mission",
+                ready: "We have a menu", reunited: "Both orders are ready",
+                background: .apricot, cardArt: .letter, voteArt: .letter)
+        case .style:
+            MissionStyle(
+                activity: "an outfit swap", header: "Style mission",
+                ready: "We’re ready to style", reunited: "Both outfits are ready",
+                background: .peach, cardArt: .highFive, voteArt: .letter)
+        case .remix:
+            MissionStyle(
+                activity: "a memory hunt", header: "Memory mission",
+                ready: "We’re ready to hunt", reunited: "We’re back together",
+                background: .butter, cardArt: .television, voteArt: .television)
+        }
+    }
+}
+
 extension PlayScreen {
-    @ViewBuilder func missionView(_ mission: Mission) -> some View {
+    @ViewBuilder func missionView(_ mission: Mission, style: MissionStyle) -> some View {
         switch game.phase {
         case .brief:
-            ShoppingList(mission: mission)
+            MissionCard(mission: mission, artwork: style.cardArt)
             Text("Two hits earn a shared badge. Your scores stay the same.")
                 .detail(.subheadline).padding(.top, 6)
             Spacer(minLength: 2)
-            ActionButton("We have a meeting spot", "arrow.right") { pilot.send(.leave) }
+            ActionButton(style.ready, "arrow.right") { pilot.send(.leave) }
         case .away:
             if let deadline = game.deadline {
                 MissionTimer(deadline: deadline)
@@ -17,9 +55,9 @@ extension PlayScreen {
                 ActionButton("Start 5-minute timer", "timer", primary: false) { pilot.send(.startTimer) }
             }
             Spacer(minLength: 2)
-            ShoppingList(mission: mission)
+            MissionCard(mission: mission, artwork: style.cardArt)
             Spacer(minLength: 2)
-            ActionButton("We’re back together", "arrow.right") { pilot.send(.reunite) }
+            ActionButton(style.reunited, "arrow.right") { pilot.send(.reunite) }
         case .firstVote, .secondVote:
             let player: Player = game.phase == .firstVote ? .a : .b
             VStack(alignment: .leading, spacing: 18) {
@@ -28,7 +66,7 @@ extension PlayScreen {
                 if player == .a { Text(mission.reunion).detail(align: .leading) }
             }
             Spacer(minLength: 2)
-            Illustration(.cart, width: 192)
+            Illustration(style.voteArt, width: 192)
             Spacer(minLength: 5)
             ActionButton("Yes, a hit!", "heart.fill") { pilot.send(.vote(true)) }
             ActionButton("Not this time", primary: false) { pilot.send(.vote(false)) }
@@ -40,7 +78,7 @@ extension PlayScreen {
                 Text("Two hits!").titleStyle()
                 Text("You earned the \(mission.badge) badge.").detail()
             } else {
-                Illustration(.cart, width: 240)
+                Illustration(style.voteArt, width: 240)
                 Text("Picks revealed").titleStyle()
             }
             Spacer(minLength: 10)
@@ -59,8 +97,9 @@ extension PlayScreen {
 
 }
 
-private struct ShoppingList: View {
+private struct MissionCard: View {
     let mission: Mission
+    let artwork: ImageResource
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.shortScreen) private var compact
 
@@ -70,7 +109,7 @@ private struct ShoppingList: View {
                 Text(mission.title).titleStyle(.title, align: .leading)
                 Spacer(minLength: 2)
                 if typeSize < .xxLarge {
-                    Image(.groceries).resizable().scaledToFit()
+                    Image(artwork).resizable().scaledToFit()
                         .frame(width: 88, height: 74).rotationEffect(.degrees(6))
                         .padding(.top, -40).padding(.trailing, -10)
                         .accessibilityHidden(true)

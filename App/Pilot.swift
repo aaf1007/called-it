@@ -6,6 +6,8 @@ final class Pilot {
     enum Page { case home, names, practice, game }
     var showingRules = false
     let decks: [Deck]
+    let pack: [Deck]
+    var showingPack = false
     var page = Page.home
     var selection: Episode = .quick
     var names: [Player: String] = [:]
@@ -14,17 +16,32 @@ final class Pilot {
     var storageError = false
     var pick: Int?
     var double = false
-    private let url = URL.applicationSupportDirectory.appending(path: "round.json")
+    private let url: URL
+    private let ownsPack: () -> Bool
 
-    init() {
-        decks = Episode.allCases.compactMap { try? Deck.load($0) }
+    init(
+        checkpointURL: URL = URL.applicationSupportDirectory.appending(path: "round.json"),
+        ownsPack: @escaping () -> Bool = { false }
+    ) {
+        self.ownsPack = ownsPack
+        url = checkpointURL
+        let catalog = Episode.allCases.compactMap { try? Deck.load($0) }
+        decks = catalog.filter { !$0.id.isPack }
+        pack = catalog.filter { $0.id.isPack }
         if let data = try? Data(contentsOf: url) {
             game = Game(checkpoint: data)
             if let game { selection = game.deck.id } else { removeCheckpoint() }
         }
     }
 
-    var selected: Deck? { decks.first { $0.id == selection } }
+    var selected: Deck? { (selection.isPack ? pack : decks).first { $0.id == selection } }
+
+    // Entitlements can change while a player reads the rules or the app is closed.
+    private func canStart(_ id: Episode) -> Bool {
+        guard id.isPack, !ownsPack() else { return true }
+        showingPack = true
+        return false
+    }
 
     func name(_ player: Player) -> String {
         let value = names[player, default: ""].trimmingCharacters(in: .whitespacesAndNewlines)
@@ -32,7 +49,7 @@ final class Pilot {
     }
 
     func begin(rematch: Bool = false) {
-        guard let selected else { return }
+        guard let selected, canStart(selected.id) else { return }
         let starter = rematch ? game?.starter.other ?? .a : .a
         game = Game(deck: selected, starter: starter, seed: .random(in: .min ... .max))
         page = .game
@@ -54,7 +71,7 @@ final class Pilot {
 
     func resume() {
         expire()
-        guard let game else { return }
+        guard let game, canStart(game.deck.id) else { return }
         selection = game.deck.id
         page = .game
         covered = true

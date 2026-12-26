@@ -17,6 +17,7 @@
 		71F5A0A13DA87B5D92A4CA05 /* StudioArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4758FB589971E49A6CEEEC9D /* StudioArt.swift */; };
 		722CEE4DCDCE272161C6D8A8 /* Lobby.swift in Sources */ = {isa = PBXBuildFile; fileRef = 918088C10906107BF51714BC /* Lobby.swift */; };
 		76060580177952D042E02045 /* LocalStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A30BD7AF66B20AE58FDA8345 /* LocalStoreTests.swift */; };
+		B4ABE544021E5278174BD936 /* PilotAccessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A65E1C25EB38D7DD6010FE52 /* PilotAccessTests.swift */; };
 		EB040FEB03E585F717F83E20 /* Pilot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29656B267542BA89116801B3 /* Pilot.swift */; };
 		FB85AA4B4505109924507B09 /* PlayScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E713B489940A0510F0337D /* PlayScreen.swift */; };
 /* End PBXBuildFile section */
@@ -43,6 +44,7 @@
 		918088C10906107BF51714BC /* Lobby.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lobby.swift; sourceTree = "<group>"; };
 		92CE3AE55E29137162B00F62 /* CalledItTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CalledItTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A30BD7AF66B20AE58FDA8345 /* LocalStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalStoreTests.swift; sourceTree = "<group>"; };
+		A65E1C25EB38D7DD6010FE52 /* PilotAccessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PilotAccessTests.swift; sourceTree = "<group>"; };
 		CFB7B118E428940325FA91C1 /* MissionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MissionView.swift; sourceTree = "<group>"; };
 		D9E713B489940A0510F0337D /* PlayScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayScreen.swift; sourceTree = "<group>"; };
 		E0BDC401FEEE0289FF442386 /* called-it */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "called-it"; path = .; sourceTree = SOURCE_ROOT; };
@@ -82,6 +84,7 @@
 			children = (
 				A30BD7AF66B20AE58FDA8345 /* LocalStoreTests.swift */,
 				2ECEAC62E695E9EEE456171A /* Pilot.storekit */,
+				A65E1C25EB38D7DD6010FE52 /* PilotAccessTests.swift */,
 			);
 			path = AppTests;
 			sourceTree = "<group>";
@@ -228,6 +231,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				76060580177952D042E02045 /* LocalStoreTests.swift in Sources */,
+				B4ABE544021E5278174BD936 /* PilotAccessTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

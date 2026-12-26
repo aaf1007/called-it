@@ -19,7 +19,7 @@ struct PlayScreen: View {
         case .pass: game.guesser.tint
         case .passVote: Player.b.tint
         case .together, .togetherVotes: .peach
-        case .brief, .away: .butter
+        case .brief, .away: game.deck.id.missionStyle?.background ?? .paper
         default: .paper
         }
     }
@@ -36,7 +36,9 @@ struct PlayScreen: View {
             case .exhausted, .unscored: outOfPrompts
             case .finish: results
             default:
-                if let mission = game.deck.mission { missionView(mission) }
+                if let mission = game.deck.mission, let style = game.deck.id.missionStyle {
+                    missionView(mission, style: style)
+                }
             }
             if game.phase.canSkip {
                 TextLink("Skip question") { pilot.send(.skip) }
@@ -63,7 +65,7 @@ struct PlayScreen: View {
             Spacer()
             Text(
                 isMission
-                    ? (game.phase == .brief ? "Read together" : "Snack mission")
+                    ? (game.phase == .brief ? "Read together" : game.deck.id.missionStyle?.header ?? "Mission")
                     : "Question \(game.turn) of 6"
             )
             .font(.system(.subheadline, design: .rounded, weight: .bold))

@@ -55,14 +55,10 @@ struct Lobby: View {
         Spacer(minLength: 4)
         if editing == nil {
             VStack(spacing: 6) {
-                Text(deck.id == .quick ? "Six questions, anywhere" : "Six questions and a snack hunt")
+                Text(deck.id.missionStyle.map { "Six questions and \($0.activity)" } ?? "Six questions")
                     .font(.headline)
-                Text(
-                    deck.id == .quick
-                        ? "About 5 minutes. Free to play."
-                        : "About 15 minutes at home or in a store. You can use snacks from your kitchen."
-                )
-                .detail(.callout)
+                Text("About \(deck.minutes) minutes. \(deck.location).").detail(.callout)
+                Text(deck.cost).detail(.callout)
             }
             .padding(.horizontal, 4)
             .multilineTextAlignment(.center)
@@ -176,7 +172,7 @@ struct RulesScreen: View {
             )
             Instruction(
                 5,
-                "Snack Run has an optional hunt after question 3. Two hits earn a shared badge. The score stays the same."
+                "Some dates have an optional mission after question 3. Two hits earn a shared badge. The score stays the same."
             )
             Rule()
             Text(
