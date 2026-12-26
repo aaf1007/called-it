@@ -334,6 +334,7 @@ struct PlayScreen: View {
                 pilot.showingScorecard = true
             }
         }
+        if !game.deck.id.isPack { PackLink(afterGame: true) }
         TextLink("Pick another date") { pilot.reset() }
     }
 }

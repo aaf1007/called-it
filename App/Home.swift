@@ -13,7 +13,7 @@ struct Home: View {
         GeometryReader { proxy in
             let compact = proxy.size.height < 700 || pilot.game != nil
             let width = min(proxy.size.width - (compact ? 36 : 44), 490)
-            let reserved: CGFloat = compact ? 186 : 245
+            let reserved: CGFloat = compact ? 208 : 275
             let height = min(width * 0.78, max(204, (proxy.size.height - reserved) / 2))
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -38,11 +38,11 @@ struct Home: View {
                     VStack(spacing: compact ? 18 : 25) {
                         ForEach(pilot.decks) { deck in
                             Button {
-                                pilot.selection = deck.id
-                                if pilot.game == nil {
-                                    pilot.page = .names
-                                } else {
+                                if pilot.hasUnfinishedGame {
+                                    pilot.selection = deck.id
                                     replacing = true
+                                } else {
+                                    pilot.setUp(deck.id)
                                 }
                             } label: {
                                 GameCover(deck: deck, width: width, height: height)
@@ -54,12 +54,8 @@ struct Home: View {
                             )
                         }
                     }
-                    Spacer(minLength: compact ? 20 : 26)
-                    Text("Free to play together on one phone.")
-                        .font(.system(.subheadline, weight: .medium))
-                        .foregroundStyle(Color.mutedInk)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
+                    Spacer(minLength: compact ? 12 : 18)
+                    PackLink()
                 }
                 .padding(.top, compact ? 8 : 19)
                 .padding(.bottom, compact ? 12 : 21)
@@ -72,8 +68,7 @@ struct Home: View {
         .alert("Replace your saved game?", isPresented: $replacing) {
             Button("Keep game", role: .cancel) {}
             Button("New game", role: .destructive) {
-                pilot.reset()
-                pilot.page = .names
+                pilot.setUp(pilot.selection)
             }
         }
     }

@@ -67,6 +67,9 @@ struct RootView: View {
             .sheet(isPresented: $pilot.showingRules) {
                 RulesScreen().theme()
             }
+            .sheet(isPresented: $pilot.showingPack) {
+                DateShelf().environment(pilot)
+            }
             .sheet(isPresented: $pilot.showingScorecard) {
                 if let game = pilot.game, game.phase == .finish {
                     ScorecardSheet(game: game) {
