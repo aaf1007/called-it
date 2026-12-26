@@ -1,0 +1,142 @@
+{
+  "id": "style",
+  "version": 1,
+  "title": "Style Swap",
+  "minutes": 25,
+  "location": "At home",
+  "cost": "No purchase needed. Use clothes you already have.",
+  "mission": {
+    "title": "The outfit swap",
+    "steps": [
+      "Agree on which clothes you can use. Ask before opening a closet or drawer.",
+      "Split up and lay out an outfit for each other. Add one finishing touch.",
+      "Show both outfits. Share the story behind one thing you chose."
+    ],
+    "noSpend": "Trying it on is optional. If your clothes aren’t here, sketch or describe the outfit. No photo or purchase needed.",
+    "reunion": "Show both outfits and share why you chose each finishing touch. Each of you will vote privately on the outfit made for you.",
+    "vote": "Would you wear the outfit they put together for you?",
+    "badge": "Dream stylists"
+  },
+  "prompts": [
+    {
+      "id": "style-1",
+      "question": "We leave in ten minutes. What am I still changing?",
+      "options": [
+        "My shoes",
+        "My top",
+        "My jacket",
+        "Nothing. I’m ready"
+      ]
+    },
+    {
+      "id": "style-2",
+      "question": "My outfit needs one loud thing. What do I reach for?",
+      "options": [
+        "Patterned socks",
+        "A bright jacket",
+        "Bold sunglasses",
+        "A statement hat"
+      ]
+    },
+    {
+      "id": "style-3",
+      "question": "I have to wear one colour from head to toe. Which one?",
+      "options": [
+        "Forest green",
+        "Cobalt blue",
+        "Cherry red",
+        "All black"
+      ]
+    },
+    {
+      "id": "style-4",
+      "question": "I just got home. Which cosy layer goes on first?",
+      "options": [
+        "An oversized hoodie",
+        "A soft robe",
+        "A worn-in T-shirt",
+        "A big cardigan"
+      ]
+    },
+    {
+      "id": "style-5",
+      "question": "We’re going away for a weekend. How do I pack?",
+      "options": [
+        "One neat outfit per day",
+        "Options for any weather",
+        "Two pieces on repeat",
+        "Whatever I grab last minute"
+      ]
+    },
+    {
+      "id": "style-6",
+      "question": "We’re invited to a costume party. What’s my plan?",
+      "options": [
+        "A duo costume with you",
+        "Something handmade",
+        "A terrible pun",
+        "One very silly hat"
+      ]
+    },
+    {
+      "id": "style-7",
+      "question": "We wander into a vintage shop. Which rack do I check first?",
+      "options": [
+        "Denim jackets",
+        "Band T-shirts",
+        "Chunky knits",
+        "Printed shirts"
+      ]
+    },
+    {
+      "id": "style-8",
+      "question": "The invite says “fancy-ish”. What do I wear?",
+      "options": [
+        "My trusty favourite",
+        "Something sparkly",
+        "Smart clothes and sneakers",
+        "Something that matches you"
+      ]
+    },
+    {
+      "id": "style-9",
+      "question": "My favourite outfit is in the wash. What do I do?",
+      "options": [
+        "Wear the backup",
+        "Wait by the dryer",
+        "Borrow something of yours",
+        "Try a new combination"
+      ]
+    },
+    {
+      "id": "style-10",
+      "question": "I can raid one movie character’s wardrobe. Whose is it?",
+      "options": [
+        "The dashing spy",
+        "The space explorer",
+        "The rumpled detective",
+        "The pirate captain"
+      ]
+    },
+    {
+      "id": "style-11",
+      "question": "Which finishing touch makes me feel most like me?",
+      "options": [
+        "A piece of jewellery",
+        "A favourite scent",
+        "Fresh sneakers",
+        "Painted nails"
+      ]
+    },
+    {
+      "id": "style-12",
+      "question": "We’re wearing one matching thing. What gets my vote?",
+      "options": [
+        "Pyjamas",
+        "Beanies",
+        "Socks",
+        "Raincoats"
+      ]
+    }
+  ]
+}

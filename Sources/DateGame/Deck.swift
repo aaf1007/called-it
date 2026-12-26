@@ -1,7 +1,15 @@
 import Foundation
 
 public enum Episode: String, Codable, CaseIterable, Sendable {
-    case quick, snack
+    case quick, snack, order, style, remix
+
+    // The one-time purchase unlocks these dates together.
+    public var isPack: Bool {
+        switch self {
+        case .quick, .snack: false
+        case .order, .style, .remix: true
+        }
+    }
 }
 
 public struct Prompt: Codable, Sendable {

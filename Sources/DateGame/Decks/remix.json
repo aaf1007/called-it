@@ -1,0 +1,142 @@
+{
+  "id": "remix",
+  "version": 1,
+  "title": "First Date Remix",
+  "minutes": 20,
+  "location": "Anywhere",
+  "cost": "No purchase needed. Use what’s around you.",
+  "mission": {
+    "title": "The memory hunt",
+    "steps": [
+      "Pick a date you both loved and retell it together. Your first date, last week or today all count.",
+      "Split up and find something nearby that brings back one detail. Try an object, a song or a spot.",
+      "Meet up and show each other. Share how you’d bring that detail into your next date."
+    ],
+    "noSpend": "Can’t find the right thing? Act it out or describe it. You can remember it differently. No photo or purchase needed.",
+    "reunion": "Show what you found and name the detail you’d bring back. Each of you will vote privately on the other person’s idea.",
+    "vote": "Would you put their detail in your next date?",
+    "badge": "Memory makers"
+  },
+  "prompts": [
+    {
+      "id": "remix-1",
+      "question": "We can replay one part of a great date. Which part do I pick?",
+      "options": [
+        "Getting ready",
+        "The first big laugh",
+        "The long walk home",
+        "The goodbye"
+      ]
+    },
+    {
+      "id": "remix-2",
+      "question": "Our next date becomes a movie. What kind do I want?",
+      "options": [
+        "A goofy comedy",
+        "A slow-burn romance",
+        "A big adventure",
+        "A cosy mystery"
+      ]
+    },
+    {
+      "id": "remix-3",
+      "question": "What sticks with me most after a good date?",
+      "options": [
+        "Something you said",
+        "A song we heard",
+        "Something we ate",
+        "A tiny mishap"
+      ]
+    },
+    {
+      "id": "remix-4",
+      "question": "I’m choosing the soundtrack for our next date. What’s on?",
+      "options": [
+        "Old-school soul",
+        "Loud pop anthems",
+        "Soft acoustic songs",
+        "Movie scores"
+      ]
+    },
+    {
+      "id": "remix-5",
+      "question": "Rain interrupts our plans. What do I suggest?",
+      "options": [
+        "Dance in it",
+        "Share an umbrella",
+        "Build a blanket fort",
+        "Wait it out and chat"
+      ]
+    },
+    {
+      "id": "remix-6",
+      "question": "I’m bringing one keepsake home from our day out. What is it?",
+      "options": [
+        "A ticket stub",
+        "A smooth stone",
+        "A pressed flower",
+        "A blurry photo"
+      ]
+    },
+    {
+      "id": "remix-7",
+      "question": "We’re having a date at home. What do I plan?",
+      "options": [
+        "Cook something new",
+        "Dance in the living room",
+        "Watch the stars",
+        "Make something together"
+      ]
+    },
+    {
+      "id": "remix-8",
+      "question": "We can time-travel for one evening. Where do I take us?",
+      "options": [
+        "A 1920s jazz club",
+        "A 1950s drive-in",
+        "A 1970s roller disco",
+        "A 1990s arcade"
+      ]
+    },
+    {
+      "id": "remix-9",
+      "question": "Which little moment makes a date feel special to me?",
+      "options": [
+        "Losing track of time",
+        "A new inside joke",
+        "A comfortable quiet",
+        "Planning the next one"
+      ]
+    },
+    {
+      "id": "remix-10",
+      "question": "Which date would I happily repeat every month?",
+      "options": [
+        "A museum afternoon",
+        "A sunrise walk",
+        "A live show",
+        "A bowling night"
+      ]
+    },
+    {
+      "id": "remix-11",
+      "question": "Neither of us wants to go home yet. What do I suggest?",
+      "options": [
+        "One more lap of the block",
+        "A late-night dessert",
+        "A long chat on a bench",
+        "One last song"
+      ]
+    },
+    {
+      "id": "remix-12",
+      "question": "I’m telling a friend about our date. How do I tell it?",
+      "options": [
+        "With sound effects",
+        "Straight to the best bit",
+        "From the very beginning",
+        "I let you tell it"
+      ]
+    }
+  ]
+}

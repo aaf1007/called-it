@@ -1,0 +1,142 @@
+{
+  "id": "order",
+  "version": 1,
+  "title": "Order for Me",
+  "minutes": 20,
+  "location": "Restaurant or home",
+  "cost": "No purchase needed. Ordering for real is up to you.",
+  "mission": {
+    "title": "The order swap",
+    "steps": [
+      "Choose a menu you can both see. A takeout flyer works too.",
+      "Turn away and write the other person’s full order. Include a main, a drink and something sweet.",
+      "Swap notes and read both orders aloud. Decide later if you want to order."
+    ],
+    "noSpend": "No menu? Invent one from what’s in your kitchen. No pen? Remember your picks. No photo or purchase needed.",
+    "reunion": "Swap notes and read both orders aloud before buying anything. Each of you will vote privately on the order picked for you.",
+    "vote": "Would you order what they picked for you?",
+    "badge": "Menu mind readers"
+  },
+  "prompts": [
+    {
+      "id": "order-1",
+      "question": "We open the menu at a new place. What do I do first?",
+      "options": [
+        "Pick in ten seconds",
+        "Read every single line",
+        "Look at the desserts",
+        "Ask what’s popular"
+      ]
+    },
+    {
+      "id": "order-2",
+      "question": "The last bite is up for grabs. What’s my move?",
+      "options": [
+        "Offer it to you",
+        "Split it in half",
+        "Quietly eat it",
+        "Play you for it"
+      ]
+    },
+    {
+      "id": "order-3",
+      "question": "We’re choosing a table. Where do I want to sit?",
+      "options": [
+        "By the window",
+        "In a corner booth",
+        "At the counter",
+        "Out on the patio"
+      ]
+    },
+    {
+      "id": "order-4",
+      "question": "Something’s going in the middle of the table. What do I order?",
+      "options": [
+        "Bread and olives",
+        "Crispy calamari",
+        "Spring rolls",
+        "Baked cheese"
+      ]
+    },
+    {
+      "id": "order-5",
+      "question": "The server asks how spicy I want it. What do I say?",
+      "options": [
+        "Mild, please",
+        "A little kick",
+        "As hot as it comes",
+        "Sauce on the side"
+      ]
+    },
+    {
+      "id": "order-6",
+      "question": "We slide into a diner booth. What am I ordering?",
+      "options": [
+        "A stack of waffles",
+        "A club sandwich",
+        "A burger and shake",
+        "Soup and a warm roll"
+      ]
+    },
+    {
+      "id": "order-7",
+      "question": "Which pasta has my name on it?",
+      "options": [
+        "Creamy carbonara",
+        "Spicy arrabbiata",
+        "Baked lasagna",
+        "Pesto gnocchi"
+      ]
+    },
+    {
+      "id": "order-8",
+      "question": "What drink do I want with dinner?",
+      "options": [
+        "Something fizzy",
+        "A fancy mocktail",
+        "Plain ice water",
+        "Hot tea"
+      ]
+    },
+    {
+      "id": "order-9",
+      "question": "My food arrives and yours looks better. What do I do?",
+      "options": [
+        "Ask for a bite",
+        "Suggest a swap",
+        "Stay loyal to mine",
+        "Plan to order it next time"
+      ]
+    },
+    {
+      "id": "order-10",
+      "question": "I’m building my own bowl. What goes in first?",
+      "options": [
+        "Steamed rice",
+        "Chewy noodles",
+        "Crunchy greens",
+        "Roasted vegetables"
+      ]
+    },
+    {
+      "id": "order-11",
+      "question": "Dessert arrives with two spoons. What did I order?",
+      "options": [
+        "Tiramisu",
+        "Crème brûlée",
+        "Sticky toffee pudding",
+        "Mango sorbet"
+      ]
+    },
+    {
+      "id": "order-12",
+      "question": "A restaurant names a dish after me. What is it?",
+      "options": [
+        "A towering sandwich",
+        "A fiery soup",
+        "A giant cookie",
+        "A top-secret curry"
+      ]
+    }
+  ]
+}
