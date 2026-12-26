@@ -4,21 +4,34 @@ import StoreKit
 
 @MainActor @Observable
 public final class Storefront {
-    public private(set) var lastError: StorefrontError?
     public private(set) var purchasing: StoreProduct?
     public private(set) var isRestoring = false
     public private(set) var pending: Set<StoreProduct> = []
 
     public var isProcessing: Bool { purchasing != nil || isRestoring }
 
+    public var lastError: StorefrontError? {
+        if let actionError { return actionError }
+        if !unverified.isEmpty { return .verificationFailed }
+        return catalogUnavailable ? .productsUnavailable : nil
+    }
+
     /// Receives new checkouts only. The caller controls consent and reporting.
-    @ObservationIgnored public var onVerifiedPurchase: (@MainActor (StoreProduct, AppStore.Environment) -> Void)?
+    @ObservationIgnored
+    public var onVerifiedPurchase: (@MainActor (StoreProduct, AppStore.Environment) -> Void)?
 
     private let client: any StoreClient
+    private var actionError: StorefrontError?
+    private var catalogUnavailable = false
     private var offers: [StoreProduct: StoreOffer] = [:]
-    private var owned: Set<StoreProduct> = []
+    private var records: [StoreProduct: VerifiedTransaction] = [:]
+    private var unverified: Set<StoreProduct> = []
     private var online: Bool?
     private var attempts: [StoreProduct: UUID] = [:]
+    private var finishedRevocationState: [UInt64: Bool] = [:]
+    private var revision = 0
+    private var lastChange: [StoreProduct: Int] = [:]
+    private var catalogRequest = 0
 
     public convenience init() {
         self.init(client: StoreKitClient())
@@ -26,6 +39,9 @@ public final class Storefront {
 
     init(client: any StoreClient) {
         self.client = client
+        client.observeTransactions { [weak self] record in
+            await self?.deliver(record)
+        }
         client.observeConnectivity { [weak self] online in
             guard let self else { return }
             let reconnected = online && self.online == false
@@ -39,106 +55,130 @@ public final class Storefront {
     }
 
     public func hasAccess(to product: StoreProduct) -> Bool {
-        owned.contains(product)
+        records[product]?.revoked == false && !unverified.contains(product)
     }
 
     /// Call at launch and when the app returns to the foreground.
     public func refresh() async {
-        lastError = nil
         await reconcile()
         await loadOffers()
     }
 
     public func purchase(_ product: StoreProduct) async {
-        guard !isProcessing, !pending.contains(product), !hasAccess(to: product) else { return }
+        guard !Task.isCancelled, !isProcessing, !pending.contains(product), !hasAccess(to: product) else {
+            return
+        }
         purchasing = product
         defer { purchasing = nil }
-        lastError = nil
+        actionError = nil
 
         if offers[product] == nil { await loadOffers() }
         await reconcile()
-        guard !Task.isCancelled, !hasAccess(to: product), lastError != .verificationFailed else { return }
+        guard !Task.isCancelled, !hasAccess(to: product), !unverified.contains(product) else { return }
         guard let offer = offers[product] else {
-            lastError = .productsUnavailable
+            catalogUnavailable = true
             return
         }
 
-        // An ephemeral token links an approval to this checkout, even if it
-        // arrives later. It is never persisted or used to authorize access.
+        // The ephemeral token correlates a delayed approval to this checkout.
+        // It is never persisted by the app or used to authorize access.
         let token = UUID()
         attempts[product] = token
-        defer { if !pending.contains(product) { attempts[product] = nil } }
         do {
             switch try await offer.purchase(token) {
-            case .cancelled: return
-            case .pending: pending.insert(product)
+            case .cancelled:
+                attempts[product] = nil
+            case .pending:
+                if attempts[product] == token { pending.insert(product) }
             case .success(let record):
-                guard case .verified(let transaction) = record, transaction.product == product else {
-                    lastError = .verificationFailed
+                guard record.product == product else {
+                    attempts[product] = nil
+                    actionError = .verificationFailed
                     return
                 }
-                apply(transaction)
-                await transaction.finish()
+                await deliver(record)
             }
         } catch StoreKitError.userCancelled {
-            return
+            attempts[product] = nil
         } catch {
-            lastError = error as? StorefrontError ?? .purchaseFailed
+            guard attempts[product] == token else { return }
+            actionError = error as? StorefrontError ?? .purchaseFailed
         }
     }
 
     /// Only call from an explicit Restore Purchases action. Sync can prompt for sign-in.
     public func restore() async {
-        guard !isProcessing else { return }
+        guard !Task.isCancelled, !isProcessing else { return }
         isRestoring = true
         defer { isRestoring = false }
-        lastError = nil
+        actionError = nil
         do {
             try await client.sync()
             await reconcile(synced: true)
         } catch StoreKitError.userCancelled {
             return
         } catch {
-            lastError = .restoreFailed
+            actionError = .restoreFailed
         }
     }
 
     private func reconcile(synced: Bool = false) async {
-        let records = await client.currentEntitlements()
+        revision += 1
+        let request = revision
+        let snapshot = await client.currentEntitlements()
         guard !Task.isCancelled else { return }
-        // StoreKit supplies the on-device records. An offline omission alone
-        // cannot tell us if previously verified access was refunded.
-        if synced || online == true { owned.removeAll() }
-        for record in records {
-            switch record {
-            case .verified(let transaction): apply(transaction)
-            case .unverified(let product):
-                owned.remove(product)
-                lastError = .verificationFailed
+
+        // A purchase or refund can arrive while StoreKit is enumerating. Keep
+        // the more recent result for that product and reconcile the others.
+        for product in StoreProduct.allCases where request > lastChange[product, default: 0] {
+            lastChange[product] = request
+            if let record = snapshot.first(where: { $0.product == product }) {
+                apply(record)
+            } else if synced || online == true {
+                // An offline omission alone cannot invalidate verified access.
+                if records[product]?.revoked == false { records[product] = nil }
+                unverified.remove(product)
             }
         }
     }
 
-    private func apply(_ transaction: VerifiedTransaction) {
-        let product = transaction.product
-        pending.remove(product)
-        let token = attempts.removeValue(forKey: product)
-        guard !transaction.revoked else {
-            owned.remove(product)
-            return
+    private func deliver(_ record: StoreRecord) async {
+        revision += 1
+        lastChange[record.product] = revision
+        guard let transaction = apply(record),
+            finishedRevocationState[transaction.id] != transaction.revoked
+        else { return }
+        finishedRevocationState[transaction.id] = transaction.revoked
+        await transaction.finish()
+    }
+
+    @discardableResult
+    private func apply(_ record: StoreRecord) -> VerifiedTransaction? {
+        let product = record.product
+        guard case .verified(let transaction) = record else {
+            unverified.insert(product)
+            pending.remove(product)
+            attempts[product] = nil
+            return nil
         }
-        owned.insert(product)
-        if let token, transaction.purchaseToken == token, !isRestoring {
+        if let current = records[product], !transaction.supersedes(current) { return nil }
+        records[product] = transaction
+        unverified.remove(product)
+        pending.remove(product)
+        guard let token = attempts.removeValue(forKey: product) else { return transaction }
+        if actionError == .purchaseFailed { actionError = nil }
+        if !transaction.revoked, transaction.purchaseToken == token, !isRestoring {
             onVerifiedPurchase?(product, transaction.environment)
         }
+        return transaction
     }
 
     private func loadOffers() async {
-        do {
-            offers = try await client.offers()
-            if offers.isEmpty { lastError = .productsUnavailable }
-        } catch {
-            lastError = .productsUnavailable
-        }
+        catalogRequest += 1
+        let request = catalogRequest
+        let catalog = try? await client.offers()
+        guard request == catalogRequest, !Task.isCancelled else { return }
+        offers = catalog ?? [:]
+        catalogUnavailable = offers.isEmpty
     }
 }

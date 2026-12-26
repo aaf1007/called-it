@@ -30,11 +30,24 @@ struct VerifiedTransaction {
     let environment: AppStore.Environment
     let purchaseToken: UUID?
     let finish: @MainActor () async -> Void
+
+    func supersedes(_ previous: VerifiedTransaction) -> Bool {
+        if signedDate != previous.signedDate { return signedDate > previous.signedDate }
+        // A replay with the same signature timestamp cannot undo a refund.
+        return id != previous.id || !previous.revoked || revoked
+    }
 }
 
 enum StoreRecord {
     case verified(VerifiedTransaction)
     case unverified(StoreProduct)
+
+    var product: StoreProduct {
+        switch self {
+        case .verified(let transaction): transaction.product
+        case .unverified(let product): product
+        }
+    }
 }
 
 enum CheckoutResult {
@@ -53,5 +66,6 @@ protocol StoreClient: AnyObject {
     func offers() async throws -> [StoreProduct: StoreOffer]
     func currentEntitlements() async -> [StoreRecord]
     func sync() async throws
+    func observeTransactions(_ receive: @escaping @MainActor (StoreRecord) async -> Void)
     func observeConnectivity(_ receive: @escaping @MainActor (Bool) async -> Void)
 }

@@ -63,4 +63,18 @@ struct CommerceTests {
         #expect(store.lastError == .verificationFailed)
         #expect(client.finished.isEmpty)
     }
+
+    @Test func failedCatalogRefreshRetainsAccessButWithdrawsStaleOffers() async {
+        let client = TestStore()
+        let store = DateGame.Storefront(client: client)
+        client.entitlements = [client.verified(.dates)]
+        await store.refresh()
+        client.catalog = .failure(.offline)
+        await store.refresh()
+        #expect(store.displayPrice(for: .anniversary) == nil)
+        #expect(store.hasAccess(to: .dates))
+        await store.purchase(.anniversary)
+        #expect(client.orders.isEmpty)
+        #expect(store.lastError == .productsUnavailable)
+    }
 }

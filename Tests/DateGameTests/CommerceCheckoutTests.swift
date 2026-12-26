@@ -69,7 +69,7 @@ struct CommerceCheckoutTests {
     }
 
     @Test(arguments: [StoreProduct.dates, .anniversary])
-    func pendingDoesNotRetryOrBlockOtherProduct(_ product: StoreProduct) async throws {
+    func pendingDoesNotRetryOrBlockOtherProduct(_ product: StoreProduct) async {
         let client = TestStore()
         let store = DateGame.Storefront(client: client)
         let other: StoreProduct = product == .dates ? .anniversary : .dates
@@ -154,5 +154,33 @@ struct CommerceCheckoutTests {
         client.syncAction = { client.entitlements = [] }
         await store.restore()
         #expect(!store.hasAccess(to: .dates))
+    }
+
+    @Test func cancelledTasksDoNotOpenStoreSheets() async {
+        let client = TestStore()
+        let store = DateGame.Storefront(client: client)
+        await Task { @MainActor in
+            withUnsafeCurrentTask { $0?.cancel() }
+            await store.purchase(.dates)
+            await store.restore()
+        }.value
+        #expect(!store.isProcessing)
+        #expect(client.orders.isEmpty)
+        #expect(client.syncCount == 0)
+    }
+
+    @Test func storeKitCancellationLeavesVerifiedAccessAlone() async {
+        let client = TestStore()
+        let store = DateGame.Storefront(client: client)
+        client.entitlements = [client.verified(.dates)]
+        client.checkout = { _, _ in throw StoreKitError.userCancelled }
+        client.syncAction = { throw StoreKitError.userCancelled }
+        await store.purchase(.anniversary)
+        #expect(store.lastError == nil)
+        await store.restore()
+        #expect(store.lastError == nil)
+        #expect(store.hasAccess(to: .dates))
+        #expect(!store.hasAccess(to: .anniversary))
+        #expect(!store.isProcessing)
     }
 }

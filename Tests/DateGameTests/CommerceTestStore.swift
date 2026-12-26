@@ -7,7 +7,9 @@ import StoreKit
 final class TestStore: StoreClient {
     enum Failure: Error { case offline }
 
-    var catalog: Result<[StoreProduct: String], Failure> = .success([.dates: "3,99 €", .anniversary: "9,99 €"])
+    var catalog: Result<[StoreProduct: String], Failure> = .success([
+        .dates: "3,99 €", .anniversary: "9,99 €",
+    ])
     var entitlements: [StoreRecord] = []
     var syncCount = 0
     var finished: [UInt64] = []
@@ -16,6 +18,8 @@ final class TestStore: StoreClient {
     var checkout: @MainActor (StoreProduct, UUID) async throws -> CheckoutResult = { _, _ in .cancelled }
     var syncAction: @MainActor () async throws -> Void = {}
     var connectivity: @MainActor (Bool) async -> Void = { _ in }
+    var update: @MainActor (StoreRecord) async -> Void = { _ in }
+    var duringSnapshot: (@MainActor () async -> Void)?
 
     func offers() async throws -> [StoreProduct: StoreOffer] {
         var offers: [StoreProduct: StoreOffer] = [:]
@@ -23,7 +27,9 @@ final class TestStore: StoreClient {
             offers[product] = StoreOffer(displayPrice: price) { [self] token in
                 orders.append(product)
                 tokens[product] = token
-                return try await checkout(product, token)
+                let action = checkout
+                checkout = { _, _ in .cancelled }
+                return try await action(product, token)
             }
         }
         return offers
@@ -31,11 +37,21 @@ final class TestStore: StoreClient {
 
     func sync() async throws {
         syncCount += 1
-        try await syncAction()
+        let action = syncAction
+        syncAction = {}
+        try await action()
     }
 
     func currentEntitlements() async -> [StoreRecord] {
-        entitlements
+        let snapshot = entitlements
+        let hook = duringSnapshot
+        duringSnapshot = nil
+        await hook?()
+        return snapshot
+    }
+
+    func observeTransactions(_ receive: @escaping @MainActor (StoreRecord) async -> Void) {
+        update = receive
     }
 
     func observeConnectivity(_ receive: @escaping @MainActor (Bool) async -> Void) {
@@ -46,10 +62,11 @@ final class TestStore: StoreClient {
         _ product: StoreProduct, id: UInt64 = 1, signedAt: TimeInterval = 1,
         revoked: Bool = false, environment: AppStore.Environment = .xcode, token: UUID? = nil
     ) -> StoreRecord {
-        .verified(VerifiedTransaction(
-            product: product, id: id, signedDate: Date(timeIntervalSince1970: signedAt),
-            revoked: revoked, environment: environment, purchaseToken: token,
-            finish: { [weak self] in self?.finished.append(id) }
-        ))
+        .verified(
+            VerifiedTransaction(
+                product: product, id: id, signedDate: Date(timeIntervalSince1970: signedAt),
+                revoked: revoked, environment: environment, purchaseToken: token,
+                finish: { [weak self] in self?.finished.append(id) }
+            ))
     }
 }

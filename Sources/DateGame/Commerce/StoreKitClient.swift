@@ -4,9 +4,20 @@ import StoreKit
 @MainActor
 final class StoreKitClient: StoreClient {
     private var connectivity: Task<Void, Never>?
+    private var updates: Task<Void, Never>?
 
     deinit {
         connectivity?.cancel()
+        updates?.cancel()
+    }
+
+    func observeTransactions(_ receive: @escaping @MainActor (StoreRecord) async -> Void) {
+        updates = Task {
+            for await result in Transaction.updates {
+                guard !Task.isCancelled else { return }
+                if let record = Self.record(result) { await receive(record) }
+            }
+        }
     }
 
     func observeConnectivity(_ receive: @escaping @MainActor (Bool) async -> Void) {
@@ -59,13 +70,16 @@ final class StoreKitClient: StoreClient {
         case .verified(let transaction):
             guard let product = StoreProduct(rawValue: transaction.productID) else { return nil }
             guard transaction.productType == .nonConsumable else { return .unverified(product) }
-            let original = transaction.id == transaction.originalID && transaction.ownershipType == .purchased
-            return .verified(VerifiedTransaction(
-                product: product, id: transaction.id, signedDate: transaction.signedDate,
-                revoked: transaction.revocationDate != nil, environment: transaction.environment,
-                purchaseToken: original ? transaction.appAccountToken : nil,
-                finish: { await transaction.finish() }
-            ))
+            let original =
+                transaction.id == transaction.originalID && transaction.ownershipType == .purchased
+                && transaction.reason == .purchase
+            return .verified(
+                VerifiedTransaction(
+                    product: product, id: transaction.id, signedDate: transaction.signedDate,
+                    revoked: transaction.revocationDate != nil, environment: transaction.environment,
+                    purchaseToken: original ? transaction.appAccountToken : nil,
+                    finish: { await transaction.finish() }
+                ))
         }
     }
 }
