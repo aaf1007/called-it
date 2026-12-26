@@ -19,6 +19,12 @@ The iPhone 17 simulator ran iOS 26.5. The [preview build](../QA/project.yml) has
 | Accessible controls | The simulator audit flagged an unnamed memory question and a short answer field. After the fix the fields exposed “Question” and “Your answer” and measured 56 and 49 points high at the default text size. The editor and preview passed the repeat audit. This check does not assess spoken focus order or colour contrast. |
 | Largest Dynamic Type size | Both free dates, the pack list, First Date Remix sample, price and Restore Purchases remained reachable. |
 
+The regular CalledIt target also ran without a StoreKit catalog on the simulator. Order for Me still showed its sample, mission and no-spend instructions. The offer reported that the store was unavailable, with options to retry or restore. Quick Show then reached the first reveal and awarded the guesser one point. This exercised an unavailable store. A full airplane-mode test on a physical phone remains open.
+
+### Automated checks on 26 December
+
+All 171 package tests passed from a clean source archive. The hosted iOS suite passed 30 tests and skipped four, with no failures. Xcode counted the four camera rotations as one parameterized test. The unsigned iPhone Release build passed with Swift warnings treated as errors. All five decks in the app matched their JSON sources.
+
 The hosted iOS tests render all five cards at 1080 × 1920. Changing a deck’s display title, questions and private picks leaves the card pixels unchanged for the same episode and score. A [synthetic trim](../AppTests/Fixtures/Trimmed.mov) has 24 hidden frames ahead of the visible 48. The test checks the file's stored frame count, each visible frame, sound tracks, title and location. Four more movies check the 15-second limit and camera rotation. An overlong clip checks that the picker reports the need to trim. Regenerate them with [the fixture script](../QA/make-recap-fixture.sh) and FFmpeg.
 
 ### Checks still needed
