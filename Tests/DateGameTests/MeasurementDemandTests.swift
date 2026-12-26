@@ -72,11 +72,12 @@ private func consentedPilot(on phone: MeasuredPhone) throws -> PilotMeasurement 
     #expect(report.purchaseDay == nil && report.sandboxPurchaseDay == 0)
 }
 
-@MainActor @Test func purchaseWithoutAnOfferIsIgnored() throws {
+@MainActor @Test func purchaseAfterAnUnrecordedOfferIsKept() throws {
     let phone = MeasuredPhone()
     let pilot = try consentedPilot(on: phone)
     pilot.purchaseVerified(in: .production, purchasedAt: at(60), now: at(60))
-    #expect(try pilot.report(now: at(60)).purchaseDay == nil)
+    let report = try pilot.report(now: at(60))
+    #expect(report.offerDay == nil && report.purchaseDay == 0)
 }
 
 @MainActor @Test func restoredPurchaseFromBeforeConsentIsIgnored() throws {

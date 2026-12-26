@@ -111,12 +111,11 @@ public final class PilotMeasurement {
     }
 
     /// Pass the transaction's original purchase date, so restoring an older purchase is not a new sale.
-    /// A purchase counts only on a phone that recorded the offer.
     public func purchaseVerified(
         in environment: PurchaseEnvironment, purchasedAt: Date, now: Date = Date()
     ) {
         let purchase = purchaseDay(in: environment)
-        guard var changed = record, changed.offerDay != nil, purchasedAt >= changed.consented,
+        guard var changed = record, purchasedAt >= changed.consented,
             changed[keyPath: purchase] == nil
         else { return }
         changed[keyPath: purchase] = day(now, in: changed)
