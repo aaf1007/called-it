@@ -1,0 +1,142 @@
+{
+  "id": "snack",
+  "version": 1,
+  "title": "Snack Run",
+  "minutes": 15,
+  "location": "Grocery store or home",
+  "cost": "No purchase needed. Use your kitchen for free.",
+  "mission": {
+    "title": "The snack hunt",
+    "steps": [
+      "Agree on a meeting spot. One person keeps the phone.",
+      "Split up and each find a snack you think the other would pick.",
+      "Meet back at your spot and show each other the snacks."
+    ],
+    "noSpend": "Use what’s in your kitchen or browse a store. No photo or purchase needed.",
+    "reunion": "Meet back at your spot and show both snacks. Each of you will vote privately on the snack picked for you.",
+    "vote": "Would you pick the snack they found for you?",
+    "badge": "Snack stars"
+  },
+  "prompts": [
+    {
+      "id": "snack-1",
+      "question": "I’m picking my movie snack. What’s in my lap?",
+      "options": [
+        "Buttery popcorn",
+        "Sour candy",
+        "Chocolate buttons",
+        "Nachos"
+      ]
+    },
+    {
+      "id": "snack-2",
+      "question": "What’s in my cup holder on a road trip?",
+      "options": [
+        "Iced coffee",
+        "Sparkling water",
+        "Lemonade",
+        "Cola"
+      ]
+    },
+    {
+      "id": "snack-3",
+      "question": "Which comfort food would I reach for on a chilly day?",
+      "options": [
+        "Grilled cheese",
+        "Tomato soup",
+        "Mac and cheese",
+        "Warm apple pie"
+      ]
+    },
+    {
+      "id": "snack-4",
+      "question": "I can have one dip with my chips. Which is it?",
+      "options": [
+        "Guacamole",
+        "Salsa",
+        "French onion",
+        "Queso"
+      ]
+    },
+    {
+      "id": "snack-5",
+      "question": "I’m building a trail mix. What do I add extra of?",
+      "options": [
+        "Salted nuts",
+        "Chocolate chips",
+        "Dried cranberries",
+        "Mini pretzels"
+      ]
+    },
+    {
+      "id": "snack-6",
+      "question": "I’m sneaking a bite while baking. What disappears first?",
+      "options": [
+        "A strawberry",
+        "A chocolate square",
+        "A marshmallow",
+        "A spoonful of icing"
+      ]
+    },
+    {
+      "id": "snack-7",
+      "question": "We’re sharing fries. What am I dipping them in?",
+      "options": [
+        "Ketchup",
+        "Garlic mayo",
+        "Hot sauce",
+        "Nothing at all"
+      ]
+    },
+    {
+      "id": "snack-8",
+      "question": "Which frozen treat would I pick for the walk home?",
+      "options": [
+        "Fruit pop",
+        "Ice cream sandwich",
+        "Frozen yogurt",
+        "A fudge bar"
+      ]
+    },
+    {
+      "id": "snack-9",
+      "question": "I’m at the chip aisle. Which flavour wins?",
+      "options": [
+        "Salt and vinegar",
+        "Smoky barbecue",
+        "Sour cream and onion",
+        "Plain salted"
+      ]
+    },
+    {
+      "id": "snack-10",
+      "question": "We’re stocking a picnic cooler. What fruit do I grab?",
+      "options": [
+        "Watermelon",
+        "Grapes",
+        "Peaches",
+        "Cherries"
+      ]
+    },
+    {
+      "id": "snack-11",
+      "question": "What do I spread on a toasted bagel?",
+      "options": [
+        "Cream cheese",
+        "Peanut butter",
+        "Avocado",
+        "Strawberry jam"
+      ]
+    },
+    {
+      "id": "snack-12",
+      "question": "I’m taking one sweet for later. What’s in my pocket?",
+      "options": [
+        "Gummy bears",
+        "A mint",
+        "A caramel",
+        "A peanut butter cup"
+      ]
+    }
+  ]
+}

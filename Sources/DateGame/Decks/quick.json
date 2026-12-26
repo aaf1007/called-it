@@ -1,0 +1,251 @@
+{
+  "id": "quick",
+  "version": 1,
+  "title": "Quick Show",
+  "minutes": 5,
+  "location": "Anywhere",
+  "cost": "Free to play",
+  "mission": null,
+  "prompts": [
+    {
+      "id": "quick-1",
+      "question": "I get one unexpected hour off. Where am I going?",
+      "options": [
+        "A café",
+        "The gym",
+        "Home",
+        "A bookstore"
+      ]
+    },
+    {
+      "id": "quick-2",
+      "question": "I’m first at the brunch buffet. What goes on my plate?",
+      "options": [
+        "Crispy potatoes",
+        "Fresh fruit",
+        "Fluffy pancakes",
+        "Eggs on toast"
+      ]
+    },
+    {
+      "id": "quick-3",
+      "question": "We’re splitting a pizza. Which extra topping do I pick?",
+      "options": [
+        "Hot peppers",
+        "Mushrooms",
+        "Pineapple",
+        "More cheese"
+      ]
+    },
+    {
+      "id": "quick-4",
+      "question": "It’s raining and I’m ordering in. What sounds best?",
+      "options": [
+        "A bowl of ramen",
+        "A loaded burrito",
+        "Dumplings",
+        "A curry"
+      ]
+    },
+    {
+      "id": "quick-5",
+      "question": "I’m making a midnight snack. What’s on the counter?",
+      "options": [
+        "Instant noodles",
+        "Buttered toast",
+        "Cereal",
+        "Ice cream"
+      ]
+    },
+    {
+      "id": "quick-6",
+      "question": "There’s room for one more picnic item. What do I pack?",
+      "options": [
+        "A baguette",
+        "Strawberries",
+        "Chips and dip",
+        "Brownies"
+      ]
+    },
+    {
+      "id": "quick-7",
+      "question": "I’m at a bakery that just opened. What do I try first?",
+      "options": [
+        "Cinnamon roll",
+        "Cheese scone",
+        "Fruit tart",
+        "Chocolate croissant"
+      ]
+    },
+    {
+      "id": "quick-8",
+      "question": "My alarm goes off on a free morning. What happens next?",
+      "options": [
+        "Hit snooze",
+        "Stretch in bed",
+        "Check my phone",
+        "Head for the shower"
+      ]
+    },
+    {
+      "id": "quick-9",
+      "question": "I’m cleaning the kitchen. What’s playing?",
+      "options": [
+        "A favourite album",
+        "A podcast",
+        "A comfort show",
+        "Just the dishwasher"
+      ]
+    },
+    {
+      "id": "quick-10",
+      "question": "We’re early for a train. How do I pass the time?",
+      "options": [
+        "People-watch",
+        "Get a snack",
+        "Read a few pages",
+        "Walk the platform"
+      ]
+    },
+    {
+      "id": "quick-11",
+      "question": "I’m about to start a long drive. What do I set up first?",
+      "options": [
+        "The playlist",
+        "The route",
+        "The snacks",
+        "The perfect seat position"
+      ]
+    },
+    {
+      "id": "quick-12",
+      "question": "A song I love comes on in a shop. What do I do?",
+      "options": [
+        "Sing along",
+        "Do a little dance",
+        "Point it out",
+        "Enjoy it quietly"
+      ]
+    },
+    {
+      "id": "quick-13",
+      "question": "I’ve got a new notebook. What’s on page one?",
+      "options": [
+        "A to-do list",
+        "A doodle",
+        "A big idea",
+        "Nothing for weeks"
+      ]
+    },
+    {
+      "id": "quick-14",
+      "question": "We have a whole park to explore. Where do I stop first?",
+      "options": [
+        "The pond",
+        "The swings",
+        "A shady bench",
+        "The longest trail"
+      ]
+    },
+    {
+      "id": "quick-15",
+      "question": "Which free class would I try this weekend?",
+      "options": [
+        "Pottery",
+        "Salsa",
+        "Photography",
+        "Breadmaking"
+      ]
+    },
+    {
+      "id": "quick-16",
+      "question": "We find a street fair. What pulls me in?",
+      "options": [
+        "The live band",
+        "A food stall",
+        "Handmade jewellery",
+        "A carnival game"
+      ]
+    },
+    {
+      "id": "quick-17",
+      "question": "We’re tourists for a day. How do I want to see the city?",
+      "options": [
+        "By bike",
+        "On a ferry",
+        "From a lookout",
+        "On a walking tour"
+      ]
+    },
+    {
+      "id": "quick-18",
+      "question": "The sun comes out. Where do I suggest we go?",
+      "options": [
+        "A patio",
+        "The beach",
+        "A garden",
+        "A basketball court"
+      ]
+    },
+    {
+      "id": "quick-19",
+      "question": "I’m in charge of game night. What’s my pick?",
+      "options": [
+        "Charades",
+        "A card game",
+        "Trivia",
+        "A jigsaw puzzle"
+      ]
+    },
+    {
+      "id": "quick-20",
+      "question": "You hide a little surprise for me. Where will I find it first?",
+      "options": [
+        "My jacket pocket",
+        "Under my pillow",
+        "In the fridge",
+        "Inside my bag"
+      ]
+    },
+    {
+      "id": "quick-21",
+      "question": "I get a surprise delivery. What would make me grin most?",
+      "options": [
+        "A tiny plant",
+        "A handwritten note",
+        "Fresh cookies",
+        "A funny mug"
+      ]
+    },
+    {
+      "id": "quick-22",
+      "question": "We get a photo booth strip. Where do I keep it?",
+      "options": [
+        "On the fridge",
+        "In my wallet",
+        "Inside a book",
+        "By my desk"
+      ]
+    },
+    {
+      "id": "quick-23",
+      "question": "I can master one party trick instantly. Which one?",
+      "options": [
+        "Juggling",
+        "A card trick",
+        "A spot-on impression",
+        "Balloon animals"
+      ]
+    },
+    {
+      "id": "quick-24",
+      "question": "We find a mystery button. What would I love it to do?",
+      "options": [
+        "Summon a puppy",
+        "Start a disco",
+        "Make it snow",
+        "Deliver a pizza"
+      ]
+    }
+  ]
+}

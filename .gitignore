@@ -1,0 +1,19 @@
+.DS_Store
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.ruff_cache/
+.swiftpm/
+*.zip
+*.xcarchive
+*.p12
+*.p8
+*.mobileprovision
+.env
+.env.*
+
+# Earlier screenshot sets and local exports
+Screenshots/*.png
+Screenshots/Updated/
+Exports/
