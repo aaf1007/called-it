@@ -11,13 +11,22 @@ struct Home: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let compact = proxy.size.height < 700 || pilot.game != nil
+            let compact = proxy.size.height < 700 || pilot.game != nil || pilot.prediction.hasPrediction
             let width = min(proxy.size.width - (compact ? 36 : 44), 490)
             let reserved: CGFloat = compact ? 208 : 275
             let height = min(width * 0.78, max(204, (proxy.size.height - reserved) / 2))
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     heading
+                    if pilot.prediction.hasPrediction {
+                        Button {
+                            pilot.showingPrediction = true
+                        } label: {
+                            Label("Open our prediction", systemImage: "envelope.fill")
+                                .font(.headline).foregroundStyle(Color.grape)
+                                .frame(minHeight: 46)
+                        }
+                    }
                     if let game = pilot.game {
                         Button {
                             pilot.resume()

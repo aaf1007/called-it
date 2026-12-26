@@ -9,6 +9,8 @@ final class Pilot {
     var showingScorecard = false
     let measurement: PilotMeasurement
     let store: DateGame.Storefront
+    let prediction: PredictionBox
+    var showingPrediction = false
     var showingSettings = false
     let decks: [Deck]
     let pack: [Deck]
@@ -31,9 +33,11 @@ final class Pilot {
         checkpointURL: URL = URL.applicationSupportDirectory.appending(path: "round.json"),
         measurement: PilotMeasurement? = nil,
         store: DateGame.Storefront? = nil,
+        prediction: PredictionBox? = nil,
         offerEnvironment: (@MainActor () async -> PurchaseEnvironment?)? = nil
     ) {
         self.offerEnvironment = offerEnvironment ?? { await Self.resolveEnvironment() }
+        self.prediction = prediction ?? PredictionBox()
         self.measurement = measurement ?? PilotMeasurement()
         self.store = store ?? DateGame.Storefront()
         self.store.onVerifiedPurchase = { [weak measurement = self.measurement] sale in
@@ -196,6 +200,7 @@ final class Pilot {
     }
 
 }
+
 extension AppStore.Environment {
     fileprivate var pilotEnvironment: PurchaseEnvironment { self == .production ? .production : .sandbox }
 }

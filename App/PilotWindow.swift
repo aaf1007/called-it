@@ -66,6 +66,9 @@ struct RootView: View {
             .sheet(isPresented: $pilot.showingRules) {
                 RulesScreen().theme()
             }
+            .sheet(isPresented: $pilot.showingPrediction) {
+                PredictionDate(box: pilot.prediction)
+            }
             .sheet(isPresented: $pilot.showingSettings) {
                 SettingsScreen().environment(pilot)
             }

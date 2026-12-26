@@ -23,6 +23,7 @@
 		7A21A4F930F1839AA5D68A6C /* AnniversaryOpening.swift in Sources */ = {isa = PBXBuildFile; fileRef = D89A4EF265A9103A2ED9EA10 /* AnniversaryOpening.swift */; };
 		7FA35F9276D492445516ADE3 /* PilotMeasurementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 854B529B07CDAF69D8B23328 /* PilotMeasurementTests.swift */; };
 		808F3EE0A0D1AEA68E279DFD /* AnniversaryDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4F9685401812A30A31AC28E /* AnniversaryDate.swift */; };
+		8FCC44451BAB7E47563FA821 /* PredictionDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44958EE207DC0083D55E7A4D /* PredictionDate.swift */; };
 		9B7E81A2032EC3A15AD04ECC /* PilotWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 569DD3BAC3CAA57E1419A3F4 /* PilotWindow.swift */; };
 		A1307B381533DECDB66C8631 /* Checkout.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB5C38632A36356784E46AAB /* Checkout.swift */; };
 		B3B2D7FE78A87993EB195C08 /* ScorecardRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 767B7781E3EBED7EE6A56ECB /* ScorecardRenderer.swift */; };
@@ -54,6 +55,7 @@
 		3601710B4E7655B187E6616D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		3E2B1E911E2C872821C60028 /* Home.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Home.swift; sourceTree = "<group>"; };
 		409F30CA2234EDE34647E28E /* ScorecardSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScorecardSheet.swift; sourceTree = "<group>"; };
+		44958EE207DC0083D55E7A4D /* PredictionDate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PredictionDate.swift; sourceTree = "<group>"; };
 		4758FB589971E49A6CEEEC9D /* StudioArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioArt.swift; sourceTree = "<group>"; };
 		569DD3BAC3CAA57E1419A3F4 /* PilotWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PilotWindow.swift; sourceTree = "<group>"; };
 		5785A1E7B323D0D43545C599 /* DateShelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateShelf.swift; sourceTree = "<group>"; };
@@ -127,6 +129,14 @@
 			path = AppTests;
 			sourceTree = "<group>";
 		};
+		ADBD6941AB214DE474B93D02 /* Prediction */ = {
+			isa = PBXGroup;
+			children = (
+				44958EE207DC0083D55E7A4D /* PredictionDate.swift */,
+			);
+			path = Prediction;
+			sourceTree = "<group>";
+		};
 		C02CD55ACB328E0898E2E19B /* App */ = {
 			isa = PBXGroup;
 			children = (
@@ -142,6 +152,7 @@
 				20C7B11372F69EC59AD7AFE8 /* Settings.swift */,
 				4758FB589971E49A6CEEEC9D /* StudioArt.swift */,
 				C86A2EF26054B1BD9A159AF7 /* Anniversary */,
+				ADBD6941AB214DE474B93D02 /* Prediction */,
 				EA784BA59873E6C30FD02229 /* Sharing */,
 				F65EFB7F1C693D45DC4A5EEB /* Shop */,
 			);
@@ -300,6 +311,7 @@
 				EB040FEB03E585F717F83E20 /* Pilot.swift in Sources */,
 				9B7E81A2032EC3A15AD04ECC /* PilotWindow.swift in Sources */,
 				FB85AA4B4505109924507B09 /* PlayScreen.swift in Sources */,
+				8FCC44451BAB7E47563FA821 /* PredictionDate.swift in Sources */,
 				B3B2D7FE78A87993EB195C08 /* ScorecardRenderer.swift in Sources */,
 				B507628D73F75D4732BBFBC3 /* ScorecardSheet.swift in Sources */,
 				401D898093EB53D28EA64091 /* Settings.swift in Sources */,
