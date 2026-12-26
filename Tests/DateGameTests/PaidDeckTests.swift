@@ -6,7 +6,7 @@ import Testing
 @Suite struct PaidDeckTests {
     static let pack: [Episode] = [.order, .style, .remix]
 
-    // Every step that can precede a mission skip, in the order players take them.
+    // Mission steps in the order players take them.
     private let missionActions: [Action] = [
         .leave, .reunite, .vote(true), .ready, .vote(true), .revealVotes
     ]

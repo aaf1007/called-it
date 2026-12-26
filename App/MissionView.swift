@@ -30,7 +30,7 @@ extension Episode {
             MissionStyle(
                 activity: "an outfit swap", header: "Style mission",
                 ready: "We’re ready to style", reunited: "Both outfits are ready",
-                background: .peach, cardArt: .catHello, voteArt: .catHello)
+                background: .peach, cardArt: .highFive, voteArt: .letter)
         case .remix:
             MissionStyle(
                 activity: "a memory hunt", header: "Memory mission",
