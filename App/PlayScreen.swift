@@ -19,7 +19,7 @@ struct PlayScreen: View {
         case .pass: game.guesser.tint
         case .passVote: Player.b.tint
         case .together, .togetherVotes: .peach
-        case .brief, .away: .butter
+        case .brief, .away: game.deck.id.missionStyle.background
         default: .paper
         }
     }
@@ -63,7 +63,7 @@ struct PlayScreen: View {
             Spacer()
             Text(
                 isMission
-                    ? (game.phase == .brief ? "Read together" : "Snack mission")
+                    ? (game.phase == .brief ? "Read together" : game.deck.id.missionStyle.header)
                     : "Question \(game.turn) of 6"
             )
             .font(.system(.subheadline, design: .rounded, weight: .bold))
