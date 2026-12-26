@@ -51,7 +51,7 @@ struct RecapExperiment: View {
                 if session.stage != .closed && session.stage != .sharing {
                     TextLink("No thanks, back to results") { session.close() }
                     Text(
-                        "You have 15 minutes to preview. We delete our copy. If either of you says no, delete the original in Photos too."
+                        "Once your clip loads, you have 15 minutes to preview it. We delete our copy. If either of you says no, delete the original in Photos too."
                     ).detail(.footnote)
                 }
             }
@@ -71,9 +71,10 @@ struct RecapExperiment: View {
             }
         }
         .alert(
-            "Clip unavailable",
+            "Private recap",
             isPresented: Binding(
-                get: { session.clipError != nil }, set: { if !$0 { session.clearError() } })
+                get: { phase == .active && session.clipError != nil },
+                set: { if !$0 && phase == .active { session.clearError() } })
         ) {
             Button("OK") {}
         } message: {
@@ -82,13 +83,20 @@ struct RecapExperiment: View {
                 Text("Check that the clip is downloaded in Photos and there’s space on this phone.")
             case .invalidMovie:
                 Text("Choose one playable clip up to 15 seconds long.")
+            case .interrupted:
+                Text("We stopped the preview and cleared any copies when you left. Choose the clip again.")
+            case .expired:
+                Text("The 15-minute preview ended. We deleted our copy. Choose the clip again to retry.")
+            case .export:
+                Text("We couldn’t make a silent copy. Try a different trim or free some space on this phone.")
             default:
-                Text("We couldn’t play this clip. Start over to try again.")
+                Text("We couldn’t play this clip. Choose it again or try a different trim.")
             }
         }
-        .task {
+        .task(id: session.deadline) {
+            guard let deadline = session.deadline else { return }
             do {
-                try await Task.sleep(until: session.deadline, clock: .continuous)
+                try await Task.sleep(until: deadline, clock: .continuous)
                 session.expire()
             } catch { return }
         }
@@ -168,6 +176,8 @@ private struct RecapPicker: View {
                 return
             } catch RecapMovie.Failure.invalidMovie {
                 session.failed(for: id, reason: .invalidMovie)
+            } catch RecapMovie.Failure.exportFailed {
+                session.failed(for: id, reason: .export)
             } catch {
                 if !Task.isCancelled { session.failed(for: id, reason: .transfer) }
             }

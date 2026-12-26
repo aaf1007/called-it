@@ -16,7 +16,7 @@ struct RecapPreview: View {
             if let surface { SurfaceView(surface: surface) }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 270)
+        .containerRelativeFrame(.vertical) { height, _ in min(740, max(290, height - 192)) }
         .background(.black)
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .accessibilityElement()

@@ -7,8 +7,8 @@ public final class RecapSession {
 
     public private(set) var stage = Stage.capture
     public private(set) var attempt = UUID()
-    public let deadline = ContinuousClock.now + .seconds(15 * 60)
-    public enum ClipError { case transfer, invalidMovie, preview }
+    public private(set) var deadline: ContinuousClock.Instant?
+    public enum ClipError { case transfer, invalidMovie, preview, export, interrupted, expired }
     public private(set) var clipError: ClipError?
     private var consent = DoubleConsent()
     private var files: RecapFiles?
@@ -58,6 +58,7 @@ public final class RecapSession {
             return false
         }
         files = transfer
+        deadline = .now + .seconds(15 * 60)
         return true
     }
 
@@ -83,7 +84,8 @@ public final class RecapSession {
 
     public func failed(for id: UUID, reason: ClipError = .preview) {
         guard id == attempt, stage == .loading || stage == .preview || stage == .export else { return }
-        replace()
+        // The filming decision stands. Any replacement preview needs two new export taps.
+        reset(to: .choose)
         clipError = reason
     }
 
@@ -93,17 +95,17 @@ public final class RecapSession {
     }
 
     public func interrupt() {
-        // The couple can leave to edit externally only while we have no footage.
         switch stage {
         case .choose, .sharing, .closed: return
         case .capture: replace()
-        default: close()
+        default: failed(for: attempt, reason: .interrupted)
         }
     }
 
     public func expire(at now: ContinuousClock.Instant = .now) {
         // A share extension can still be reading the approved file after the timer fires.
-        if now >= deadline, stage != .sharing { close() }
+        guard let deadline, now >= deadline, stage != .sharing else { return }
+        failed(for: attempt, reason: .expired)
     }
 
     public func close() {
@@ -113,6 +115,7 @@ public final class RecapSession {
 
     private func reset(to next: Stage) {
         clipError = nil
+        deadline = nil
         attempt = UUID()
         consent.reset()
         files?.discard()

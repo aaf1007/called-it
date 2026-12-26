@@ -86,9 +86,9 @@ import Testing
         session.close()
     }
 
-    enum Exit: CaseIterable { case decline, interruption, expiry }
+    enum Exit: CaseIterable { case interruption, expiry }
     @Test(arguments: Exit.allCases, [false, true])
-    func discardsPartialAndPreparedFiles(on exit: Exit, prepared: Bool) throws {
+    func interruptedOrExpiredCopiesCanBeRetriedWithoutExportApproval(on exit: Exit, prepared: Bool) throws {
         let sandbox = try Sandbox()
         defer { sandbox.remove() }
         let session = RecapSession()
@@ -102,21 +102,40 @@ import Testing
         }
         let stale = session.request
         switch exit {
-        case .decline: session.close()
         case .interruption: session.interrupt()
-        case .expiry: session.expire(at: session.deadline)
+        case .expiry: session.expire(at: try #require(session.deadline))
         }
         if let stale { session.approve(stale) }
         session.prepared(for: id)
         session.played(for: id)
-        #expect(session.stage == .closed)
+        #expect(session.stage == .choose)
+        #expect(session.clipError == (exit == .expiry ? .expired : .interrupted))
+        #expect(session.request == nil)
+        #expect(session.attempt != id)
+        #expect(session.deadline == nil)
         #expect(session.shareURL == nil)
         #expect(!files.source.exists)
         #expect(!files.movie.exists)
         #expect(sandbox.original.exists)
     }
 
-    @Test func failedImportReturnsToConsentAndRemovesItsCopies() throws {
+    @Test(arguments: [false, true])
+    func decliningClearsBothGatesAndRemovesAnyCopies(_ prepared: Bool) throws {
+        let sandbox = try Sandbox()
+        defer { sandbox.remove() }
+        let session = RecapSession()
+        try approvePair(session)
+        let files = try sandbox.load(in: session)
+        if prepared { session.prepared(for: session.attempt) }
+        session.close()
+        #expect(session.stage == .closed)
+        #expect(!files.source.exists)
+        #expect(!files.movie.exists)
+        #expect(session.shareURL == nil)
+        #expect(session.request == nil)
+    }
+
+    @Test func failedImportKeepsFilmingConsentButRequiresAnotherCompletePreview() throws {
         let sandbox = try Sandbox()
         defer { sandbox.remove() }
         let session = RecapSession()
@@ -125,11 +144,19 @@ import Testing
         let attempt = session.attempt
         session.failed(for: attempt)
         session.prepared(for: attempt)
-        #expect(session.stage == .capture)
-        #expect(session.request?.player == .a)
+        #expect(session.stage == .choose)
+        #expect(session.request == nil)
         #expect(!files.source.exists)
         #expect(!files.movie.exists)
         #expect(sandbox.original.exists)
+        session.clearError()
+        let retry = try sandbox.load(in: session)
+        session.prepared(for: session.attempt)
+        session.played(for: attempt)
+        #expect(session.request == nil)
+        #expect(retry.movie.exists)
+        session.played(for: session.attempt)
+        #expect(session.request?.player == .a)
     }
 
     @Test func cancelledFileCopyLeavesNoPartialTransfer() async throws {
@@ -157,8 +184,8 @@ import Testing
         try FileManager.default.removeItem(at: files.movie)
         session.approve(last)
         #expect(session.shareURL == nil)
-        #expect(session.stage == .capture)
-        #expect(session.request?.player == .a)
+        #expect(session.stage == .choose)
+        #expect(session.request == nil)
     }
 
     @Test func latePlaybackFailureCannotReplaceAnOpenShare() throws {
@@ -175,7 +202,7 @@ import Testing
         session.interrupt()
         #expect(session.shareURL == files.movie)
         #expect(files.movie.exists)
-        session.expire(at: session.deadline)
+        session.expire(at: try #require(session.deadline))
         #expect(files.movie.exists)
         #expect(session.stage == .sharing)
         session.close()
@@ -191,7 +218,8 @@ import Testing
         let attempt = session.attempt
         session.interrupt()
         session.played(for: attempt)
-        #expect(session.stage == .closed)
+        #expect(session.stage == .choose)
+        #expect(session.clipError == .interrupted)
         #expect(session.request == nil)
         #expect(!files.movie.exists)
     }
@@ -203,10 +231,22 @@ import Testing
         #expect(session.request?.player == .a)
         try approvePair(session)
         session.interrupt()
-        session.expire(at: session.deadline - .seconds(1))
+        session.expire(at: .now + .seconds(20 * 60))
         #expect(session.stage == .choose)
-        session.expire(at: session.deadline)
-        #expect(session.stage == .closed)
+        #expect(session.deadline == nil)
+        let id = session.attempt
+        #expect(session.beginImport(for: id))
+        #expect(session.deadline == nil)
+        let sandbox = try Sandbox()
+        defer { sandbox.remove() }
+        let files = try sandbox.copy()
+        let start = ContinuousClock.now
+        #expect(session.adopt(files, for: id))
+        let deadline = try #require(session.deadline)
+        #expect(deadline >= start + .seconds(15 * 60))
+        session.expire(at: deadline)
+        #expect(session.clipError == .expired)
+        #expect(!files.source.exists)
     }
 
     @Test func lateImportCannotReviveAfterDismissal() throws {
