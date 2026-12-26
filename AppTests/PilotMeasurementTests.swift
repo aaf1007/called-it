@@ -10,7 +10,8 @@ final class PilotMeasurementTests: XCTestCase {
         addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
         return Pilot(
             checkpointURL: folder.appending(path: "game.json"),
-            measurement: PilotMeasurement(directory: folder.appending(path: "Measurement")))
+            measurement: PilotMeasurement(directory: folder.appending(path: "Measurement")),
+            store: DateGame.Storefront(client: TestStore()))
     }
 
     func testResultPreviewIsPrivateUntilTheSheetActuallyOpens() throws {

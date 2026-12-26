@@ -33,6 +33,7 @@ targets:
     sources:
       - path: AppTests
         excludes: ["Pilot.storekit"]
+      - path: Tests/DateGameTests/CommerceTestStore.swift
       - path: AppTests/Pilot.storekit
         buildPhase: resources
     dependencies:

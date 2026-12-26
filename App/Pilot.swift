@@ -1,4 +1,5 @@
 import DateGame
+import StoreKit
 import SwiftUI
 
 @MainActor @Observable
@@ -7,6 +8,8 @@ final class Pilot {
     var showingRules = false
     var showingScorecard = false
     let measurement: PilotMeasurement
+    let store: DateGame.Storefront
+    var showingSettings = false
     let decks: [Deck]
     let pack: [Deck]
     var showingPack = false
@@ -19,15 +22,24 @@ final class Pilot {
     var pick: Int?
     var double = false
     private let url: URL
-    private let ownsPack: () -> Bool
 
     init(
         checkpointURL: URL = URL.applicationSupportDirectory.appending(path: "round.json"),
         measurement: PilotMeasurement? = nil,
-        ownsPack: @escaping () -> Bool = { false }
+        store: DateGame.Storefront? = nil
     ) {
         self.measurement = measurement ?? PilotMeasurement()
-        self.ownsPack = ownsPack
+        self.store = store ?? DateGame.Storefront()
+        self.store.onVerifiedPurchase = { [weak measurement = self.measurement] product, environment, date in
+            guard product == .dates else { return }
+            measurement?.purchaseVerified(
+                in: environment == .production ? .production : .sandbox, purchasedAt: date)
+        }
+        self.store.onRefund = { [weak measurement = self.measurement] product, environment, date in
+            guard product == .dates else { return }
+            measurement?.purchaseRefunded(
+                in: environment == .production ? .production : .sandbox, purchasedAt: date)
+        }
         url = checkpointURL
         let catalog = Episode.allCases.compactMap { try? Deck.load($0) }
         decks = catalog.filter { !$0.id.isPack }
@@ -42,7 +54,7 @@ final class Pilot {
 
     // Entitlements can change while a player reads the rules or the app is closed.
     private func canStart(_ id: Episode) -> Bool {
-        guard id.isPack, !ownsPack() else { return true }
+        guard id.isPack, !store.hasAccess(to: .dates) else { return true }
         showingPack = true
         return false
     }
@@ -50,6 +62,31 @@ final class Pilot {
     func name(_ player: Player) -> String {
         let value = names[player, default: ""].trimmingCharacters(in: .whitespacesAndNewlines)
         return value.isEmpty ? player.label : value
+    }
+
+    func recordOffer() async {
+        guard measurement.isEnabled, store.canOffer(.dates) else { return }
+        #if DEBUG
+            let environment = PurchaseEnvironment.sandbox
+        #else
+            guard case .verified(let app) = try? await AppTransaction.shared else { return }
+            let environment: PurchaseEnvironment = app.environment == .production ? .production : .sandbox
+        #endif
+        guard !Task.isCancelled, store.canOffer(.dates) else { return }
+        measurement.offerShown(in: environment)
+    }
+
+    var hasUnfinishedGame: Bool {
+        guard let game else { return false }
+        return game.phase != .finish && game.phase != .unscored
+    }
+
+    func setUp(_ id: Episode) {
+        guard canStart(id) else { return }
+        reset()
+        selection = id
+        showingPack = false
+        page = .names
     }
 
     func begin(rematch: Bool = false) {

@@ -1,7 +1,8 @@
-import DateGame
 import UIKit
 import XCTest
+
 @testable import CalledIt
+@testable import DateGame
 
 @MainActor
 final class PilotAccessTests: XCTestCase {
@@ -12,7 +13,7 @@ final class PilotAccessTests: XCTestCase {
     }
 
     func testNewPlayersSeeTwoFreeDatesAndCanReadAllThreeSamples() {
-        let pilot = Pilot(checkpointURL: checkpointURL())
+        let pilot = Pilot(checkpointURL: checkpointURL(), store: .init(client: TestStore()))
         XCTAssertEqual(pilot.decks.map(\.id), [.quick, .snack])
         XCTAssertEqual(pilot.pack.map(\.id), [.order, .style, .remix])
         XCTAssertTrue(pilot.pack.allSatisfy { $0.mission != nil && !$0.prompts.isEmpty })
@@ -23,45 +24,50 @@ final class PilotAccessTests: XCTestCase {
         XCTAssertEqual(Set(pictures).count, Episode.allCases.count)
     }
 
-    func testAccessIsCheckedAgainAfterSetupAndBeforeEveryPaidRestart() throws {
-        var owned = true
-        let pilot = Pilot(checkpointURL: checkpointURL(), ownsPack: { owned })
+    func testAccessIsCheckedAgainAfterSetupAndBeforeEveryPaidRestart() async throws {
+        let client = TestStore()
+        let pilot = Pilot(checkpointURL: checkpointURL(), store: .init(client: client))
+        await client.connectivity(true)
         for date in pilot.pack {
             pilot.selection = date.id
-            owned = false
+            client.entitlements = []
+            await pilot.store.refresh()
             pilot.begin()
             XCTAssertNil(pilot.game)
             XCTAssertTrue(pilot.showingPack)
-            owned = true
+            client.entitlements = [client.verified(.dates)]
+            await pilot.store.refresh()
             pilot.begin()
             let original = try XCTUnwrap(pilot.game)
             XCTAssertEqual(original.deck.id, date.id)
-            owned = false
+            client.entitlements = []
+            await pilot.store.refresh()
             pilot.begin(rematch: true)
             XCTAssertEqual(pilot.game?.started, original.started)
             pilot.reset()
         }
     }
 
-    func testSavedPaidDateWaitsForAccessAndFreePlayRemainsAvailable() throws {
+    func testSavedPaidDateWaitsForAccessAndFreePlayRemainsAvailable() async throws {
         let url = checkpointURL()
-        let first = Pilot(checkpointURL: url, ownsPack: { true })
+        let client = TestStore()
+        let first = Pilot(checkpointURL: url, store: .init(client: client))
+        await client.update(client.verified(.dates))
         first.selection = .style
         first.begin()
         first.send(.answer(2))
 
-        var owned = false
-        let restored = Pilot(checkpointURL: url, ownsPack: { owned })
+        let restored = Pilot(checkpointURL: url, store: .init(client: client))
         restored.resume()
         XCTAssertEqual(restored.page, .home)
         XCTAssertEqual(restored.game?.deck.id, .style)
-        owned = true
+        await client.update(client.verified(.dates))
         restored.resume()
         XCTAssertEqual(restored.page, .game)
         XCTAssertTrue(restored.covered)
         XCTAssertEqual(restored.game?.phase, .answer)
 
-        owned = false
+        await client.update(client.verified(.dates, signedAt: 2, revoked: true))
         restored.reset()
         restored.selection = .quick
         restored.begin()

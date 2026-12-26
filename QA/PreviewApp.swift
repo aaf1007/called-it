@@ -1,0 +1,16 @@
+import SwiftUI
+
+@testable import DateGame
+
+#if !DEBUG || !targetEnvironment(simulator)
+    #error("The checkout preview runs only in Debug on the iOS Simulator.")
+#endif
+
+@main
+struct PreviewApp: App {
+    @State private var pilot = Pilot(store: DateGame.Storefront(client: PreviewClient()))
+
+    var body: some Scene {
+        PilotWindow(pilot: pilot)
+    }
+}

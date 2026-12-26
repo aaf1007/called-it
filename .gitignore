@@ -17,3 +17,6 @@ xcuserdata/
 Screenshots/*.png
 Screenshots/Updated/
 Exports/
+
+# Generated only for the simulator checkout preview
+QA/PilotPreview.xcodeproj/
