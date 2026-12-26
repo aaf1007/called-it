@@ -96,6 +96,9 @@ struct MemoryEditor: View {
                 axis: .vertical
             )
             .font(.system(id == .question ? .title2 : .title3, design: .rounded, weight: .bold))
+            .lineLimit(2...)
+            .accessibilityLabel(Text(label))
+            .accessibilityHint(Text(hint))
             .focused($focus, equals: id)
             .submitLabel(id == .question ? .next : .done)
             .frame(minHeight: 44)
