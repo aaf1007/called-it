@@ -6,7 +6,7 @@ struct PackLink: View {
     var afterGame = false
 
     private var title: String {
-        if pilot.store.hasAccess(to: .dates) { return "Play another date" }
+        if pilot.store.hasAccess(to: .dates) { return "Your date pack" }
         if afterGame, pilot.store.canOffer(.dates), let price = pilot.store.displayPrice(for: .dates) {
             return "Get three more dates — \(price)"
         }
@@ -50,7 +50,6 @@ struct PackLink: View {
 
 struct Checkout: View {
     let product: StoreProduct
-    var preview: (() -> Void)? = nil
     @Environment(Pilot.self) private var pilot
 
     private var store: DateGame.Storefront { pilot.store }
@@ -65,11 +64,10 @@ struct Checkout: View {
                 Text("Keep playing for free. If the request was declined, restore purchases to try again.")
                     .detail(.callout)
             } else if let price = store.displayPrice(for: product), store.canOffer(product) {
-                let name =
-                    preview != nil ? "See a sample" : product == .dates ? "Get all three" : "Get Anniversary"
+                let name = product == .dates ? "Get all three" : "Get Anniversary"
                 let busy = store.purchasing == product
                 ActionButton(busy ? "Checking purchase…" : "\(name) — \(price)") {
-                    if let preview { preview() } else { Task { await store.purchase(product) } }
+                    Task { await store.purchase(product) }
                 }
                 .disabled(store.isProcessing)
                 .measurePackOffer(if: product == .dates)
@@ -124,7 +122,7 @@ struct RestoreButton: View {
 }
 
 extension View {
-    fileprivate func measurePackOffer(if eligible: Bool) -> some View {
+    func measurePackOffer(if eligible: Bool = true) -> some View {
         modifier(OfferVisibility(eligible: eligible))
     }
 }

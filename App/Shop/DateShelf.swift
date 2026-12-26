@@ -27,7 +27,7 @@ struct DateShelf: View {
     private var hasAnniversary: Bool { pilot.store.hasAccess(to: .anniversary) }
 
     var body: some View {
-        Screen(spacing: 16) {
+        Screen(spacing: page == .all ? 12 : 16) {
             switch page {
             case .all: collection
             case .anniversary: anniversary
@@ -83,7 +83,7 @@ struct DateShelf: View {
             Text(
                 owned
                     ? "Pick a date to play together."
-                    : "One pack. Six guesses and a real-life mission on each date."
+                    : "Tap any date to preview it for free."
             )
             .detail(.callout, align: .leading)
         }
@@ -98,7 +98,18 @@ struct DateShelf: View {
             }
             .accessibilityHint("Read a sample question and the mission.")
         }
-        if !owned { Checkout(product: .dates) { page = .pack(.order) } }
+        if !owned {
+            if pilot.store.canOffer(.dates), let price = pilot.store.displayPrice(for: .dates) {
+                Text("All three for \(price) · Pay once")
+                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 6)
+                    .background { Highlighter().fill(Color.butter) }
+                    .measurePackOffer()
+            } else if pilot.store.pending.contains(.dates) {
+                Text("Waiting for pack approval").detail(.callout)
+            }
+        }
         RestoreButton()
         Rule()
         Button {
@@ -106,7 +117,7 @@ struct DateShelf: View {
         } label: {
             ShelfRow(
                 title: "Anniversary",
-                subtitle: hasAnniversary ? "Make a date of your own" : "Make your own · Sold separately",
+                subtitle: hasAnniversary ? "Make a date of your own" : "Sold separately",
                 artwork: .keepsake, paper: .peach)
         }
     }
@@ -149,7 +160,7 @@ struct ShelfRow: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 9))
             : AnyLayout(HStackLayout(spacing: 12))
         layout {
-            Illustration(artwork, width: 98)
+            Illustration(artwork, width: 92)
             VStack(alignment: .leading, spacing: 5) {
                 Text(title)
                     .font(.system(.title3, design: .rounded, weight: .heavy))
@@ -163,8 +174,8 @@ struct ShelfRow: View {
                 Image(systemName: "chevron.right").font(.subheadline.bold()).accessibilityHidden(true)
             }
         }
-        .padding(.horizontal, 14).padding(.vertical, 12)
-        .frame(minHeight: 108)
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .frame(minHeight: 94)
         .background(paper, in: RoundedRectangle(cornerRadius: 23))
         .contentShape(RoundedRectangle(cornerRadius: 23))
         .accessibilityElement(children: .combine)
