@@ -318,6 +318,11 @@ func returnWindow(_ secondFinish: Int?, _ today: Int, _ expected: Bool?) throws 
     }
     pilot.observe(game, now: at(310))
     try finishGame(on: pilot, started: at(day: 1))
+    pilot.shareSheetOpened(for: game, now: at(320))
+    pilot.offerShown(now: at(330))
+    for environment in [PurchaseEnvironment.sandbox, .production] {
+        pilot.purchaseVerified(in: environment, purchasedAt: at(340), now: at(340))
+    }
     let filesBefore = try FileManager.default.contentsOfDirectory(atPath: phone.folder.path)
     let data = try pilot.exportJSON(now: at(day: 1, 400))
     #expect(try FileManager.default.contentsOfDirectory(atPath: phone.folder.path) == filesBefore)
@@ -325,11 +330,15 @@ func returnWindow(_ secondFinish: Int?, _ today: Int, _ expected: Bool?) throws 
 
     let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
     let plays = try #require(json["plays"] as? [[String: Any]])
-    #expect(Set(json.keys) == ["schema", "pilotID", "observedDay", "plays", "returnedWithinSevenDays"])
+    #expect(
+        Set(json.keys) == [
+            "schema", "pilotID", "observedDay", "plays", "returnedWithinSevenDays", "offerDay",
+            "purchaseDay", "sandboxPurchaseDay",
+        ])
     #expect(
         Set(plays.flatMap(\.keys)) == [
             "episode", "startDay", "replay", "firstRevealSeconds", "mission", "missionSeconds",
-            "finishSeconds", "finishDay",
+            "finishSeconds", "finishDay", "shareSheetSeconds",
         ])
     // Any stored date would be a number far above a day of seconds.
     let numbers = plays.flatMap(\.values).compactMap { $0 as? Double }

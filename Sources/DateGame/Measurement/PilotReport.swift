@@ -16,6 +16,8 @@ public struct PilotReport: Codable, Equatable, Sendable {
         public internal(set) var missionSeconds: Int?
         public internal(set) var finishSeconds: Int?
         public internal(set) var finishDay: Int?
+        /// The share sheet opened. Whether anyone sent the card is unknown.
+        public internal(set) var shareSheetSeconds: Int?
     }
 
     public let schema: Int
@@ -25,4 +27,9 @@ public struct PilotReport: Codable, Equatable, Sendable {
     public let plays: [Play]
     /// Nil until a second finish on another day, or until the seven-day window closes without one.
     public let returnedWithinSevenDays: Bool?
+    public let offerDay: Int?
+    /// A real sale, cleared by a refund.
+    public let purchaseDay: Int?
+    /// Tests checkout only. Never count it as demand.
+    public let sandboxPurchaseDay: Int?
 }

@@ -1,6 +1,9 @@
 import Foundation
 import Observation
 
+/// Treat every StoreKit environment other than production as sandbox.
+public enum PurchaseEnvironment: Sendable { case production, sandbox }
+
 /// Opt-in counts for the pilot, kept on this phone. Nothing here sends data anywhere.
 @MainActor @Observable
 public final class PilotMeasurement {
@@ -20,6 +23,9 @@ public final class PilotMeasurement {
         let consented: Date
         let firstDay: Int
         var plays: [StoredPlay] = []
+        var offerDay: Int?
+        var purchaseDay: Int?
+        var sandboxPurchaseDay: Int?
     }
 
     // The saved file is the consent. No file means measurement is off.
@@ -68,11 +74,9 @@ public final class PilotMeasurement {
 
     /// Records whatever this game has newly reached. Safe to repeat for the same game.
     public func observe(_ game: Game, now: Date = Date()) {
-        let elapsed = now.timeIntervalSince(game.started)
-        guard var changed = record, elapsed >= 0, !game.expired(at: now),
+        guard var changed = record, let seconds = elapsedSeconds(in: game, at: now),
             let index = playIndex(for: game, in: &changed)
         else { return }
-        let seconds = Int(elapsed)
         var play = changed.plays[index].play
         if game.last != nil, play.firstRevealSeconds == nil {
             play.firstRevealSeconds = seconds
@@ -89,13 +93,51 @@ public final class PilotMeasurement {
         update(changed)
     }
 
+    /// Call when the system share sheet appears, not when someone taps Share or cancels a confirmation.
+    public func shareSheetOpened(for game: Game, now: Date = Date()) {
+        guard var changed = record, let seconds = elapsedSeconds(in: game, at: now),
+            let index = knownPlay(for: game, in: changed),
+            changed.plays[index].play.finishSeconds != nil,
+            changed.plays[index].play.shareSheetSeconds == nil
+        else { return }
+        changed.plays[index].play.shareSheetSeconds = seconds
+        update(changed)
+    }
+
+    public func offerShown(now: Date = Date()) {
+        guard var changed = record, changed.offerDay == nil else { return }
+        changed.offerDay = day(now, in: changed)
+        update(changed)
+    }
+
+    /// Pass the transaction's original purchase date, so restoring an older purchase is not a new sale.
+    /// A purchase counts only on a phone that recorded the offer.
+    public func purchaseVerified(
+        in environment: PurchaseEnvironment, purchasedAt: Date, now: Date = Date()
+    ) {
+        let purchase = purchaseDay(in: environment)
+        guard var changed = record, changed.offerDay != nil, purchasedAt >= changed.consented,
+            changed[keyPath: purchase] == nil
+        else { return }
+        changed[keyPath: purchase] = day(now, in: changed)
+        update(changed)
+    }
+
+    public func purchaseRefunded(in environment: PurchaseEnvironment) {
+        guard var changed = record else { return }
+        changed[keyPath: purchaseDay(in: environment)] = nil
+        update(changed)
+    }
+
     public func report(now: Date = Date()) throws -> PilotReport {
         guard let record else { throw MeasurementError.notEnabled }
         let plays = record.plays.map(\.play)
         let today = day(now, in: record)
         return PilotReport(
             schema: 1, pilotID: record.pilotID, observedDay: today, plays: plays,
-            returnedWithinSevenDays: returned(finishDays: plays.compactMap(\.finishDay), today: today))
+            returnedWithinSevenDays: returned(finishDays: plays.compactMap(\.finishDay), today: today),
+            offerDay: record.offerDay, purchaseDay: record.purchaseDay,
+            sandboxPurchaseDay: record.sandboxPurchaseDay)
     }
 
     /// Builds the export in memory. Sharing it is up to the person who asked for it.
@@ -105,12 +147,27 @@ public final class PilotMeasurement {
         return try encoder.encode(report(now: now))
     }
 
+    /// Nil when the game has expired or the clock moved back past its start.
+    private func elapsedSeconds(in game: Game, at now: Date) -> Int? {
+        let elapsed = now.timeIntervalSince(game.started)
+        guard elapsed >= 0, !game.expired(at: now) else { return nil }
+        return Int(elapsed)
+    }
+
+    private func purchaseDay(in environment: PurchaseEnvironment) -> WritableKeyPath<Record, Int?> {
+        switch environment {
+        case .production: \.purchaseDay
+        case .sandbox: \.sandboxPurchaseDay
+        }
+    }
+
+    private func knownPlay(for game: Game, in record: Record) -> Int? {
+        record.plays.firstIndex { $0.started == game.started && $0.play.episode == game.deck.id }
+    }
+
     /// Finds this game or adds it. Games from before consent are never added.
     private func playIndex(for game: Game, in record: inout Record) -> Int? {
-        let known = record.plays.firstIndex {
-            $0.started == game.started && $0.play.episode == game.deck.id
-        }
-        if let known { return known }
+        if let known = knownPlay(for: game, in: record) { return known }
         guard game.started >= record.consented, record.plays.count < Self.maximumPlays else { return nil }
         let startDay = day(game.started, in: record)
         let lastFinish = record.plays.compactMap(\.play.finishDay).last
