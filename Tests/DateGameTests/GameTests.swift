@@ -177,6 +177,9 @@ private func recoveryRejectsStatesThatCannotBePlayed(_ fault: BadCheckpoint) thr
     let game = try newGame()
     let payload = try game.checkpoint()
     var raw = try #require(JSONSerialization.jsonObject(with: payload) as? [String: Any])
+    let control = try JSONSerialization.data(withJSONObject: raw)
+    let roundTrip = try #require(Game(checkpoint: control))
+    #expect(roundTrip.phase == .answer && roundTrip.prompt?.id == game.prompt?.id)
     switch fault {
     case .endCursor: raw["cursor"] = game.deck.prompts.count
     case .emptyReveal: raw["phase"] = "reveal"
@@ -185,6 +188,31 @@ private func recoveryRejectsStatesThatCannotBePlayed(_ fault: BadCheckpoint) thr
     }
     let data = try JSONSerialization.data(withJSONObject: raw)
     #expect(Game(checkpoint: data) == nil)
+}
+
+@Test(arguments: [Episode.snack, .order, .style, .remix])
+func missionRestoresFromBriefThroughSharedResult(_ episode: Episode) throws {
+    var game = try newGame(episode)
+    for _ in 0..<3 {
+        play(&game)
+        game.apply(.next)
+    }
+    game = try #require(Game(checkpoint: game.checkpoint()))
+    #expect(game.phase == .brief)
+    game.apply(.leave)
+    game.apply(.reunite)
+    game = try #require(Game(checkpoint: game.checkpoint()))
+    #expect(game.phase == .firstVote)
+    for action: Action in [.vote(true), .ready, .vote(false), .revealVotes] {
+        let accepted = game.apply(action)
+        #expect(accepted)
+    }
+    game = try #require(Game(checkpoint: game.checkpoint()))
+    #expect(game.phase == .votes && game.mission == .completed)
+    #expect(game.votes == nil)
+    game.apply(.next)
+    #expect(game.turn == 4 && game.phase == .answer)
+    #expect(game.score(.a) == 1 && game.score(.b) == 2)
 }
 
 @Test func exhaustedOnTheLastQuestionCanStillFinishWithoutScoresAfterRestart() throws {
