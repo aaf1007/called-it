@@ -11,6 +11,7 @@ final class Pilot {
     let store: DateGame.Storefront
     let prediction: PredictionBox
     var showingPrediction = false
+    let recap: RecapSession
     var showingRecap = false
     var showingSettings = false
     let decks: [Deck]
@@ -44,6 +45,8 @@ final class Pilot {
     ) {
         self.offerEnvironment = offerEnvironment ?? { await Self.resolveEnvironment() }
         self.prediction = prediction ?? PredictionBox()
+        recap = RecapSession(
+            returnFile: checkpointURL.deletingLastPathComponent().appending(path: "recap-return.json"))
         self.measurement = measurement ?? PilotMeasurement()
         self.store = store ?? DateGame.Storefront()
         self.store.onVerifiedPurchase = { [weak measurement = self.measurement] sale in
@@ -170,7 +173,14 @@ final class Pilot {
         covered = true
     }
 
+    func openRecap() {
+        guard game?.phase == .finish || recap.canResume else { return }
+        recap.reopen()
+        showingRecap = true
+    }
+
     func reset() {
+        if !showingRecap { recap.close() }
         page = .home
         awaitingResume = false
         game = nil
@@ -182,6 +192,7 @@ final class Pilot {
     }
 
     func expire() {
+        recap.expire()
         if game?.expired(at: Date()) == true { reset() }
     }
 

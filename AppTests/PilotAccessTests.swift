@@ -118,6 +118,33 @@ final class PilotAccessTests: XCTestCase {
         XCTAssertEqual(pilot.game?.score(.b), 2)
     }
 
+    func testAfterFilmingHomeCanResumeWithoutRestoringAResultOrSharingPermission() throws {
+        let url = checkpointURL()
+        let pilot = makePilot(url: url, client: TestStore())
+        pilot.begin()
+        for _ in 1...6 {
+            for action: Action in [.answer(0), .ready, .guess(0, doubled: false), .reveal, .next] {
+                pilot.send(action)
+            }
+        }
+        XCTAssertEqual(pilot.game?.phase, .finish)
+        pilot.openRecap()
+        pilot.recap.approve(try XCTUnwrap(pilot.recap.request))
+        pilot.recap.approve(try XCTUnwrap(pilot.recap.request))
+        XCTAssertEqual(pilot.recap.stage, .choose)
+
+        let returned = makePilot(url: url, client: TestStore())
+        XCTAssertEqual(returned.page, .home)
+        XCTAssertNil(returned.game)
+        XCTAssertTrue(returned.recap.canResume)
+        returned.openRecap()
+        XCTAssertTrue(returned.showingRecap)
+        XCTAssertEqual(returned.recap.request?.player, .a)
+        XCTAssertNil(returned.recap.shareURL)
+        returned.recap.close()
+        XCTAssertFalse(makePilot(url: url, client: TestStore()).recap.canResume)
+    }
+
     func testEveryEpisodeHasItsOwnPrintableScene() {
         let pictures = Episode.allCases.compactMap { UIImage(resource: $0.artwork).pngData() }
         XCTAssertEqual(Set(pictures).count, Episode.allCases.count)

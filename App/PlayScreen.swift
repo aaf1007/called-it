@@ -339,7 +339,7 @@ struct PlayScreen: View {
             TextLink(pilot.prediction.hasPrediction ? "Open our prediction" : "Predict next date") {
                 pilot.showingPrediction = true
             }
-            TextLink("15-second recap") { pilot.showingRecap = true }
+            TextLink("15-second recap") { pilot.openRecap() }
         }
         HStack(spacing: 8) {
             TextLink("Pick another date") { pilot.reset() }

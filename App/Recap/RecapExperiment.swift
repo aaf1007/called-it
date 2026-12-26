@@ -7,7 +7,8 @@ struct RecapExperiment: View {
     @Environment(\.scenePhase) private var phase
     @AccessibilityFocusState private var handoffFocused: Bool
 
-    @State private var session = RecapSession()
+    let session: RecapSession
+    @Environment(Pilot.self) private var pilot
     @State private var showingShare = false
 
     var body: some View {
@@ -17,10 +18,17 @@ struct RecapExperiment: View {
                 switch session.stage {
                 case .capture:
                     Illustration(session.request?.player.phone ?? .dogPhone, width: 155)
-                    Text("A 15-second recap?").titleStyle(.title)
-                    Text(
-                        "Before you film, do you both agree to a private clip? Use your own camera. You’ll each choose again after watching together."
-                    ).detail()
+                    if session.canResume {
+                        Text("Finish your recap?").titleStyle(.title)
+                        Text(
+                            "Did you both agree before filming? Confirm together, then choose your clip. You’ll each decide about sharing after the preview."
+                        ).detail()
+                    } else {
+                        Text("A 15-second recap?").titleStyle(.title)
+                        Text(
+                            "Before you film, do you both agree to a private clip? Use your own camera. You’ll each choose again after watching together."
+                        ).detail()
+                    }
                     approvals(exporting: false)
                 case .choose, .loading:
                     RecapPicker(session: session, id: id)
@@ -49,7 +57,9 @@ struct RecapExperiment: View {
                     EmptyView()
                 }
                 if session.stage != .closed && session.stage != .sharing {
-                    TextLink("No thanks, back to results") { session.close() }
+                    TextLink(pilot.game == nil ? "No thanks, back home" : "No thanks, back to results") {
+                        session.close()
+                    }
                     Text(
                         "Once your clip loads, you have 15 minutes to preview it. We delete our copy. If either of you says no, delete the original in Photos too."
                     ).detail(.footnote)
@@ -119,13 +129,14 @@ struct RecapExperiment: View {
     @ViewBuilder
     private func approvals(exporting: Bool) -> some View {
         if let request = session.request {
-            Text(request.player == .a ? "Player A, you first" : "Pass to Player B")
+            Text(request.player == .a ? "\(pilot.name(.a)), you first" : "Pass to \(pilot.name(.b))")
                 .titleStyle(.title3)
                 .accessibilityFocused($handoffFocused)
             ForEach(Player.allCases, id: \.self) { player in
                 let approved = player == .a && request.player == .b
-                let title = approved ? "Approved" : (exporting ? "Approve sharing" : "I agree to filming")
-                ActionButton("\(player.label) · \(title)", approved ? "checkmark" : nil) {
+                let filming = session.canResume ? "I agreed before filming" : "I agree to filming"
+                let title = approved ? "Approved" : (exporting ? "Approve sharing" : filming)
+                ActionButton("\(pilot.name(player)) · \(title)", approved ? "checkmark" : nil) {
                     guard phase == .active, player == request.player else { return }
                     session.approve(request)
                     if session.request?.player == .b { handoffFocused = true }
@@ -150,12 +161,18 @@ private struct RecapPicker: View {
             if session.stage == .loading {
                 ProgressView("Preparing your private preview…")
             } else {
-                Text("You’re both in!").titleStyle(.title)
+                Text("Choose your moment").titleStyle(.title)
                 Text(
-                    "Film a moment together now and trim it in Photos. Choose only footage recorded after you both agreed."
+                    "Use your camera and trim in Photos. Choose only the clip you made after you both agreed."
                 ).detail()
                 Text("One movie, up to 15 seconds. Preview and export are silent.").detail(.subheadline)
                 ActionButton("Choose a clip", "film") { picking = true }
+                if session.returnUntil != nil {
+                    Text(
+                        "If the app closes, tap Finish our recap on Home within 24 hours. Only the expiry time is saved."
+                    )
+                    .detail(.footnote)
+                }
             }
         }
         .photosPicker(

@@ -67,10 +67,10 @@ struct RootView: View {
                 RulesScreen().theme()
             }
             .fullScreenCover(isPresented: $pilot.showingRecap) {
-                RecapExperiment()
+                RecapExperiment(session: pilot.recap).environment(pilot)
             }
             .sheet(isPresented: $pilot.showingPrediction) {
-                PredictionDate(box: pilot.prediction)
+                PredictionDate(box: pilot.prediction).environment(pilot)
             }
             .sheet(isPresented: $pilot.showingSettings) {
                 SettingsScreen().environment(pilot)

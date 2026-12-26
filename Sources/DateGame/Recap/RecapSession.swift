@@ -13,7 +13,27 @@ public final class RecapSession {
     private var consent = DoubleConsent()
     private var files: RecapFiles?
 
-    public init() {}
+    private let returnFile: URL?
+    public private(set) var returnUntil: Date?
+    public var canResume: Bool { stage == .capture && returnUntil != nil }
+
+    public init(returnFile: URL? = nil, now: Date = Date()) {
+        self.returnFile = returnFile
+        guard let returnFile, let data = try? Data(contentsOf: returnFile) else { return }
+        guard let expiry = try? JSONDecoder().decode(Date.self, from: data),
+            now < expiry, expiry.timeIntervalSince(now) <= 86_400
+        else {
+            removeShortcut()
+            return
+        }
+        // A shortcut lets the couple find the recap again. It grants no approvals.
+        returnUntil = expiry
+    }
+
+    public func reopen() {
+        if stage == .closed { reset(to: .capture) }
+        expire()
+    }
 
     public nonisolated static func accepts(seconds: Double) -> Bool {
         seconds > 0 && seconds <= 15
@@ -35,12 +55,14 @@ public final class RecapSession {
         expire()
         guard approval == request, consent.approve(approval) == .authorized else { return }
         if stage == .capture {
+            rememberShortcut()
             stage = .choose
             return
         }
         guard let files, FileManager.default.isReadableFile(atPath: files.movie.path) else {
             return failed(for: attempt)
         }
+        removeShortcut()
         stage = .sharing
     }
 
@@ -91,18 +113,23 @@ public final class RecapSession {
 
     public func replace() {
         guard stage != .closed, stage != .sharing else { return }
+        removeShortcut()
         reset(to: .capture)
     }
 
     public func interrupt() {
         switch stage {
         case .choose, .sharing, .closed: return
-        case .capture: replace()
+        case .capture: reset(to: .capture)
         default: failed(for: attempt, reason: .interrupted)
         }
     }
 
-    public func expire(at now: ContinuousClock.Instant = .now) {
+    public func expire(at now: ContinuousClock.Instant = .now, date: Date = Date()) {
+        if let returnUntil, date >= returnUntil {
+            replace()
+            return
+        }
         // A share extension can still be reading the approved file after the timer fires.
         guard let deadline, now >= deadline, stage != .sharing else { return }
         failed(for: attempt, reason: .expired)
@@ -110,7 +137,33 @@ public final class RecapSession {
 
     public func close() {
         guard stage != .closed else { return }
+        removeShortcut()
         reset(to: .closed)
+    }
+
+    private func rememberShortcut() {
+        guard var url = returnFile, returnUntil == nil else { return }
+        let expiry = Date().addingTimeInterval(86_400)
+        do {
+            try FileManager.default.createDirectory(
+                at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try JSONEncoder().encode(expiry).write(to: url, options: [.atomic, .completeFileProtection])
+            var attributes = URLResourceValues()
+            attributes.isExcludedFromBackup = true
+            try url.setResourceValues(attributes)
+            returnUntil = expiry
+        } catch {
+            // A failed shortcut never prevents an in-person preview.
+            removeShortcut()
+        }
+    }
+
+    private func removeShortcut() {
+        returnUntil = nil
+        guard let url = returnFile,
+            (try? url.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true
+        else { return }
+        do { try FileManager.default.removeItem(at: url) } catch { try? Data().write(to: url) }
     }
 
     private func reset(to next: Stage) {

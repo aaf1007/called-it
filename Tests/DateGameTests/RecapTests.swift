@@ -50,6 +50,80 @@ import Testing
         #expect(sandbox.original.exists)
     }
 
+    @Test func theHomeShortcutKeepsOnlyAnExpiryAndCannotApproveAnythingOnRelaunch() throws {
+        let sandbox = try Sandbox()
+        defer { sandbox.remove() }
+        let link = sandbox.directory.appending(path: "recap.json")
+        let session = RecapSession(returnFile: link)
+        session.approve(try #require(session.request))
+        #expect(!link.exists)
+        let handoff = try #require(session.request)
+        session.approve(handoff)
+        try #require(link.exists)
+        let bytes = try Data(contentsOf: link)
+        let expiry = try JSONDecoder().decode(Date.self, from: bytes)
+        #expect((86_390...86_400).contains(expiry.timeIntervalSinceNow))
+        #expect(try link.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+
+        let reopened = RecapSession(returnFile: link)
+        #expect(reopened.canResume)
+        reopened.approve(handoff)
+        #expect(reopened.stage == .capture)
+        #expect(reopened.request?.player == .a)
+        #expect(!reopened.beginImport(for: reopened.attempt))
+        #expect(reopened.shareURL == nil)
+        try approvePair(reopened)
+        #expect(reopened.stage == .choose)
+        #expect(try Data(contentsOf: link) == bytes)
+        reopened.close()
+        #expect(!link.exists)
+        #expect(!RecapSession(returnFile: link).canResume)
+        reopened.reopen()
+        #expect(reopened.stage == .capture)
+        #expect(reopened.request?.player == .a)
+    }
+
+    @Test func staleRecapLinkIsRemovedWithoutReopeningThePicker() throws {
+        let sandbox = try Sandbox()
+        defer { sandbox.remove() }
+        let link = sandbox.directory.appending(path: "recap.json")
+        let session = RecapSession(returnFile: link)
+        try approvePair(session)
+        try #require(link.exists)
+        let reopened = RecapSession(returnFile: link, now: Date().addingTimeInterval(86_401))
+        #expect(!reopened.canResume)
+        #expect(!link.exists)
+        #expect(reopened.stage == .capture)
+    }
+
+    @Test func expirationWhileFilmingRevokesTheOldAttempt() throws {
+        let sandbox = try Sandbox()
+        defer { sandbox.remove() }
+        let link = sandbox.directory.appending(path: "recap.json")
+        let session = RecapSession(returnFile: link)
+        try approvePair(session)
+        let attempt = session.attempt
+        let expiry = try #require(session.returnUntil)
+        session.expire(date: expiry)
+        #expect(session.stage == .capture)
+        #expect(session.request?.player == .a)
+        #expect(!session.beginImport(for: attempt))
+        #expect(!link.exists)
+    }
+
+    @Test func replacingARecapAlsoClearsItsShortcut() throws {
+        let sandbox = try Sandbox()
+        defer { sandbox.remove() }
+        let link = sandbox.directory.appending(path: "recap.json")
+        let session = RecapSession(returnFile: link)
+        try approvePair(session)
+        #expect(link.exists)
+        session.replace()
+        #expect(!link.exists)
+        #expect(!session.canResume)
+        #expect(session.request?.player == .a)
+    }
+
     @Test func replacementRevokesBothGatesAndRejectsLateResults() throws {
         let sandbox = try Sandbox()
         defer { sandbox.remove() }

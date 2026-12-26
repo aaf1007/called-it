@@ -4,6 +4,7 @@ import SwiftUI
 /// Present from a view that stays on screen when the app goes inactive.
 struct PredictionDate: View {
     let box: PredictionBox
+    @Environment(Pilot.self) private var pilot
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var phase
@@ -237,15 +238,17 @@ struct PredictionDate: View {
     @ViewBuilder private func approvals(title: String, action: String, detail: String) -> some View {
         let request = box.request
         let handoff = request?.player == .b
-        let prompt = handoff ? "Pass to Player B" : title
+        let first = pilot.name(.a)
+        let second = pilot.name(.b)
+        let prompt = handoff ? "Pass to \(second)" : title
         let choice = box.proposal.map { " \($0.topic.question) \($0.title)" } ?? ""
         heading(prompt).accessibilityLabel(prompt + choice)
         Text(detail).detail()
-        ActionButton(handoff ? "Player A agreed" : "Player A · \(action)", handoff ? "checkmark" : nil) {
+        ActionButton(handoff ? "\(first) agreed" : "\(first) · \(action)", handoff ? "checkmark" : nil) {
             approve(request, from: .a)
         }
         .disabled(handoff)
-        ActionButton("Player B · \(action)") { approve(request, from: .b) }
+        ActionButton("\(second) · \(action)") { approve(request, from: .b) }
             .disabled(!handoff)
     }
 
