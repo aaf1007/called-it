@@ -13,3 +13,13 @@ ffmpeg -loglevel error -y -f lavfi -i 'color=red:s=320x180:r=30:d=0.5' \
   -c:a aac -metadata title=PrivateFixture -metadata location=+00.0000+000.0000/ -f mov "$source_movie"
 ffmpeg -loglevel error -y -ss 0.8 -display_rotation:v:0 90 -i "$source_movie" \
   -t 1.6 -map 0:v -map 0:a -c copy AppTests/Fixtures/Trimmed.mov
+# The white square starts near the top left of a landscape camera frame.
+# One extra 30 fps frame tests the tolerance at the 15-second boundary.
+ffmpeg -loglevel error -y -f lavfi -i 'color=c=0x1f6253:size=160x96:rate=30' \
+  -vf 'drawbox=x=16:y=12:w=32:h=24:color=white:t=fill' -frames:v 451 \
+  -c:v libx264 -threads 1 -pix_fmt yuv420p -g 30 -bf 0 -f mov "$source_movie"
+for rotation in 0 90 180 270
+do
+  ffmpeg -loglevel error -y -display_rotation:v:0 "$rotation" -i "$source_movie" \
+    -map 0:v -c copy "AppTests/Fixtures/Turn$rotation.mov"
+done

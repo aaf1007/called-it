@@ -11,21 +11,17 @@ private let expectedPrices: [String: Decimal] = [
 
 final class CatalogTests: XCTestCase {
     func testInstalledAppDeclaresWhyItReadsTheSealedFileTimestamp() throws {
-        struct Manifest: Decodable {
-            struct Access: Decodable {
-                let NSPrivacyAccessedAPIType: String
-                let NSPrivacyAccessedAPITypeReasons: [String]
-            }
-            let NSPrivacyTracking: Bool
-            let NSPrivacyAccessedAPITypes: [Access]
-        }
         let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
-        let manifest = try PropertyListDecoder().decode(Manifest.self, from: Data(contentsOf: url))
-        XCTAssertFalse(manifest.NSPrivacyTracking)
-        let files = manifest.NSPrivacyAccessedAPITypes.first {
-            $0.NSPrivacyAccessedAPIType == "NSPrivacyAccessedAPICategoryFileTimestamp"
+        let data = try Data(contentsOf: url)
+        let plist = try PropertyListSerialization.propertyList(from: data, format: nil)
+        let manifest = try XCTUnwrap(plist as? [String: Any])
+        XCTAssertEqual(manifest["NSPrivacyTracking"] as? Bool, false)
+        let access = try XCTUnwrap(manifest["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        let files = access.first {
+            $0["NSPrivacyAccessedAPIType"] as? String == "NSPrivacyAccessedAPICategoryFileTimestamp"
         }
-        XCTAssertTrue(try XCTUnwrap(files).NSPrivacyAccessedAPITypeReasons.contains("C617.1"))
+        let reasons = try XCTUnwrap(files?["NSPrivacyAccessedAPITypeReasons"] as? [String])
+        XCTAssertTrue(reasons.contains("C617.1"))
     }
 
     func testPilotProductsAreSeparateOneTimePurchases() throws {

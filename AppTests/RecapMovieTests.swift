@@ -1,4 +1,5 @@
 import AVFoundation
+import Testing
 import XCTest
 
 @testable import CalledIt
@@ -31,7 +32,11 @@ final class RecapMovieTests: XCTestCase {
         XCTAssertEqual(duration.seconds, 1.6, accuracy: 0.04)
         // The source has 24 frames hidden before the visible 48 by a QuickTime edit list.
         XCTAssertEqual(try storedFrames(in: output), 48)
-        try checkVisibleColours(in: asset, video: video)
+        try await Task.detached(priority: .utility) { [url = files.movie] in
+            let rendered = AVURLAsset(url: url)
+            let tracks = try await rendered.loadTracks(withMediaType: .video)
+            try Self.checkVisibleColours(in: rendered, video: XCTUnwrap(tracks.first))
+        }.value
     }
 
     func testExportAndSourceAreOnlyReadableByThisUser() async throws {
@@ -85,7 +90,7 @@ final class RecapMovieTests: XCTestCase {
         }
     }
 
-    private func checkVisibleColours(in asset: AVAsset, video: AVAssetTrack) throws {
+    private static func checkVisibleColours(in asset: AVAsset, video: AVAssetTrack) throws {
         let reader = try AVAssetReader(asset: asset)
         let output = AVAssetReaderTrackOutput(
             track: video,
@@ -111,5 +116,40 @@ final class RecapMovieTests: XCTestCase {
         let start = marker.upperBound + 8
         let count = try XCTUnwrap(data.dropFirst(start).prefix(4).count == 4 ? data[start..<start + 4] : nil)
         return count.reduce(0) { $0 << 8 | UInt32($1) }
+    }
+}
+@Suite(.serialized)
+struct RecapOrientationTests {
+    @Test(arguments: [(0, 0.20, 0.25), (90, 0.25, 0.80), (180, 0.80, 0.75), (270, 0.75, 0.20)])
+    func honoursTheCameraRotationAndTrimsTheExtraFrame(degrees: Int, x: Double, y: Double) async throws {
+        let bundle = Bundle(for: RecapMovieTests.self)
+        let source = try #require(bundle.url(forResource: "Turn\(degrees)", withExtension: "mov"))
+        let files = try RecapFiles(copying: source)
+        let original = try await AVURLAsset(url: files.source).load(.duration)
+        #expect(original.seconds > 15)
+        try await RecapMovie(files: files).prepare()
+
+        let movie = AVURLAsset(url: files.movie)
+        let duration = try await movie.load(.duration)
+        #expect(duration == CMTime(seconds: 15, preferredTimescale: 600))
+        let generator = AVAssetImageGenerator(asset: movie)
+        generator.appliesPreferredTrackTransform = true
+        let (frame, _) = try await generator.image(at: .zero)
+        #expect((frame.height > frame.width) == (degrees % 180 == 90))
+        // An off-centre white mark must land in the correct corner on screen.
+        #expect(try isWhite(frame, x: x, y: y))
+        #expect(try !isWhite(frame, x: 1 - x, y: y))
+        #expect(try !isWhite(frame, x: x, y: 1 - y))
+    }
+
+    private func isWhite(_ frame: CGImage, x: Double, y: Double) throws -> Bool {
+        let corner = CGRect(x: x * Double(frame.width), y: y * Double(frame.height), width: 1, height: 1)
+        let pixel = try #require(frame.cropping(to: corner))
+        let context = try #require(
+            CGContext(
+                data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 1,
+                space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue))
+        context.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return try #require(context.data).load(as: UInt8.self) > 200
     }
 }
