@@ -6,14 +6,16 @@ import XCTest
 
 @MainActor
 final class PilotPurchaseTests: XCTestCase {
-    private func pilot(using client: TestStore) throws -> Pilot {
+    private func pilot(
+        using client: TestStore, lookup: (@MainActor () async -> PurchaseEnvironment?)? = nil
+    ) throws -> Pilot {
         let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
         addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
         let measurement = PilotMeasurement(directory: folder.appending(path: "pilot"))
         try measurement.optIn(now: .init(timeIntervalSince1970: 0))
         return Pilot(
             checkpointURL: folder.appending(path: "round.json"), measurement: measurement,
-            store: DateGame.Storefront(client: client))
+            store: DateGame.Storefront(client: client), offerEnvironment: lookup)
     }
 
     func testRealAccessAndPilotSalesFollowTheSameVerificationAndRefund() async throws {
@@ -46,6 +48,31 @@ final class PilotPurchaseTests: XCTestCase {
         let report = try pilot.measurement.report()
         XCTAssertNil(report.offerDay)
         XCTAssertNotNil(report.sandboxOfferDay)
+    }
+
+    func testVisibleOfferSurvivesFastCheckoutAndViewTaskCancellation() async throws {
+        let client = TestStore()
+        let pilot = try pilot(using: client) {
+            await client.update(client.verified(.dates))
+            withUnsafeCurrentTask { $0?.cancel() }
+            return .production
+        }
+        await pilot.store.refresh()
+        await Task { await pilot.recordOffer() }.value
+        XCTAssertNotNil(try pilot.measurement.report().offerDay)
+    }
+
+    func testFailedEnvironmentLookupRetriesTheSameExposure() async throws {
+        let client = TestStore()
+        var attempts = 0
+        let pilot = try pilot(using: client) {
+            attempts += 1
+            return attempts == 1 ? nil : .production
+        }
+        await pilot.store.refresh()
+        await pilot.recordOffer()
+        XCTAssertNotNil(try pilot.measurement.report().offerDay)
+        XCTAssertEqual(attempts, 2)
     }
 
     func testAnniversaryCannotAffectPackAccessOrThePackConversionMetric() async throws {

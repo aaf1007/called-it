@@ -11,10 +11,10 @@ struct CommerceCheckoutTests {
         let client = TestStore()
         let store = DateGame.Storefront(client: client)
         var purchases: [StoreProduct] = []
-        store.onVerifiedPurchase = { product, context, _ in
-            #expect(context == environment)
+        store.onVerifiedPurchase = { sale in
+            #expect(sale.environment == environment)
             #expect(client.finished.isEmpty)
-            purchases.append(product)
+            purchases.append(sale.product)
         }
         client.checkout = { product, token in
             .success(client.verified(product, environment: environment, token: token))
@@ -93,7 +93,7 @@ struct CommerceCheckoutTests {
     func rejectsWrongOrUnverifiedCheckout(_ wrongProduct: Bool) async {
         let client = TestStore()
         let store = DateGame.Storefront(client: client)
-        store.onVerifiedPurchase = { _, _, _ in Issue.record("Invalid order counted as a sale") }
+        store.onVerifiedPurchase = { _ in Issue.record("Invalid order counted as a sale") }
         client.checkout = { _, token in
             .success(wrongProduct ? client.verified(.anniversary, token: token) : .unverified(.dates))
         }
@@ -126,7 +126,7 @@ struct CommerceCheckoutTests {
     @Test func restoreSyncsOnlyOnRequestAndNeverReportsNewSales() async {
         let client = TestStore()
         let store = DateGame.Storefront(client: client)
-        store.onVerifiedPurchase = { _, _, _ in Issue.record("Restoration counted as a sale") }
+        store.onVerifiedPurchase = { _ in Issue.record("Restoration counted as a sale") }
         await store.refresh()
         #expect(client.syncCount == 0)
         client.syncAction = { throw TestStore.Failure.offline }

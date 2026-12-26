@@ -10,9 +10,9 @@ struct CommerceUpdateTests {
         let client = TestStore()
         let store = DateGame.Storefront(client: client)
         var sales: [StoreProduct] = []
-        store.onVerifiedPurchase = { product, context, _ in
-            #expect(context == .sandbox)
-            sales.append(product)
+        store.onVerifiedPurchase = { sale in
+            #expect(sale.environment == .sandbox)
+            sales.append(sale.product)
         }
         client.checkout = { _, _ in .pending }
         await store.purchase(.dates)
@@ -30,7 +30,7 @@ struct CommerceUpdateTests {
     @Test func relaunchAndUnrelatedDeliveriesDoNotCountAsSales() async {
         let client = TestStore()
         let store = DateGame.Storefront(client: client)
-        store.onVerifiedPurchase = { _, _, _ in Issue.record("Replayed an old or unrelated sale") }
+        store.onVerifiedPurchase = { _ in Issue.record("Replayed an old or unrelated sale") }
         let recovered = client.verified(.dates, token: UUID())
         client.entitlements = [recovered]
         await store.refresh()
@@ -75,7 +75,7 @@ struct CommerceUpdateTests {
         let client = TestStore()
         let store = DateGame.Storefront(client: client)
         var sales = 0
-        store.onVerifiedPurchase = { _, _, _ in sales += 1 }
+        store.onVerifiedPurchase = { _ in sales += 1 }
         client.checkout = { _, _ in .pending }
         await store.purchase(.dates)
         let token = try #require(client.tokens[.dates])
@@ -93,7 +93,7 @@ struct CommerceUpdateTests {
         let client = TestStore()
         let store = DateGame.Storefront(client: client)
         var sales = 0
-        store.onVerifiedPurchase = { _, _, _ in sales += 1 }
+        store.onVerifiedPurchase = { _ in sales += 1 }
         client.checkout = { _, _ in throw TestStore.Failure.offline }
         await store.purchase(.dates)
         let token = try #require(client.tokens[.dates])

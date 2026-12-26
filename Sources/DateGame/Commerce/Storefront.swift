@@ -16,9 +16,19 @@ public final class Storefront {
         return catalogUnavailable ? .productsUnavailable : nil
     }
 
+    public struct Sale {
+        public let product: StoreProduct
+        public let environment: AppStore.Environment
+        public let purchasedAt: Date
+        public let checkoutStarted: Date
+    }
+
+    @ObservationIgnored
+    public var onAccessChecked: (@MainActor () -> Void)?
+
     /// Receives new checkouts only. The caller controls consent and reporting.
     @ObservationIgnored
-    public var onVerifiedPurchase: (@MainActor (StoreProduct, AppStore.Environment, Date) -> Void)?
+    public var onVerifiedPurchase: (@MainActor (Sale) -> Void)?
     @ObservationIgnored
     public var onRefund: (@MainActor (StoreProduct, AppStore.Environment, Date) -> Void)?
 
@@ -181,12 +191,14 @@ public final class Storefront {
             if synced && !hasAccess(to: product) { pending.remove(product) }
         }
         hasCheckedAccess = true
+        onAccessChecked?()
     }
 
     private func deliver(_ record: StoreRecord) async {
         revision += 1
         lastChange[record.product] = revision
         apply(record)
+        onAccessChecked?()
         // Delivery is independent of whether a newer signed snapshot already granted access.
         guard case .verified(let transaction) = record,
             finishedRevocationState[transaction.id] != transaction.revoked,
@@ -217,8 +229,11 @@ public final class Storefront {
         }
         pending.remove(product)
         if actionProduct == product { actionError = nil }
-        guard matched else { return }
-        onVerifiedPurchase?(product, transaction.environment, transaction.purchasedAt)
+        guard matched, let start = attempts.start(of: product) else { return }
+        onVerifiedPurchase?(
+            Sale(
+                product: product, environment: transaction.environment,
+                purchasedAt: transaction.purchasedAt, checkoutStarted: start))
         attempts[product] = nil
     }
 

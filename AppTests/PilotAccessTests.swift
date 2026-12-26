@@ -12,8 +12,16 @@ final class PilotAccessTests: XCTestCase {
         return folder.appending(path: "game.json")
     }
 
+    private func makePilot(url: URL, client: TestStore) -> Pilot {
+        Pilot(
+            checkpointURL: url,
+            measurement: PilotMeasurement(
+                directory: url.deletingLastPathComponent().appending(path: "pilot")),
+            store: .init(client: client))
+    }
+
     func testNewPlayersSeeTwoFreeDatesAndCanReadAllThreeSamples() {
-        let pilot = Pilot(checkpointURL: checkpointURL(), store: .init(client: TestStore()))
+        let pilot = makePilot(url: checkpointURL(), client: TestStore())
         XCTAssertEqual(pilot.decks.map(\.id), [.quick, .snack])
         XCTAssertEqual(pilot.pack.map(\.id), [.order, .style, .remix])
         XCTAssertTrue(pilot.pack.allSatisfy { $0.mission != nil && !$0.prompts.isEmpty })
@@ -26,7 +34,7 @@ final class PilotAccessTests: XCTestCase {
 
     func testAccessIsCheckedAgainAfterSetupAndBeforeEveryPaidRestart() async throws {
         let client = TestStore()
-        let pilot = Pilot(checkpointURL: checkpointURL(), store: .init(client: client))
+        let pilot = makePilot(url: checkpointURL(), client: client)
         await client.connectivity(true)
         for date in pilot.pack {
             pilot.selection = date.id
@@ -48,21 +56,46 @@ final class PilotAccessTests: XCTestCase {
         }
     }
 
+    func testRestoringAfterColdLaunchResumesTheSameCheckpoint() async throws {
+        let url = checkpointURL()
+        let client = TestStore()
+        let first = makePilot(url: url, client: client)
+        await client.update(client.verified(.dates))
+        first.selection = .order
+        first.begin()
+        for action: Action in [.answer(1), .ready, .guess(1, doubled: true), .reveal, .next] {
+            first.send(action)
+        }
+
+        let restored = makePilot(url: url, client: client)
+        restored.resume()
+        await restored.store.refresh()
+        XCTAssertTrue(restored.showingPack)
+        client.entitlements = [client.verified(.dates)]
+        await restored.store.restore()
+        XCTAssertEqual(restored.page, .game)
+        XCTAssertEqual(restored.game?.turn, 2)
+        XCTAssertEqual(restored.game?.score(.b), 2)
+        XCTAssertTrue(restored.covered)
+        XCTAssertFalse(restored.showingPack)
+    }
+
     func testSavedPaidDateWaitsForAccessAndFreePlayRemainsAvailable() async throws {
         let url = checkpointURL()
         let client = TestStore()
-        let first = Pilot(checkpointURL: url, store: .init(client: client))
+        let first = makePilot(url: url, client: client)
         await client.update(client.verified(.dates))
         first.selection = .style
         first.begin()
         first.send(.answer(2))
 
-        let restored = Pilot(checkpointURL: url, store: .init(client: client))
+        let restored = makePilot(url: url, client: client)
         restored.resume()
         XCTAssertEqual(restored.page, .home)
+        XCTAssertFalse(restored.showingPack)
         XCTAssertEqual(restored.game?.deck.id, .style)
         await client.update(client.verified(.dates))
-        restored.resume()
+        XCTAssertFalse(restored.showingPack)
         XCTAssertEqual(restored.page, .game)
         XCTAssertTrue(restored.covered)
         XCTAssertEqual(restored.game?.phase, .answer)

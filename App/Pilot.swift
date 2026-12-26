@@ -12,7 +12,10 @@ final class Pilot {
     var showingSettings = false
     let decks: [Deck]
     let pack: [Deck]
-    var showingPack = false
+    var showingPack = false {
+        didSet { if !showingPack { awaitingResume = false } }
+    }
+    private(set) var awaitingResume = false
     var page = Page.home
     var selection: Episode = .quick
     var names: [Player: String] = [:]
@@ -22,28 +25,36 @@ final class Pilot {
     var pick: Int?
     var double = false
     private let url: URL
+    @ObservationIgnored private let offerEnvironment: @MainActor () async -> PurchaseEnvironment?
 
     init(
         checkpointURL: URL = URL.applicationSupportDirectory.appending(path: "round.json"),
         measurement: PilotMeasurement? = nil,
-        store: DateGame.Storefront? = nil
+        store: DateGame.Storefront? = nil,
+        offerEnvironment: (@MainActor () async -> PurchaseEnvironment?)? = nil
     ) {
+        self.offerEnvironment = offerEnvironment ?? { await Self.resolveEnvironment() }
         self.measurement = measurement ?? PilotMeasurement()
         self.store = store ?? DateGame.Storefront()
-        self.store.onVerifiedPurchase = { [weak measurement = self.measurement] product, environment, date in
-            guard product == .dates else { return }
+        self.store.onVerifiedPurchase = { [weak measurement = self.measurement] sale in
+            guard sale.product == .dates else { return }
             measurement?.purchaseVerified(
-                in: environment == .production ? .production : .sandbox, purchasedAt: date)
+                in: sale.environment.pilotEnvironment, purchasedAt: sale.purchasedAt,
+                checkoutStarted: sale.checkoutStarted)
         }
         self.store.onRefund = { [weak measurement = self.measurement] product, environment, date in
             guard product == .dates else { return }
             measurement?.purchaseRefunded(
-                in: environment == .production ? .production : .sandbox, purchasedAt: date)
+                in: environment.pilotEnvironment, purchasedAt: date)
         }
         url = checkpointURL
         let catalog = Episode.allCases.compactMap { try? Deck.load($0) }
         decks = catalog.filter { !$0.id.isPack }
         pack = catalog.filter { $0.id.isPack }
+        self.store.onAccessChecked = { [weak self] in
+            guard let self, self.awaitingResume else { return }
+            self.resume()
+        }
         if let data = try? Data(contentsOf: url) {
             game = Game(checkpoint: data)
             if let game { selection = game.deck.id } else { removeCheckpoint() }
@@ -66,14 +77,26 @@ final class Pilot {
 
     func recordOffer() async {
         guard measurement.isEnabled, store.canOffer(.dates) else { return }
+        let shownAt = Date()
+        // Once seen, an offer still counts if tapping Buy removes its view mid-lookup.
+        await Task { [offerEnvironment, measurement] in
+            if let environment = await offerEnvironment() {
+                measurement.offerShown(in: environment, now: shownAt)
+                return
+            }
+            try? await Task.sleep(for: .seconds(1))
+            guard measurement.isEnabled, let environment = await offerEnvironment() else { return }
+            measurement.offerShown(in: environment, now: shownAt)
+        }.value
+    }
+
+    private static func resolveEnvironment() async -> PurchaseEnvironment? {
         #if DEBUG
-            let environment = PurchaseEnvironment.sandbox
+            return .sandbox
         #else
-            guard case .verified(let app) = try? await AppTransaction.shared else { return }
-            let environment: PurchaseEnvironment = app.environment == .production ? .production : .sandbox
+            guard case .verified(let app) = try? await AppTransaction.shared else { return nil }
+            return app.environment.pilotEnvironment
         #endif
-        guard !Task.isCancelled, store.canOffer(.dates) else { return }
-        measurement.offerShown(in: environment)
     }
 
     var hasUnfinishedGame: Bool {
@@ -112,7 +135,14 @@ final class Pilot {
 
     func resume() {
         expire()
-        guard let game, canStart(game.deck.id) else { return }
+        guard let game else { return }
+        if game.deck.id.isPack, !store.hasAccess(to: .dates) {
+            awaitingResume = true
+            if store.hasCheckedAccess { showingPack = true }
+            return
+        }
+        awaitingResume = false
+        showingPack = false
         selection = game.deck.id
         measurement.observe(game)
         page = .game
@@ -121,6 +151,7 @@ final class Pilot {
 
     func reset() {
         page = .home
+        awaitingResume = false
         game = nil
         showingScorecard = false
         names = [:]
@@ -164,4 +195,7 @@ final class Pilot {
         do { try FileManager.default.removeItem(at: url) } catch { storageError = true }
     }
 
+}
+extension AppStore.Environment {
+    fileprivate var pilotEnvironment: PurchaseEnvironment { self == .production ? .production : .sandbox }
 }

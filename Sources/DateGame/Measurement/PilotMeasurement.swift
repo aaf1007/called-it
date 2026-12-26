@@ -28,12 +28,13 @@ public final class PilotMeasurement {
         var offered: Date?
         var offerDay: Int?
         var lastPurchase: Date?
+        var checkoutStarted: Date?
         // A refund clears the sale but keeps its purchase time to reject out-of-order updates.
         var purchaseDay: Int?
 
         var converted: Bool {
             guard let offered, let lastPurchase, purchaseDay != nil else { return false }
-            return lastPurchase >= offered
+            return (checkoutStarted ?? lastPurchase) >= offered
         }
     }
 
@@ -158,20 +159,25 @@ public final class PilotMeasurement {
 
     /// Pass the transaction's original purchase date, so restoring an older purchase is not a new sale.
     public func purchaseVerified(
-        in environment: PurchaseEnvironment, purchasedAt: Date, now: Date = Date()
+        in environment: PurchaseEnvironment, purchasedAt: Date, checkoutStarted: Date? = nil,
+        now: Date = Date()
     ) {
         let path = demand(in: environment)
-        guard var changed = activeRecord(), purchasedAt >= changed.consented, purchasedAt <= now,
+        // Only the device clock can be compared with this device's consent and offer.
+        let started = checkoutStarted ?? purchasedAt
+        guard var changed = activeRecord(), started >= changed.consented,
             purchasedAt > (changed[keyPath: path].lastPurchase ?? .distantPast)
         else { return }
         changed[keyPath: path].lastPurchase = purchasedAt
-        changed[keyPath: path].purchaseDay = day(purchasedAt, in: changed)
+        changed[keyPath: path].checkoutStarted = started
+        changed[keyPath: path].purchaseDay = day(min(now, max(purchasedAt, started)), in: changed)
         update(changed)
     }
 
     public func purchaseRefunded(in environment: PurchaseEnvironment, purchasedAt: Date) {
         let path = demand(in: environment)
-        guard var changed = activeRecord(), purchasedAt >= changed.consented,
+        guard var changed = activeRecord(),
+            purchasedAt >= changed.consented || changed[keyPath: path].lastPurchase == purchasedAt,
             purchasedAt >= (changed[keyPath: path].lastPurchase ?? .distantPast)
         else { return }
         changed[keyPath: path].lastPurchase = purchasedAt

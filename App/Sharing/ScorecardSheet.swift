@@ -2,6 +2,7 @@ import DateGame
 import SwiftUI
 
 struct ScorecardSheet: View {
+    @Environment(Pilot.self) private var pilot
     private let card: Scorecard?
     private let onSheetOpened: () -> Void
 
@@ -75,18 +76,21 @@ struct ScorecardSheet: View {
         if typeSize >= .xxLarge {
             Text(description).detail().accessibilityHidden(true)
         }
-        Text(handoff ? "Pass to Player B" : "Player A, review first")
+        Text(handoff ? "Pass to \(pilot.name(.b))" : "\(pilot.name(.a)), review first")
             .titleStyle(.title3)
             .padding(.top, 4)
             .accessibilityFocused($handoffFocused)
         Text("Both approvals open the share sheet for this image only. Nothing sends automatically.")
             .detail(.subheadline)
 
-        ActionButton(handoff ? "Player A approved" : "Player A · Approve", handoff ? "checkmark" : nil) {
+        ActionButton(
+            handoff ? "\(pilot.name(.a)) approved" : "\(pilot.name(.a)) · Approve",
+            handoff ? "checkmark" : nil
+        ) {
             approve(request, from: .a, image: image)
         }
         .disabled(handoff)
-        ActionButton("Player B · Approve", "square.and.arrow.up") {
+        ActionButton("\(pilot.name(.b)) · Approve", "square.and.arrow.up") {
             approve(request, from: .b, image: image)
         }
         .disabled(!handoff)

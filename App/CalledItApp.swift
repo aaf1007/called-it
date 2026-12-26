@@ -1,10 +1,19 @@
-import DateGame
 import SwiftUI
 
 @main
 struct CalledItApp: App {
-    @State private var pilot = Pilot()
     var body: some Scene {
+        WindowGroup {
+            // Hosted unit tests own isolated checkouts, pilot IDs and checkpoints.
+            if NSClassFromString("XCTestCase") == nil { LivePilot() }
+        }
+    }
+}
+
+private struct LivePilot: View {
+    @State private var pilot = Pilot()
+
+    var body: some View {
         PilotWindow(pilot: pilot)
     }
 }

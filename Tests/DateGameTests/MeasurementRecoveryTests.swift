@@ -99,3 +99,26 @@ func firstRevealPreservesTheNinetySecondCutoff(elapsed: TimeInterval, expected: 
     pilot.observe(game, now: at(elapsed))
     #expect(try pilot.report(now: at(100)).plays.first?.firstRevealSeconds == expected)
 }
+@MainActor @Test(arguments: [-180.0, 180.0])
+func verifiedLocalOrderUsesTheSameClockAsItsOffer(skew: TimeInterval) throws {
+    let phone = MeasuredPhone()
+    let pilot = phone.launch()
+    try pilot.optIn(now: noon)
+    pilot.offerShown(in: .production, now: at(10))
+    let sale = at(25 + skew)
+    pilot.purchaseVerified(in: .production, purchasedAt: sale, checkoutStarted: at(20), now: at(26))
+    let result = try phone.launch().report(now: at(100))
+    #expect(result.convertedAfterOffer)
+    #expect(result.purchaseDay == 0)
+    pilot.purchaseRefunded(in: .production, purchasedAt: sale)
+    #expect(try phone.launch().report(now: at(120)).purchaseDay == nil)
+}
+
+@MainActor @Test func checkoutThatBeganBeforeConsentIsExcluded() throws {
+    let phone = MeasuredPhone()
+    let pilot = phone.launch()
+    try pilot.optIn(now: at(30))
+    pilot.offerShown(in: .production, now: at(40))
+    pilot.purchaseVerified(in: .production, purchasedAt: at(50), checkoutStarted: at(10), now: at(52))
+    #expect(try pilot.report(now: at(60)).purchaseDay == nil)
+}

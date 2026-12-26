@@ -1,7 +1,8 @@
-import DateGame
 import StoreKit
 import StoreKitTest
 import XCTest
+
+@testable import DateGame
 
 private let expectedPrices: [String: Decimal] = [
     "ca.calledit.pilot.dates": Decimal(399) / 100,
@@ -53,10 +54,10 @@ final class LocalStoreTests: XCTestCase {
 
     @MainActor
     func testLocalPurchaseSurvivesRelaunchAndLosesAccessAfterRefund() async throws {
-        let store = DateGame.Storefront()
+        let store = DateGame.Storefront(client: StoreKitClient())
         var verified = 0
-        store.onVerifiedPurchase = { _, environment, _ in
-            XCTAssertEqual(environment, .xcode)
+        store.onVerifiedPurchase = { sale in
+            XCTAssertEqual(sale.environment, .xcode)
             verified += 1
         }
         await store.refresh()
@@ -64,7 +65,7 @@ final class LocalStoreTests: XCTestCase {
         await store.purchase(.dates)
         XCTAssertTrue(store.hasAccess(to: .dates))
         XCTAssertEqual(verified, 1)
-        let reopened = DateGame.Storefront()
+        let reopened = DateGame.Storefront(client: StoreKitClient())
         await reopened.refresh()
         XCTAssertTrue(reopened.hasAccess(to: .dates))
         XCTAssertFalse(reopened.hasAccess(to: .anniversary))
@@ -79,7 +80,7 @@ final class LocalStoreTests: XCTestCase {
     @MainActor
     func testLocalApprovalUnlocksOnlyItsOwnProduct() async throws {
         session.askToBuyEnabled = true
-        let store = DateGame.Storefront()
+        let store = DateGame.Storefront(client: StoreKitClient())
         await store.purchase(.anniversary)
         XCTAssertTrue(store.pending.contains(.anniversary))
         XCTAssertFalse(store.hasAccess(to: .anniversary))

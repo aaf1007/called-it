@@ -1,32 +1,30 @@
 import DateGame
 import SwiftUI
 
-struct PilotWindow: Scene {
+struct PilotWindow: View {
     let pilot: Pilot
     @Environment(\.scenePhase) private var scenePhase
-    var body: some Scene {
-        WindowGroup {
-            RootView(pilot: pilot)
-                .environment(pilot)
-                .preferredColorScheme(.light)
-                .task(id: scenePhase) {
-                    if scenePhase == .active { await pilot.store.refresh() }
+    var body: some View {
+        RootView(pilot: pilot)
+            .environment(pilot)
+            .preferredColorScheme(.light)
+            .task(id: scenePhase) {
+                if scenePhase == .active { await pilot.store.refresh() }
+            }
+            .task {
+                while !Task.isCancelled {
+                    pilot.expire()
+                    try? await Task.sleep(for: .seconds(30))
                 }
-                .task {
-                    while !Task.isCancelled {
-                        pilot.expire()
-                        try? await Task.sleep(for: .seconds(30))
-                    }
+            }
+            .onChange(of: scenePhase, initial: true) { _, phase in
+                if phase == .active {
+                    pilot.expire()
+                } else if pilot.page == .game {
+                    pilot.clearPick()
+                    pilot.covered = pilot.hasUnfinishedGame
                 }
-                .onChange(of: scenePhase, initial: true) { _, phase in
-                    if phase == .active {
-                        pilot.expire()
-                    } else if pilot.page == .game {
-                        pilot.clearPick()
-                        pilot.covered = true
-                    }
-                }
-        }
+            }
     }
 }
 
@@ -46,6 +44,7 @@ struct RootView: View {
                     Text(resumeText(game)).detail()
                     Spacer(minLength: 4)
                     ActionButton("Resume game", "play.fill") { pilot.covered = false }
+                    TextLink("Settings") { pilot.showingSettings = true }
                 }
             } else {
                 PlayScreen(game: game).id("\(game.turn)-\(game.phase)-\(game.prompt?.id ?? "")")

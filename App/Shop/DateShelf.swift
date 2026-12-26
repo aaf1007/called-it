@@ -38,6 +38,7 @@ struct DateShelf: View {
                         Text("Part of the three-date pack").font(.headline)
                         Checkout(product: .dates)
                     }
+                    RestoreButton()
                 }
             }
             Spacer(minLength: 0)
@@ -97,7 +98,8 @@ struct DateShelf: View {
             }
             .accessibilityHint("Read a sample question and the mission.")
         }
-        if !owned { Checkout(product: .dates) }
+        if !owned { Checkout(product: .dates) { page = .pack(.order) } }
+        RestoreButton()
         Rule()
         Button {
             page = .anniversary
@@ -130,6 +132,7 @@ struct DateShelf: View {
             Text("Separate from the three-date pack.").font(.subheadline.weight(.semibold))
             Checkout(product: .anniversary)
         }
+        RestoreButton()
     }
 }
 

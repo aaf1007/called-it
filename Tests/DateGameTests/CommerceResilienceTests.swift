@@ -19,7 +19,7 @@ struct CommerceResilienceTests {
         var sales = 0
         for _ in 0...1 {
             let reopened = DateGame.Storefront(client: client, checkoutDirectory: folder)
-            reopened.onVerifiedPurchase = { _, _, _ in sales += 1 }
+            reopened.onVerifiedPurchase = { _ in sales += 1 }
             await reopened.refresh()
             await client.update(approval)
             #expect(reopened.hasAccess(to: .dates))
@@ -32,7 +32,7 @@ struct CommerceResilienceTests {
         let client = TestStore()
         let store = DateGame.Storefront(client: client)
         var sales = 0
-        store.onVerifiedPurchase = { _, _, _ in sales += 1 }
+        store.onVerifiedPurchase = { _ in sales += 1 }
         client.checkout = { _, _ in .pending }
         await store.purchase(.dates)
         let token = try #require(client.tokens[.dates])

@@ -24,7 +24,7 @@ struct Home: View {
                         } label: {
                             HStack {
                                 Image(systemName: "play.fill")
-                                Text("Resume \(game.deck.title)")
+                                Text(pilot.awaitingResume ? "Checking access…" : "Resume \(game.deck.title)")
                                 Spacer()
                                 Text("\(game.turn) of 6")
                             }

@@ -121,25 +121,33 @@ struct SettingsScreen: View {
         let player = request?.player ?? .a
         Spacer(minLength: 6)
         Illustration(player.hello, width: 138)
-        Text("\(player.label), join the pilot?").titleStyle(.title)
+        Text(player == .a ? "Player A, join the pilot?" : "Pass to Player B")
+            .titleStyle(.title)
             .accessibilityFocused($approvalFocused)
         VStack(alignment: .leading, spacing: 12) { dataDescription }
         Text("Optional for all games. Either person can turn it off and erase the record at any time.")
             .detail(.callout, align: .leading)
         Spacer(minLength: 6)
-        ActionButton("\(player.label) · I agree", "checkmark") {
-            guard phase == .active, let request else { return }
-            switch consent.approve(request) {
-            case .ignored: return
-            case .handoff: approvalFocused = true
-            case .authorized:
-                do { try measurement.optIn() } catch {
-                    errorMessage = "Pilot data couldn’t be turned on. You can still play."
-                }
-                cancelApproval()
-            }
+        ActionButton(player == .a ? "Player A · I agree" : "Player A agreed", "checkmark") {
+            approve(request, from: .a)
         }
+        .disabled(player != .a)
+        ActionButton("Player B · I agree", "checkmark") { approve(request, from: .b) }
+            .disabled(player != .b)
         TextLink("Keep it off", action: cancelApproval)
+    }
+
+    private func approve(_ request: DoubleConsent.Request?, from player: Player) {
+        guard phase == .active, let request, request.player == player else { return }
+        switch consent.approve(request) {
+        case .ignored: return
+        case .handoff: approvalFocused = true
+        case .authorized:
+            do { try measurement.optIn() } catch {
+                errorMessage = "Pilot data couldn’t be turned on. You can still play."
+            }
+            cancelApproval()
+        }
     }
 
     private func cancelApproval() {

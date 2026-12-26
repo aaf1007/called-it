@@ -64,7 +64,7 @@ struct Lobby: View {
             .multilineTextAlignment(.center)
             Spacer(minLength: 0)
         }
-        ActionButton("How to play", "arrow.right") {
+        ActionButton("Continue", "arrow.right") {
             editing = nil
             pilot.page = .practice
         }
@@ -117,7 +117,7 @@ struct Lobby: View {
         Label("Spoken answers may be audible. Tap the lock to hide the screen.", systemImage: "ear")
             .font(.footnote.weight(.medium)).foregroundStyle(Color.mutedInk)
             .frame(maxWidth: .infinity, alignment: .leading)
-        ActionButton("I’m ready", "arrow.right") { pilot.begin() }
+        ActionButton("Start game", "arrow.right") { pilot.begin() }
     }
 }
 

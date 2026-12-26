@@ -335,7 +335,10 @@ struct PlayScreen: View {
             }
         }
         if !game.deck.id.isPack { PackLink(afterGame: true) }
-        TextLink("Pick another date") { pilot.reset() }
+        HStack(spacing: 8) {
+            TextLink("Pick another date") { pilot.reset() }
+            IconButton("Settings", "gearshape") { pilot.showingSettings = true }
+        }
     }
 }
 

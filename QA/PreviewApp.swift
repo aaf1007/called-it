@@ -11,6 +11,6 @@ struct PreviewApp: App {
     @State private var pilot = Pilot(store: DateGame.Storefront(client: PreviewClient()))
 
     var body: some Scene {
-        PilotWindow(pilot: pilot)
+        WindowGroup { PilotWindow(pilot: pilot) }
     }
 }
