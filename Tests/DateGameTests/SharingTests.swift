@@ -9,7 +9,7 @@ import Testing
         for turn in 1...6 {
             if game.phase == .brief { #expect(game.apply(.skipMission) == true) }
             for action: Action in [
-                .answer(1), .ready, .guess(game.guesser == .a ? 1 : 3, doubled: turn == 1), .reveal, .next
+                .answer(1), .ready, .guess(game.guesser == .a ? 1 : 3, doubled: turn == 1), .reveal, .next,
             ] {
                 #expect(Scorecard(game: game) == nil)
                 #expect(game.apply(action) == true)

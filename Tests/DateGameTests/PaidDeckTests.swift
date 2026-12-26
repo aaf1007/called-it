@@ -8,7 +8,7 @@ import Testing
 
     // Mission steps in the order players take them.
     private let missionActions: [Action] = [
-        .leave, .reunite, .vote(true), .ready, .vote(true), .revealVotes
+        .leave, .reunite, .vote(true), .ready, .vote(true), .revealVotes,
     ]
 
     private func play(_ game: inout Game, turns: Int) {
@@ -57,7 +57,7 @@ import Testing
         let copy =
             [
                 deck.title, deck.location, deck.cost, mission.title, mission.noSpend, mission.reunion,
-                mission.vote, mission.badge
+                mission.vote, mission.badge,
             ] + mission.steps + deck.prompts.flatMap { [$0.question] + $0.options }
         for line in copy {
             #expect(!line.isEmpty)
