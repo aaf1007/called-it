@@ -4,14 +4,28 @@ import DateGame
 import OSLog
 import UniformTypeIdentifiers
 
-struct RecapMovie: Transferable {
+struct RecapMovie: Sendable {
     let files: RecapFiles
 
-    enum Failure: Error { case invalidMovie, exportFailed }
+    enum Failure: Error { case invalidMovie, tooLong, exportFailed }
 
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(importedContentType: .movie) { received in
-            try await receive(received.file, isOriginal: received.isOriginalFile)
+    // Photos wraps thrown import errors. Carry validation failures through a successful transfer
+    // so players can distinguish an overlong clip from a download or storage problem.
+    struct Selection: Transferable {
+        let result: Result<RecapMovie, Failure>
+
+        init(receiving url: URL, isOriginal: Bool) async throws {
+            do {
+                result = .success(try await RecapMovie.receive(url, isOriginal: isOriginal))
+            } catch let failure as Failure {
+                result = .failure(failure)
+            }
+        }
+
+        static var transferRepresentation: some TransferRepresentation {
+            FileRepresentation(importedContentType: .movie) { received in
+                try await Selection(receiving: received.file, isOriginal: received.isOriginalFile)
+            }
         }
     }
 
@@ -51,7 +65,8 @@ struct RecapMovie: Transferable {
         let range = try await video.load(.timeRange)
         let seconds = range.duration.seconds
         // Ignore audio padding and allow a rounding frame on input only.
-        guard range.isValid, seconds > 0, seconds <= 15.05 else { throw Failure.invalidMovie }
+        guard range.isValid, seconds.isFinite, seconds > 0 else { throw Failure.invalidMovie }
+        guard seconds <= 15.05 else { throw Failure.tooLong }
         let limit = CMTime(seconds: 15, preferredTimescale: 600)
         return (asset, video, CMTimeRange(start: range.start, duration: min(range.duration, limit)))
     }

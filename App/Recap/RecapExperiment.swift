@@ -12,59 +12,13 @@ struct RecapExperiment: View {
     @State private var showingShare = false
 
     var body: some View {
-        let id = session.attempt
-        Screen(spacing: 14) {
-            if phase == .active {
-                switch session.stage {
-                case .capture:
-                    Illustration(session.request?.player.phone ?? .dogPhone, width: 155)
-                    if session.canResume {
-                        Text("Finish your recap?").titleStyle(.title)
-                        Text(
-                            "Did you both agree before filming? Confirm together, then choose your clip. You’ll each decide about sharing after the preview."
-                        ).detail()
-                    } else {
-                        Text("A 15-second recap?").titleStyle(.title)
-                        Text(
-                            "Before you film, do you both agree to a private clip? Use your own camera. You’ll each choose again after watching together."
-                        ).detail()
-                    }
-                    approvals(exporting: false)
-                case .choose, .loading:
-                    RecapPicker(session: session, id: id)
-                        .id(id)
-                case .preview, .export:
-                    if let movie = session.previewURL {
-                        Text("Watch together").titleStyle(.title2)
-                        RecapPreview(
-                            movie: movie, onEnd: { session.played(for: id) },
-                            onFailure: { session.failed(for: id) }
-                        )
-                        .id(id)
-                        if session.stage == .export {
-                            Text(
-                                "Share this silent clip for free? Two yeses open sharing options. Nothing sends automatically."
-                            ).detail()
-                            approvals(exporting: true)
-                        } else {
-                            Text(
-                                "Watch the whole silent clip before deciding. Check for faces, names and places you want to keep private."
-                            ).detail()
-                        }
-                        TextLink("Discard and start over") { session.replace() }
-                    }
-                case .sharing, .closed:
-                    EmptyView()
+        ScrollViewReader { scroll in
+            content(scroll: scroll)
+                .onChange(of: session.stage) { _, next in
+                    guard next == .export else { return }
+                    scroll.scrollTo("review", anchor: .center)
+                    handoffFocused = true
                 }
-                if session.stage != .closed && session.stage != .sharing {
-                    TextLink(pilot.game == nil ? "No thanks, back home" : "No thanks, back to results") {
-                        session.close()
-                    }
-                    Text(
-                        "Once your clip loads, you have 15 minutes to preview it. We delete our copy. If either of you says no, delete the original in Photos too."
-                    ).detail(.footnote)
-                }
-            }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             HStack {
@@ -91,6 +45,8 @@ struct RecapExperiment: View {
             switch session.clipError {
             case .transfer:
                 Text("Check that the clip is downloaded in Photos and there’s space on this phone.")
+            case .tooLong:
+                Text("That clip is longer than 15 seconds. Trim it in Photos, then choose it again.")
             case .invalidMovie:
                 Text("Choose one playable clip up to 15 seconds long.")
             case .interrupted:
@@ -123,6 +79,72 @@ struct RecapExperiment: View {
         }
         .onDisappear {
             if session.stage != .sharing { session.close() }
+        }
+    }
+
+    private func content(scroll: ScrollViewProxy) -> some View {
+        let id = session.attempt
+        return Screen(spacing: 14) {
+            if phase == .active {
+                switch session.stage {
+                case .capture:
+                    Illustration(session.request?.player.phone ?? .dogPhone, width: 155)
+                    if session.canResume {
+                        Text("Finish your recap?").titleStyle(.title)
+                        Text(
+                            "Did you both agree before filming? Confirm together, then choose your clip. You’ll each decide about sharing after the preview."
+                        ).detail()
+                    } else {
+                        Text("A 15-second recap?").titleStyle(.title)
+                        Text(
+                            "Before you film, do you both agree to a private clip? Use your own camera. You’ll each choose again after watching together."
+                        ).detail()
+                    }
+                    approvals(exporting: false)
+                case .choose, .loading:
+                    RecapPicker(session: session, id: id)
+                        .id(id)
+                case .preview, .export:
+                    if let movie = session.previewURL {
+                        Text("Watch together").titleStyle(.title2)
+                        RecapPreview(
+                            movie: movie,
+                            onPlay: { scroll.scrollTo(id, anchor: .top) },
+                            onEnd: {
+                                if session.stage == .export {
+                                    scroll.scrollTo("review", anchor: .center)
+                                } else {
+                                    session.played(for: id)
+                                }
+                            },
+                            onFailure: { session.failed(for: id) }
+                        )
+                        .id(id)
+                        if session.stage == .export {
+                            Text(
+                                "Share this silent clip for free? Two yeses open sharing options. Nothing sends automatically."
+                            ).detail()
+                                .id("review")
+                            approvals(exporting: true)
+                        } else {
+                            Text(
+                                "Watch the whole silent clip before deciding. Check for faces, names and places you want to keep private."
+                            ).detail()
+                        }
+                        TextLink("Discard and start over") { session.replace() }
+                    }
+                case .sharing, .closed:
+                    EmptyView()
+                }
+                if session.stage != .closed && session.stage != .sharing {
+                    TextLink(pilot.game == nil ? "No thanks, back home" : "No thanks, back to results") {
+                        session.close()
+                    }
+                    Text(
+                        "Once your clip loads, you have 15 minutes to preview it. We delete our copy. If either of you says no, delete the original in Photos too."
+                    ).detail(.footnote)
+                }
+            }
         }
     }
 
@@ -181,16 +203,20 @@ private struct RecapPicker: View {
         .task(id: selection) {
             guard let selection, session.beginImport(for: id) else { return }
             do {
-                guard let movie = try await selection.loadTransferable(type: RecapMovie.self) else {
+                guard let picked = try await selection.loadTransferable(type: RecapMovie.Selection.self)
+                else {
                     return session.failed(for: id, reason: .transfer)
                 }
                 try Task.checkCancellation()
+                let movie = try picked.result.get()
                 guard session.adopt(movie.files, for: id) else { return }
                 try await movie.prepare()
                 try Task.checkCancellation()
                 session.prepared(for: id)
             } catch is CancellationError {
                 return
+            } catch RecapMovie.Failure.tooLong {
+                session.failed(for: id, reason: .tooLong)
             } catch RecapMovie.Failure.invalidMovie {
                 session.failed(for: id, reason: .invalidMovie)
             } catch RecapMovie.Failure.exportFailed {

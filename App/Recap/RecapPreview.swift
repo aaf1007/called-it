@@ -4,6 +4,7 @@ import SwiftUI
 
 struct RecapPreview: View {
     let movie: URL
+    let onPlay: () -> Void
     let onEnd: () -> Void
     let onFailure: () -> Void
 
@@ -16,7 +17,7 @@ struct RecapPreview: View {
             if let surface { SurfaceView(surface: surface) }
         }
         .frame(maxWidth: .infinity)
-        .containerRelativeFrame(.vertical) { height, _ in min(740, max(290, height - 192)) }
+        .containerRelativeFrame(.vertical) { height, _ in min(740, max(290, height - 216)) }
         .background(.black)
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .accessibilityElement()
@@ -39,6 +40,7 @@ struct RecapPreview: View {
                         surface.player.seek(to: .zero)
                         finished = false
                     }
+                    onPlay()
                     surface.player.play()
                 }
             }

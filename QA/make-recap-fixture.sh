@@ -23,3 +23,6 @@ do
   ffmpeg -loglevel error -y -display_rotation:v:0 "$rotation" -i "$source_movie" \
     -map 0:v -c copy "AppTests/Fixtures/Turn$rotation.mov"
 done
+# A valid movie outside the rounding tolerance must prompt for a shorter trim.
+ffmpeg -loglevel error -y -f lavfi -i 'color=c=0x734DE3:size=160x96:rate=30:duration=17' \
+  -c:v libx264 -pix_fmt yuv420p -threads 1 -metadata title=TooLongTest AppTests/Fixtures/TooLong.mov

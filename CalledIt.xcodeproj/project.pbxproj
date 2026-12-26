@@ -29,6 +29,7 @@
 		7FA35F9276D492445516ADE3 /* PilotMeasurementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 854B529B07CDAF69D8B23328 /* PilotMeasurementTests.swift */; };
 		808F3EE0A0D1AEA68E279DFD /* AnniversaryDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4F9685401812A30A31AC28E /* AnniversaryDate.swift */; };
 		85190058B3DA89DD07682B3C /* Trimmed.mov in Resources */ = {isa = PBXBuildFile; fileRef = 195E14D2BA86FC6ED4AC6D0E /* Trimmed.mov */; };
+		8EEC6588A604BE82EF397D3C /* TooLong.mov in Resources */ = {isa = PBXBuildFile; fileRef = 23241044D46D2A7ADA165EF1 /* TooLong.mov */; };
 		8F65F298CAB167FEFCB07EC5 /* RecapPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52CC655524FE81F211354CA6 /* RecapPreview.swift */; };
 		8FCC44451BAB7E47563FA821 /* PredictionDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44958EE207DC0083D55E7A4D /* PredictionDate.swift */; };
 		9B7E81A2032EC3A15AD04ECC /* PilotWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 569DD3BAC3CAA57E1419A3F4 /* PilotWindow.swift */; };
@@ -62,6 +63,7 @@
 		12C02685C2BD7768064AD7A6 /* CalledItApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalledItApp.swift; sourceTree = "<group>"; };
 		195E14D2BA86FC6ED4AC6D0E /* Trimmed.mov */ = {isa = PBXFileReference; lastKnownFileType = video.quicktime; path = Trimmed.mov; sourceTree = "<group>"; };
 		20C7B11372F69EC59AD7AFE8 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		23241044D46D2A7ADA165EF1 /* TooLong.mov */ = {isa = PBXFileReference; lastKnownFileType = video.quicktime; path = TooLong.mov; sourceTree = "<group>"; };
 		29656B267542BA89116801B3 /* Pilot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pilot.swift; sourceTree = "<group>"; };
 		2A036F28F25F5F6A308EA66B /* CalledIt.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CalledIt.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2ECEAC62E695E9EEE456171A /* Pilot.storekit */ = {isa = PBXFileReference; path = Pilot.storekit; sourceTree = "<group>"; };
@@ -151,6 +153,7 @@
 		52A499CC9448CC6137FCAF37 /* Fixtures */ = {
 			isa = PBXGroup;
 			children = (
+				23241044D46D2A7ADA165EF1 /* TooLong.mov */,
 				195E14D2BA86FC6ED4AC6D0E /* Trimmed.mov */,
 				08FF7B8BEEC7B34070683864 /* Turn0.mov */,
 				5F35ACBD53511CB3A0A8B3C3 /* Turn90.mov */,
@@ -339,6 +342,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1E06BF632A50A6C6B5FABADA /* Pilot.storekit in Resources */,
+				8EEC6588A604BE82EF397D3C /* TooLong.mov in Resources */,
 				85190058B3DA89DD07682B3C /* Trimmed.mov in Resources */,
 				45836DAAAC01375626A10007 /* Turn0.mov in Resources */,
 				CAE2BEA6EA38DA19711F377B /* Turn180.mov in Resources */,

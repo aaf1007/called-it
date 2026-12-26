@@ -75,6 +75,18 @@ final class RecapMovieTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: original.path))
     }
 
+    func testLongClipReturnsATrimRequestThroughThePickerInsteadOfATransferFailure() async throws {
+        let input = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "TooLong", withExtension: "mov"))
+        let copy = URL.temporaryDirectory.appending(path: UUID().uuidString + ".mov")
+        try FileManager.default.copyItem(at: input, to: copy)
+        let selection = try await RecapMovie.Selection(receiving: copy, isOriginal: false)
+        guard case .failure(.tooLong) = selection.result else {
+            return XCTFail("A 17-second selection should ask for a shorter trim.")
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: copy.path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: input.path))
+    }
+
     func testInvalidPickerTransferAlsoGetsDiscarded() async throws {
         let copy = URL.temporaryDirectory.appending(path: UUID().uuidString + ".mov")
         try Data([0]).write(to: copy)

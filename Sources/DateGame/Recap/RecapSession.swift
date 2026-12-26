@@ -8,7 +8,7 @@ public final class RecapSession {
     public private(set) var stage = Stage.capture
     public private(set) var attempt = UUID()
     public private(set) var deadline: ContinuousClock.Instant?
-    public enum ClipError { case transfer, invalidMovie, preview, export, interrupted, expired }
+    public enum ClipError { case transfer, invalidMovie, tooLong, preview, export, interrupted, expired }
     public private(set) var clipError: ClipError?
     private var consent = DoubleConsent()
     private var files: RecapFiles?
