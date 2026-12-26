@@ -2,79 +2,134 @@ import DateGame
 import SwiftUI
 
 struct DateShelf: View {
+    private enum Page: Hashable {
+        case all
+        case pack(Episode)
+        case anniversary
+
+        var title: String {
+            switch self {
+            case .all: "Date night"
+            case .pack: "Inside the pack"
+            case .anniversary: "Make your own"
+            }
+        }
+    }
+
     @Environment(Pilot.self) private var pilot
     @Environment(\.dismiss) private var dismiss
-    @State private var preview: Deck?
+    @State private var page = Page.all
     @State private var replacing = false
+    @State private var making = false
     @AccessibilityFocusState private var heading: Bool
 
     private var owned: Bool { pilot.store.hasAccess(to: .dates) }
+    private var hasAnniversary: Bool { pilot.store.hasAccess(to: .anniversary) }
 
     var body: some View {
         Screen(spacing: 16) {
-            if let deck = preview {
-                EpisodePreview(deck: deck)
-                if owned {
-                    ActionButton("Play \(deck.title)", "arrow.right") {
-                        if pilot.hasUnfinishedGame {
-                            replacing = true
-                        } else {
-                            pilot.setUp(deck.id)
-                        }
+            switch page {
+            case .all: collection
+            case .anniversary: anniversary
+            case .pack(let episode):
+                if let deck = pilot.pack.first(where: { $0.id == episode }) {
+                    EpisodePreview(deck: deck)
+                    if !owned {
+                        Text("Part of the three-date pack").font(.headline)
+                        Checkout(product: .dates)
                     }
                 }
-            } else {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(owned ? "Your date pack" : "Three more dates")
-                        .titleStyle(align: .leading)
-                    Text(
-                        owned
-                            ? "Pick a date to play together."
-                            : "One pack. Six guesses and a real-life mission on each date."
-                    )
-                    .detail(.callout, align: .leading)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                ForEach(pilot.pack) { deck in
-                    Button {
-                        preview = deck
-                    } label: {
-                        ShelfRow(
-                            title: deck.title, subtitle: "\(deck.minutes) min · \(deck.location)",
-                            artwork: deck.id.artwork, paper: deck.id.missionStyle?.background ?? .butter)
-                    }
-                    .accessibilityHint("Read a sample question and the mission.")
-                }
-            }
-            if !owned {
-                if preview != nil { Text("Part of the three-date pack").font(.headline) }
-                Checkout(product: .dates)
             }
             Spacer(minLength: 0)
         }
-        .id(preview?.id)
-        .safeAreaInset(edge: .top, spacing: 0) {
-            HStack {
-                if preview != nil {
-                    IconButton("Back to all dates", "chevron.left") { preview = nil }
+        .id(page)
+        .safeAreaInset(edge: .top, spacing: 0) { header }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if case .pack(let episode) = page, owned {
+                ActionButton("Play now", "arrow.right") {
+                    if pilot.hasUnfinishedGame { replacing = true } else { pilot.setUp(episode) }
                 }
-                Text(preview == nil ? "Date night" : "Inside the pack")
-                    .titleStyle(.title3, align: .leading)
-                    .accessibilityFocused($heading)
-                Spacer()
-                IconButton("Close dates", "xmark") { dismiss() }
+                .padding(.horizontal, 24).padding(.vertical, 10).background(Color.paper)
             }
-            .padding(.leading, preview == nil ? 25 : 10).padding(.trailing, 12).padding(.top, 10)
-            .background(Color.paper)
         }
-        .onChange(of: preview?.id) { heading = true }
+        .onChange(of: page) { heading = true }
         .alert("Replace your saved game?", isPresented: $replacing) {
             Button("Keep game", role: .cancel) {}
             Button("New game", role: .destructive) {
-                if let preview { pilot.setUp(preview.id) }
+                if case .pack(let episode) = page { pilot.setUp(episode) }
             }
         }
+        .fullScreenCover(isPresented: $making) { AnniversaryDate() }
         .theme()
+    }
+
+    private var header: some View {
+        HStack {
+            if page != .all {
+                IconButton("Back to all dates", "chevron.left") { page = .all }
+            }
+            Text(page.title).titleStyle(.title3, align: .leading).accessibilityFocused($heading)
+            Spacer()
+            IconButton("Close dates", "xmark") { dismiss() }
+        }
+        .padding(.leading, page == .all ? 25 : 10).padding(.trailing, 12).padding(.top, 10)
+        .background(Color.paper)
+    }
+
+    @ViewBuilder private var collection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(owned ? "Your date pack" : "Three more dates").titleStyle(align: .leading)
+            Text(
+                owned
+                    ? "Pick a date to play together."
+                    : "One pack. Six guesses and a real-life mission on each date."
+            )
+            .detail(.callout, align: .leading)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        ForEach(pilot.pack) { deck in
+            Button {
+                page = .pack(deck.id)
+            } label: {
+                ShelfRow(
+                    title: deck.title, subtitle: "\(deck.minutes) min · \(deck.location)",
+                    artwork: deck.id.artwork, paper: deck.id.missionStyle?.background ?? .butter)
+            }
+            .accessibilityHint("Read a sample question and the mission.")
+        }
+        if !owned { Checkout(product: .dates) }
+        Rule()
+        Button {
+            page = .anniversary
+        } label: {
+            ShelfRow(
+                title: "Anniversary",
+                subtitle: hasAnniversary ? "Make a date of your own" : "Make your own · Sold separately",
+                artwork: .keepsake, paper: .peach)
+        }
+    }
+
+    @ViewBuilder private var anniversary: some View {
+        Illustration(.keepsake, width: 234)
+        Text("Anniversary").titleStyle()
+        Text("Give them a game only you could make.").font(.headline).multilineTextAlignment(.center)
+        Text(
+            "Write one to six questions about your time together. Add an answer and an optional photo to each, then preview your date before you pass the phone."
+        )
+        .detail(.callout)
+        Text("“Which meal of ours would I order again tonight?”")
+            .font(.system(.title3, design: .rounded, weight: .bold))
+            .multilineTextAlignment(.center).padding(20)
+            .background(Color.peach, in: RoundedRectangle(cornerRadius: 21))
+        Text("Each date is temporary. Make another any time.").detail(.subheadline)
+        if hasAnniversary {
+            ActionButton("Make a date", "pencil") {
+                if pilot.store.hasAccess(to: .anniversary) { making = true }
+            }
+        } else {
+            Text("Separate from the three-date pack.").font(.subheadline.weight(.semibold))
+            Checkout(product: .anniversary)
+        }
     }
 }
 
