@@ -1,0 +1,242 @@
+import CoreGraphics
+import Foundation
+import Testing
+
+@testable import DateGame
+
+private func makePhoto() throws -> MemoryPhoto {
+    let context = try #require(
+        CGContext(
+            data: nil, width: 2, height: 2, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+    return MemoryPhoto(image: try #require(context.makeImage()))
+}
+
+private func startPhoto(_ date: inout MemoryDate) throws -> MemoryDate.PhotoRequest {
+    let request = date.requestPhoto()
+    return try #require(request)
+}
+
+/// Answers the first `count` starter cards and opens the preview.
+private func previewedDate(answering count: Int) -> MemoryDate {
+    var date = MemoryDate()
+    for index in 0..<count {
+        date.edit(date.cards[index].id)
+        date.write(answer: "Answer \(index + 1)")
+    }
+    date.preview()
+    return date
+}
+
+@Test func startersAreEditableAndNeverAnswered() {
+    var date = MemoryDate()
+    #expect(date.stage == .welcome)
+    #expect(date.cards.count == 3)
+    #expect(date.cards.allSatisfy { !$0.question.isEmpty && $0.answer.isEmpty && $0.photo == nil })
+
+    let first = date.cards[0].id
+    date.edit(first)
+    date.write(question: "Where did we get lost?")
+    date.write(answer: "Kyoto")
+    #expect(date.stage == .edit(first))
+    #expect(date.cards[0].question == "Where did we get lost?")
+    #expect(date.cards[0].answer == "Kyoto")
+}
+
+@Test func addingStopsAtSixDistinctQuestions() {
+    var date = previewedDate(answering: 0)
+    for _ in 0..<5 {
+        date.addCard()
+        date.preview()
+    }
+    #expect(date.cards.count == MemoryDate.cardLimit)
+    #expect(Set(date.cards.map(\.question)).count == MemoryDate.cardLimit)
+    #expect(!date.canAddCard)
+    #expect(date.stage == .preview)
+}
+
+@Test func addedCardOpensForEditing() {
+    var date = previewedDate(answering: 1)
+    date.addCard()
+    #expect(date.cards.count == 4)
+    #expect(date.stage == .edit(date.cards[3].id))
+}
+
+@Test func longTextIsCapped() {
+    var date = MemoryDate()
+    date.edit(date.cards[0].id)
+    date.write(question: String(repeating: "q", count: 1_000))
+    date.write(answer: String(repeating: "a", count: 1_000))
+    #expect(date.cards[0].question.count == MemoryCard.questionLimit)
+    #expect(date.cards[0].answer.count == MemoryCard.answerLimit)
+}
+
+@Test(arguments: [
+    ("Where?", "Home", false, MemoryCard.Readiness.ready),
+    ("Where?", "Home", true, .ready),
+    ("Where?", " \n", false, .blank),
+    ("", "", false, .blank),
+    ("Where?", "", true, .incomplete),
+    (" ", "Home", false, .incomplete),
+])
+func cardReadiness(question: String, answer: String, hasPhoto: Bool, expected: MemoryCard.Readiness) throws {
+    let card = MemoryCard(question: question, answer: answer, photo: hasPhoto ? try makePhoto() : nil)
+    #expect(card.readiness == expected)
+}
+
+@Test func blankDateCannotBeHandedOver() {
+    var date = previewedDate(answering: 0)
+    #expect(!date.canHandOff)
+    date.handOff()
+    #expect(date.stage == .preview)
+}
+
+@Test func partlyFilledCardBlocksHandoffInsteadOfDisappearing() {
+    var date = previewedDate(answering: 2)
+    #expect(date.canHandOff)
+    date.edit(date.cards[1].id)
+    date.write(question: "")
+    date.preview()
+    #expect(!date.canHandOff)
+    date.removeCard(date.cards[1].id)
+    #expect(date.canHandOff)
+}
+
+@Test func handoffAndGuessExposeNoAnswers() throws {
+    var date = previewedDate(answering: 1)
+    let photo = try makePhoto()
+    date.edit(date.cards[0].id)
+    let request = try startPhoto(&date)
+    date.attach(photo, for: request)
+    date.preview()
+
+    date.handOff()
+    #expect(date.stage == .handoff)
+    #expect(date.cards.isEmpty)
+    #expect(date.question == nil)
+    #expect(date.revealed == nil)
+
+    date.ready()
+    #expect(date.stage == .guess)
+    #expect(date.question?.isEmpty == false)
+    #expect(date.cards.isEmpty)
+    #expect(date.revealed == nil)
+
+    date.reveal()
+    #expect(date.stage == .reveal)
+    #expect(date.revealed?.answer == "Answer 1")
+    #expect(date.revealed?.photo?.image === photo.image)
+}
+
+@Test func handedOverDateCannotBeReopenedForEditing() {
+    var date = previewedDate(answering: 1)
+    let card = date.cards[0].id
+    date.handOff()
+    date.edit(card)
+    date.preview()
+    date.addCard()
+    date.write(answer: "Changed")
+    #expect(date.stage == .handoff)
+    #expect(date.cards.isEmpty)
+}
+
+@Test func blankCardsStayOutAndEachRevealCountsOnce() {
+    var date = previewedDate(answering: 2)
+    date.handOff()
+    date.ready()
+    #expect(date.total == 2 && date.position == 1)
+    date.finishReveal(called: true)
+    #expect(date.stage == .guess)
+
+    date.reveal()
+    date.finishReveal(called: true)
+    date.finishReveal(called: true)
+    #expect(date.position == 2)
+    #expect(date.revealed == nil)
+
+    date.reveal()
+    date.finishReveal(called: false)
+    #expect(date.stage == .ending)
+    #expect(date.calledCount == 1)
+    #expect(date.opened.map(\.answer) == ["Answer 1", "Answer 2"])
+}
+
+@Test func skippedMemoryIsNeverRevealed() {
+    var date = previewedDate(answering: 2)
+    date.handOff()
+    date.ready()
+    date.skip()
+    #expect(date.position == 2)
+    date.reveal()
+    date.skip()
+    #expect(date.stage == .reveal)
+    date.finishReveal(called: true)
+    #expect(date.stage == .ending)
+    #expect(date.opened.map(\.answer) == ["Answer 2"])
+}
+
+@Test func surroundingWhitespaceIsRemovedForPlay() {
+    var date = MemoryDate()
+    date.edit(date.cards[0].id)
+    date.write(answer: "  The lake \n")
+    date.preview()
+    date.handOff()
+    date.ready()
+    date.reveal()
+    #expect(date.revealed?.answer == "The lake")
+}
+
+@Test func cancelledPhotoKeepsTheCurrentOne() throws {
+    var date = MemoryDate()
+    let first = try makePhoto()
+    date.edit(date.cards[0].id)
+    let request = try startPhoto(&date)
+    date.attach(first, for: request)
+
+    let replacement = try startPhoto(&date)
+    date.cancelPhoto(replacement)
+    date.attach(try makePhoto(), for: replacement)
+    #expect(date.cards[0].photo?.image === first.image)
+
+    date.removePhoto()
+    #expect(date.cards[0].photo == nil)
+}
+
+@Test func newestPhotoRequestWins() throws {
+    var date = MemoryDate()
+    date.edit(date.cards[0].id)
+    let stale = try startPhoto(&date)
+    let current = try startPhoto(&date)
+    date.attach(try makePhoto(), for: stale)
+    #expect(date.cards[0].photo == nil)
+    // A late failure must not cancel the photo that replaced it.
+    date.cancelPhoto(stale)
+    #expect(date.isLoadingPhoto)
+
+    let photo = try makePhoto()
+    date.attach(photo, for: current)
+    #expect(date.cards[0].photo?.image === photo.image)
+    #expect(!date.isLoadingPhoto)
+}
+
+@Test func editorWaitsForAPhotoBeforeMovingOn() throws {
+    var date = MemoryDate()
+    let first = date.cards[0].id
+    date.edit(first)
+    let request = try startPhoto(&date)
+    date.preview()
+    date.edit(date.cards[1].id)
+    #expect(date.stage == .edit(first))
+    date.cancelPhoto(request)
+    date.preview()
+    #expect(date.stage == .preview)
+}
+
+@Test func latePhotoCannotReachAFreshDate() throws {
+    var date = MemoryDate()
+    date.edit(date.cards[0].id)
+    let request = try startPhoto(&date)
+    date = MemoryDate()
+    date.attach(try makePhoto(), for: request)
+    #expect(date.cards.allSatisfy { $0.photo == nil })
+}
