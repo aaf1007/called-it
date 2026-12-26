@@ -24,12 +24,12 @@ Quick Show appears first. Tap either illustrated cover to set up a free game.
 
 ### How a round works
 
-Sam picks sour candy in private and passes the phone. Alex predicts buttery popcorn and uses a double. They look together and reveal both choices. Alex scores zero and spends the double. Sam earns nothing for answering.
+Player B chooses a peanut butter cup in private and passes the phone. Player A predicts the same sweet and doubles the guess. They look together and reveal both choices. Player A earns two points. The double is spent even if the guess misses.
 
 <p>
-  <img src="../Screenshots/Illustrated/04-private-answer.png" width="30%" alt="Sam privately chooses sour candy">
-  <img src="../Screenshots/Illustrated/06-prediction.png" width="30%" alt="Alex predicts popcorn and uses a double">
-  <img src="../Screenshots/Illustrated/08-missed-double.png" width="30%" alt="The missed double earns Alex zero points">
+  <img src="../Screenshots/Pilot/17-answer.png" width="30%" alt="Player B privately chooses a peanut butter cup">
+  <img src="../Screenshots/Pilot/19-double.png" width="30%" alt="Player A predicts a peanut butter cup and doubles the guess">
+  <img src="../Screenshots/Pilot/20-reveal.png" width="30%" alt="Both choices match and Player A earns two points">
 </p>
 
 ### Implemented features

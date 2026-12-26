@@ -4,7 +4,7 @@ One iPhone, two players, six guesses. Pick an answer in secret, pass the phone a
 
 <p>
   <img src="Screenshots/Pilot/01-home.png" width="30%" alt="The Quick Show and Snack Run game covers">
-  <img src="Screenshots/Illustrated/05-handoff.png" width="30%" alt="A handoff asks Alex to take the phone without showing Sam’s choice">
+  <img src="Screenshots/Pilot/18-pass.png" width="30%" alt="The handoff asks Player A to take the phone without showing Player B’s choice">
   <img src="Screenshots/Pilot/04-scorecard.png" width="30%" alt="A tied scorecard waiting for Player A and Player B to approve sharing">
 </p>
 
