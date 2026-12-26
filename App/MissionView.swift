@@ -34,7 +34,7 @@ extension Episode {
         case .remix:
             MissionStyle(
                 activity: "a memory hunt", header: "Memory mission",
-                ready: "We picked a date", reunited: "We’re back together",
+                ready: "We’re ready to hunt", reunited: "We’re back together",
                 background: .butter, cardArt: .television, voteArt: .television)
         }
     }

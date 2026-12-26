@@ -80,6 +80,17 @@ import Testing
         }
     }
 
+    @Test(arguments: [Episode.style, .remix])
+    func splittingUpSettlesWhoKeepsThePhone(_ episode: Episode) throws {
+        let mission = try #require(try Deck.load(episode).mission)
+        #expect(mission.brief.contains("One person keeps the phone"))
+    }
+
+    @Test func remixCanBePlayedAnywhereSoItNeedsAMeetingSpot() throws {
+        let mission = try #require(try Deck.load(.remix).mission)
+        #expect(mission.brief.contains("Agree on a meeting spot"))
+    }
+
     @Test func nothingRepeatsBetweenDates() throws {
         let decks = try Episode.allCases.map(Deck.load)
         let missions = decks.compactMap(\.mission)

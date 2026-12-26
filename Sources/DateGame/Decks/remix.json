@@ -8,11 +8,11 @@
   "mission": {
     "title": "The memory hunt",
     "steps": [
-      "Pick a date you both loved and retell it together. Your first date, last week or today all count.",
-      "Split up and find something nearby that brings back one detail. Try an object, a song or a spot.",
+      "Pick a date you both loved and retell it together. Last week and today count too.",
+      "Agree on a meeting spot. One person keeps the phone. Split up and each find something that brings back one detail.",
       "Meet up and show each other. Share how you’d bring that detail into your next date."
     ],
-    "noSpend": "Can’t find the right thing? Act it out or describe it. You can remember it differently. No photo or purchase needed.",
+    "noSpend": "An object, a song or a spot all work. You can also act it out. It’s fine to remember things differently. No photo or purchase needed.",
     "reunion": "Show what you found and name the detail you’d bring back. Each of you will vote privately on the other person’s idea.",
     "vote": "Would you put their detail in your next date?",
     "badge": "Memory makers"
