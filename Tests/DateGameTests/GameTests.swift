@@ -169,3 +169,34 @@ func missionSkipPreservesRolesAndScore(_ step: Int) throws {
     }
     #expect(seen.count == 24 && game.phase == .finish)
 }
+
+private enum BadCheckpoint: CaseIterable { case endCursor, emptyReveal, unexpectedMission, invalidScore }
+
+@Test(arguments: BadCheckpoint.allCases)
+private func recoveryRejectsStatesThatCannotBePlayed(_ fault: BadCheckpoint) throws {
+    let game = try newGame()
+    let payload = try game.checkpoint()
+    var raw = try #require(JSONSerialization.jsonObject(with: payload) as? [String: Any])
+    switch fault {
+    case .endCursor: raw["cursor"] = game.deck.prompts.count
+    case .emptyReveal: raw["phase"] = "reveal"
+    case .unexpectedMission: raw["phase"] = "brief"
+    case .invalidScore: raw["scores"] = ["a", 5, "b", 0] as [Any]
+    }
+    let data = try JSONSerialization.data(withJSONObject: raw)
+    #expect(Game(checkpoint: data) == nil)
+}
+
+@Test func exhaustedOnTheLastQuestionCanStillFinishWithoutScoresAfterRestart() throws {
+    var game = try newGame()
+    for _ in 1...5 {
+        play(&game)
+        game.apply(.next)
+    }
+    for _ in 5..<game.deck.prompts.count { game.apply(.skip) }
+    #expect(game.phase == .exhausted)
+    #expect(game.prompt == nil)
+    var restored = try #require(Game(checkpoint: game.checkpoint()))
+    let accepted = restored.apply(.endUnscored)
+    #expect(accepted)
+}

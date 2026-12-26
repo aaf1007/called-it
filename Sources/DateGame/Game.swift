@@ -61,6 +61,36 @@ public struct Game: Sendable {
         var deadline: Date?
         var last: Outcome?
         var upset: Outcome?
+
+        func canResume(in deck: Deck) -> Bool {
+            guard version == deck.version, order.count == deck.prompts.count,
+                Set(order) == Set(deck.prompts.map(\.id)),
+                (1...6).contains(turn), (turn - 1...order.count).contains(cursor),
+                scores.count == Player.allCases.count, scores.values.allSatisfy({ (0...4).contains($0) }),
+                deadline == nil || phase == .away
+            else { return false }
+
+            // Only exhaustion may have no drawable prompt. A skip stops the game
+            // as soon as there are fewer prompts left than unscored questions.
+            let remaining = order.count - cursor
+            guard remaining >= 7 - turn || phase == .exhausted else { return false }
+            switch phase {
+            case .answer, .pass, .guess, .together:
+                return true
+            case .reveal:
+                return last?.turn == turn && last?.promptID == order[cursor]
+            case .brief:
+                return deck.mission != nil && turn == 3 && mission == .upcoming
+            case .away, .firstVote, .passVote, .secondVote, .togetherVotes:
+                return deck.mission != nil && turn == 3 && mission == .underway
+            case .votes:
+                return deck.mission != nil && turn == 3 && (mission == .badge || mission == .completed)
+            case .exhausted:
+                return remaining == 6 - turn
+            case .finish, .unscored:
+                return false
+            }
+        }
     }
 
     public let deck: Deck
@@ -109,11 +139,8 @@ public struct Game: Sendable {
 
     public init?(checkpoint: Data, now: Date = Date()) {
         guard let saved = try? JSONDecoder().decode(Checkpoint.self, from: checkpoint),
-            let deck = try? Deck.load(saved.episode), deck.version == saved.version,
             now.timeIntervalSince(saved.started) < 86400,
-            (1...6).contains(saved.turn), (0...saved.order.count).contains(saved.cursor),
-            saved.order.count == deck.prompts.count, Set(saved.order) == Set(deck.prompts.map(\.id)),
-            saved.phase != .finish, saved.phase != .unscored
+            let deck = try? Deck.load(saved.episode), saved.canResume(in: deck)
         else { return nil }
         self.deck = deck
         state = saved
