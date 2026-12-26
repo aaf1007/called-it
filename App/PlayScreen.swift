@@ -335,8 +335,11 @@ struct PlayScreen: View {
             }
         }
         if !game.deck.id.isPack { PackLink(afterGame: true) }
-        TextLink(pilot.prediction.hasPrediction ? "Open our prediction" : "Predict your next date") {
-            pilot.showingPrediction = true
+        actions {
+            TextLink(pilot.prediction.hasPrediction ? "Open our prediction" : "Predict next date") {
+                pilot.showingPrediction = true
+            }
+            TextLink("15-second recap") { pilot.showingRecap = true }
         }
         HStack(spacing: 8) {
             TextLink("Pick another date") { pilot.reset() }

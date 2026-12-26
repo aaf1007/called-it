@@ -11,6 +11,7 @@ final class Pilot {
     let store: DateGame.Storefront
     let prediction: PredictionBox
     var showingPrediction = false
+    var showingRecap = false
     var showingSettings = false
     let decks: [Deck]
     let pack: [Deck]

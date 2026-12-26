@@ -10,6 +10,8 @@ import SwiftUI
 struct PreviewApp: App {
     @State private var pilot = Pilot(store: DateGame.Storefront(client: PreviewClient()))
 
+    init() { RecapFiles.cleanUp() }
+
     var body: some Scene {
         WindowGroup { PilotWindow(pilot: pilot) }
     }

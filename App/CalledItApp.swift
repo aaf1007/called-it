@@ -1,7 +1,12 @@
+import DateGame
 import SwiftUI
 
 @main
 struct CalledItApp: App {
+    init() {
+        if NSClassFromString("XCTestCase") == nil { RecapFiles.cleanUp() }
+    }
+
     var body: some Scene {
         WindowGroup {
             // Hosted unit tests own isolated checkouts, pilot IDs and checkpoints.

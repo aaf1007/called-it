@@ -17,7 +17,8 @@ final class PilotAccessTests: XCTestCase {
             checkpointURL: url,
             measurement: PilotMeasurement(
                 directory: url.deletingLastPathComponent().appending(path: "pilot")),
-            store: .init(client: client))
+            store: .init(client: client),
+            prediction: PredictionBox(folder: url.deletingLastPathComponent().appending(path: "prediction")))
     }
 
     func testNewPlayersSeeTwoFreeDatesAndCanReadAllThreeSamples() {

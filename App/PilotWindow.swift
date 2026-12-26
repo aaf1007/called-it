@@ -7,6 +7,7 @@ struct PilotWindow: View {
     var body: some View {
         RootView(pilot: pilot)
             .environment(pilot)
+            .background { PrivacyCover() }
             .preferredColorScheme(.light)
             .task(id: scenePhase) {
                 if scenePhase == .active { await pilot.store.refresh() }
@@ -65,6 +66,9 @@ struct RootView: View {
             .sensoryFeedback(.impact(), trigger: showingReveal) { _, revealed in revealed }
             .sheet(isPresented: $pilot.showingRules) {
                 RulesScreen().theme()
+            }
+            .fullScreenCover(isPresented: $pilot.showingRecap) {
+                RecapExperiment()
             }
             .sheet(isPresented: $pilot.showingPrediction) {
                 PredictionDate(box: pilot.prediction)

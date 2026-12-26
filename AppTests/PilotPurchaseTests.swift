@@ -15,7 +15,9 @@ final class PilotPurchaseTests: XCTestCase {
         try measurement.optIn(now: .init(timeIntervalSince1970: 0))
         return Pilot(
             checkpointURL: folder.appending(path: "round.json"), measurement: measurement,
-            store: DateGame.Storefront(client: client), offerEnvironment: lookup)
+            store: DateGame.Storefront(client: client),
+            prediction: PredictionBox(folder: folder.appending(path: "prediction")),
+            offerEnvironment: lookup)
     }
 
     func testRealAccessAndPilotSalesFollowTheSameVerificationAndRefund() async throws {
