@@ -79,16 +79,15 @@ struct RecapMovie: Transferable {
         export.metadata = []
         export.metadataItemFilter = .forSharing()
         export.directoryForTemporaryFiles = files.movie.deletingLastPathComponent()
-        export.outputURL = files.movie
-        export.outputFileType = .mov
         try Task.checkCancellation()
-        await withTaskCancellationHandler {
-            await export.export()
-        } onCancel: {
-            export.cancelExport()
+        do {
+            try await export.export(to: files.movie, as: .mov)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            throw Failure.exportFailed
         }
         try Task.checkCancellation()
-        guard export.status == .completed else { throw Failure.exportFailed }
         try FileManager.default.setAttributes(
             [.posixPermissions: 0o600, .protectionKey: FileProtectionType.complete],
             ofItemAtPath: files.movie.path)

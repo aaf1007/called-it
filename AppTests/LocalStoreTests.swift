@@ -10,6 +10,24 @@ private let expectedPrices: [String: Decimal] = [
 ]
 
 final class CatalogTests: XCTestCase {
+    func testInstalledAppDeclaresWhyItReadsTheSealedFileTimestamp() throws {
+        struct Manifest: Decodable {
+            struct Access: Decodable {
+                let NSPrivacyAccessedAPIType: String
+                let NSPrivacyAccessedAPITypeReasons: [String]
+            }
+            let NSPrivacyTracking: Bool
+            let NSPrivacyAccessedAPITypes: [Access]
+        }
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let manifest = try PropertyListDecoder().decode(Manifest.self, from: Data(contentsOf: url))
+        XCTAssertFalse(manifest.NSPrivacyTracking)
+        let files = manifest.NSPrivacyAccessedAPITypes.first {
+            $0.NSPrivacyAccessedAPIType == "NSPrivacyAccessedAPICategoryFileTimestamp"
+        }
+        XCTAssertTrue(try XCTUnwrap(files).NSPrivacyAccessedAPITypeReasons.contains("C617.1"))
+    }
+
     func testPilotProductsAreSeparateOneTimePurchases() throws {
         struct Catalog: Decodable {
             struct Item: Decodable {
