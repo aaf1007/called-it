@@ -87,6 +87,7 @@ struct Home: View {
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel("How to play")
+                IconButton("Settings", "gearshape") { pilot.showingSettings = true }
             }
             Text("Take turns guessing each other’s picks.")
                 .font(.system(.body, weight: .medium))

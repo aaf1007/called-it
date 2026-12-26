@@ -46,6 +46,7 @@ public final class PilotMeasurement {
         directory.deletingLastPathComponent().appending(path: directory.lastPathComponent + ".consent")
     }
 
+    public private(set) var needsErasure = false
     public var isEnabled: Bool { record != nil }
 
     public convenience init() {
@@ -61,7 +62,11 @@ public final class PilotMeasurement {
             try? optOut()
             return
         }
-        if hasConsent(for: stored) { record = stored }
+        if hasConsent(for: stored) {
+            record = stored
+        } else {
+            needsErasure = true
+        }
     }
 
     /// Call only after the players agree. Stays off if consent cannot be saved.
@@ -80,12 +85,14 @@ public final class PilotMeasurement {
             throw error
         }
         record = fresh
+        needsErasure = false
     }
 
     /// Stops recording and erases everything. If this throws, call it again to finish erasing.
     public func optOut() throws {
         record = nil
         hasUnsavedChanges = false
+        needsErasure = true
         let files = FileManager.default
         if files.fileExists(atPath: consentFile.path) {
             do { try files.removeItem(at: consentFile) } catch {
@@ -94,9 +101,13 @@ public final class PilotMeasurement {
                 throw error
             }
         }
-        guard files.fileExists(atPath: directory.path) else { return }
+        guard files.fileExists(atPath: directory.path) else {
+            needsErasure = false
+            return
+        }
         do {
             try files.removeItem(at: directory)
+            needsErasure = false
         } catch {
             // An emptied file cannot restore consent on the next launch.
             try? Data().write(to: file)

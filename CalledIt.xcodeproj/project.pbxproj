@@ -11,6 +11,7 @@
 		0B99017B35047B7058D4C9F5 /* MissionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB7B118E428940325FA91C1 /* MissionView.swift */; };
 		1E06BF632A50A6C6B5FABADA /* Pilot.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 2ECEAC62E695E9EEE456171A /* Pilot.storekit */; };
 		22F793D55307F0AB616D8609 /* DateGame in Frameworks */ = {isa = PBXBuildFile; productRef = EEAA62EC263B1E0E087A44D7 /* DateGame */; };
+		401D898093EB53D28EA64091 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20C7B11372F69EC59AD7AFE8 /* Settings.swift */; };
 		441059B55DD3D5B47F498488 /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6227DDD453CB9CF09F2A2161 /* Design.swift */; };
 		46EAE186300208D20539009B /* CalledItApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C02685C2BD7768064AD7A6 /* CalledItApp.swift */; };
 		57A64C4794CAE25E7F472469 /* Home.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E2B1E911E2C872821C60028 /* Home.swift */; };
@@ -43,6 +44,7 @@
 
 /* Begin PBXFileReference section */
 		12C02685C2BD7768064AD7A6 /* CalledItApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalledItApp.swift; sourceTree = "<group>"; };
+		20C7B11372F69EC59AD7AFE8 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		29656B267542BA89116801B3 /* Pilot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pilot.swift; sourceTree = "<group>"; };
 		2A036F28F25F5F6A308EA66B /* CalledIt.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CalledIt.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2ECEAC62E695E9EEE456171A /* Pilot.storekit */ = {isa = PBXFileReference; path = Pilot.storekit; sourceTree = "<group>"; };
@@ -131,6 +133,7 @@
 				29656B267542BA89116801B3 /* Pilot.swift */,
 				569DD3BAC3CAA57E1419A3F4 /* PilotWindow.swift */,
 				D9E713B489940A0510F0337D /* PlayScreen.swift */,
+				20C7B11372F69EC59AD7AFE8 /* Settings.swift */,
 				4758FB589971E49A6CEEEC9D /* StudioArt.swift */,
 				EA784BA59873E6C30FD02229 /* Sharing */,
 				F65EFB7F1C693D45DC4A5EEB /* Shop */,
@@ -279,6 +282,7 @@
 				FB85AA4B4505109924507B09 /* PlayScreen.swift in Sources */,
 				B3B2D7FE78A87993EB195C08 /* ScorecardRenderer.swift in Sources */,
 				B507628D73F75D4732BBFBC3 /* ScorecardSheet.swift in Sources */,
+				401D898093EB53D28EA64091 /* Settings.swift in Sources */,
 				71F5A0A13DA87B5D92A4CA05 /* StudioArt.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

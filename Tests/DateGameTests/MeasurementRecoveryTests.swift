@@ -11,8 +11,15 @@ import Testing
     try FileManager.default.setAttributes([.posixPermissions: 0o400], ofItemAtPath: phone.file.path)
     defer { try? phone.setWritable(true) }
     #expect(throws: (any Error).self) { try pilot.optOut() }
-    #expect(!phone.launch().isEnabled)
+    let relaunched = phone.launch()
+    #expect(!relaunched.isEnabled)
     #expect(!pilot.isEnabled)
+    #expect(pilot.needsErasure)
+    #expect(relaunched.needsErasure)
+    try phone.setWritable(true)
+    try relaunched.optOut()
+    #expect(!relaunched.needsErasure)
+    #expect(!phone.fileExists)
 }
 
 @MainActor @Test func staleObserverCannotUndoWithdrawal() throws {

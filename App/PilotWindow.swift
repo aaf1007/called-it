@@ -67,6 +67,9 @@ struct RootView: View {
             .sheet(isPresented: $pilot.showingRules) {
                 RulesScreen().theme()
             }
+            .sheet(isPresented: $pilot.showingSettings) {
+                SettingsScreen().environment(pilot)
+            }
             .sheet(isPresented: $pilot.showingPack) {
                 DateShelf().environment(pilot)
             }
