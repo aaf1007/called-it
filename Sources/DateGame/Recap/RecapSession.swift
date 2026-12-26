@@ -8,6 +8,7 @@ public final class RecapSession {
     public private(set) var stage = Stage.capture
     public private(set) var attempt = UUID()
     public let deadline = ContinuousClock.now + .seconds(15 * 60)
+    public var showClipError = false
     private var consent = DoubleConsent()
     private var files: RecapFiles?
 
@@ -32,7 +33,14 @@ public final class RecapSession {
     public func approve(_ approval: DoubleConsent.Request) {
         expire()
         guard approval == request, consent.approve(approval) == .authorized else { return }
-        stage = stage == .capture ? .choose : .sharing
+        if stage == .capture {
+            stage = .choose
+            return
+        }
+        guard let files, FileManager.default.isReadableFile(atPath: files.movie.path) else {
+            return failed(for: attempt)
+        }
+        stage = .sharing
     }
 
     public func beginImport(for id: UUID) -> Bool {
@@ -71,8 +79,9 @@ public final class RecapSession {
     }
 
     public func failed(for id: UUID) {
-        guard id == attempt else { return }
+        guard id == attempt, stage == .loading || stage == .preview || stage == .export else { return }
         replace()
+        showClipError = true
     }
 
     public func replace() {
@@ -99,6 +108,7 @@ public final class RecapSession {
     }
 
     private func reset(to next: Stage) {
+        showClipError = false
         attempt = UUID()
         consent.reset()
         files?.discard()

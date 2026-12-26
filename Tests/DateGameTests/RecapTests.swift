@@ -117,6 +117,37 @@ import Testing
         #expect(sandbox.original.exists)
     }
 
+    @Test func lostOutputCannotBeApprovedEvenIfPlaybackFinishes() throws {
+        let sandbox = try Sandbox()
+        defer { sandbox.remove() }
+        let session = RecapSession()
+        let files = try sandbox.preview(in: session)
+        session.played(for: session.attempt)
+        session.approve(try #require(session.request))
+        let last = try #require(session.request)
+        try FileManager.default.removeItem(at: files.movie)
+        session.approve(last)
+        #expect(session.shareURL == nil)
+        #expect(session.stage == .capture)
+        #expect(session.request?.player == .a)
+    }
+
+    @Test func latePlaybackFailureCannotReplaceAnOpenShare() throws {
+        let sandbox = try Sandbox()
+        defer { sandbox.remove() }
+        let session = RecapSession()
+        let files = try sandbox.preview(in: session)
+        let id = session.attempt
+        session.played(for: id)
+        try approvePair(session)
+        session.failed(for: id)
+        #expect(session.shareURL == files.movie)
+        #expect(files.movie.exists)
+        session.interrupt()
+        #expect(!files.movie.exists)
+        #expect(session.stage == .closed)
+    }
+
     @Test func onlyTheInstructionsSurviveLeavingToEdit() throws {
         let session = RecapSession()
         session.approve(try #require(session.request))
