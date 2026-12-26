@@ -39,6 +39,8 @@ struct DateShelf: View {
                         Checkout(product: .dates)
                     }
                     RestoreButton()
+                } else {
+                    unavailable
                 }
             }
             Spacer(minLength: 0)
@@ -77,16 +79,18 @@ struct DateShelf: View {
         .background(Color.paper)
     }
 
+    private var unavailable: some View {
+        Text("Some dates couldn’t load. Check for an app update.").detail(.callout)
+    }
+
     @ViewBuilder private var collection: some View {
-        if pilot.pack.isEmpty {
-            Text("Date pack unavailable").titleStyle(.title2)
-            Text("Some dates couldn’t load. Check for an app update.").detail(.callout)
-        } else {
-            packList
-        }
+        if !pilot.hasCompletePack { unavailable }
+        if !pilot.pack.isEmpty { packList }
         RestoreButton()
         Rule()
         Button {
+            // A later pack approval must never dismiss the in-memory editor.
+            pilot.cancelPendingResume()
             page = .anniversary
         } label: {
             ShelfRow(
@@ -143,7 +147,10 @@ struct DateShelf: View {
             .font(.system(.title3, design: .rounded, weight: .bold))
             .multilineTextAlignment(.center).padding(20)
             .background(Color.peach, in: RoundedRectangle(cornerRadius: 21))
-        Text("Each date is temporary. Make another any time.").detail(.subheadline)
+        Text(
+            "Make and play in one sitting. Cards and photos clear when the date or app closes, or after 24 hours."
+        )
+        .detail(.subheadline)
         if hasAnniversary {
             ActionButton("Make a date", "pencil") {
                 if pilot.store.hasAccess(to: .anniversary) { making = true }

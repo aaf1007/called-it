@@ -14,7 +14,11 @@ final class Pilot {
     var showingRecap = false
     var showingSettings = false
     let decks: [Deck]
-    let pack: [Deck]
+    private let loadedPack: [Deck]
+    let hasCompletePack: Bool
+    var pack: [Deck] {
+        hasCompletePack || store.hasAccess(to: .dates) ? loadedPack : []
+    }
     var showingPack = false {
         didSet { if !showingPack { awaitingResume = false } }
     }
@@ -55,10 +59,10 @@ final class Pilot {
         }
         url = checkpointURL
         decks = catalog.filter { !$0.id.isPack }
-        let paid = catalog.filter { $0.id.isPack }
+        loadedPack = catalog.filter { $0.id.isPack }
         // Never sell the pack if any of its bundled decks failed to load.
         let expected = Episode.allCases.filter(\.isPack)
-        pack = paid.map(\.id) == expected ? paid : []
+        hasCompletePack = Set(loadedPack.map(\.id)) == Set(expected)
         self.store.onAccessChecked = { [weak self] in
             guard let self, self.awaitingResume else { return }
             self.resume()
@@ -83,7 +87,7 @@ final class Pilot {
         return value.isEmpty ? player.label : value
     }
 
-    var canOfferPack: Bool { !pack.isEmpty && store.canOffer(.dates) }
+    var canOfferPack: Bool { hasCompletePack && store.canOffer(.dates) }
 
     func recordOffer() async {
         guard measurement.isEnabled, canOfferPack else { return }
@@ -142,6 +146,8 @@ final class Pilot {
         pick = nil
         double = false
     }
+
+    func cancelPendingResume() { awaitingResume = false }
 
     func resume() {
         expire()

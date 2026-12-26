@@ -22,14 +22,20 @@ struct CheckoutTokens {
 
     func start(of product: StoreProduct) -> Date? { tokens[product]?.started }
 
-    subscript(product: StoreProduct) -> UUID? {
-        get { tokens[product]?.token }
-        set {
-            guard tokens[product]?.token != newValue else { return }
-            tokens[product] = newValue.map { Order(token: $0, started: Date()) }
-            // If storage is full, verification still works and correlation lasts for this launch.
-            try? persist()
-        }
+    subscript(product: StoreProduct) -> UUID? { tokens[product]?.token }
+
+    // Only a new tap updates the consent boundary. A delayed approval keeps its original start.
+    mutating func begin(_ product: StoreProduct) -> UUID {
+        let token = tokens[product]?.token ?? UUID()
+        tokens[product] = Order(token: token, started: Date())
+        // If storage is full, verification still works and correlation lasts for this launch.
+        try? persist()
+        return token
+    }
+
+    mutating func clear(_ product: StoreProduct) {
+        guard tokens.removeValue(forKey: product) != nil else { return }
+        try? persist()
     }
 
     private func persist() throws {

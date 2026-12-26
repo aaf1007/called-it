@@ -116,26 +116,25 @@ public final class Storefront {
             return
         }
 
-        let token = attempts[product] ?? UUID()
-        attempts[product] = token
+        let token = attempts.begin(product)
         do {
             switch try await offer.purchase(token) {
             case .cancelled:
-                attempts[product] = nil
+                attempts.clear(product)
             case .pending:
                 if attempts[product] == token, !unverified.contains(product), !hasAccess(to: product) {
                     pending.insert(product)
                 }
             case .success(let record):
                 guard record.product == product else {
-                    attempts[product] = nil
+                    attempts.clear(product)
                     actionError = .verificationFailed
                     return
                 }
                 await deliver(record)
             }
         } catch StoreKitError.userCancelled {
-            attempts[product] = nil
+            attempts.clear(product)
         } catch is CancellationError {
             return
         } catch {
@@ -221,7 +220,7 @@ public final class Storefront {
         let matched = transaction.purchaseToken != nil && transaction.purchaseToken == attempts[product]
         if transaction.revoked {
             if matched {
-                attempts[product] = nil
+                attempts.clear(product)
                 pending.remove(product)
             }
             onRefund?(product, transaction.environment, transaction.purchasedAt)
@@ -234,7 +233,7 @@ public final class Storefront {
             Sale(
                 product: product, environment: transaction.environment,
                 purchasedAt: transaction.purchasedAt, checkoutStarted: start))
-        attempts[product] = nil
+        attempts.clear(product)
     }
 
     private func loadOffers() async {

@@ -46,6 +46,50 @@ final class PilotAccessTests: XCTestCase {
         XCTAssertEqual(pilot.game?.deck.id, .quick)
     }
 
+    func testOwnersCanStillPlayAndRematchWithTheRemainingPackDecks() async throws {
+        let url = checkpointURL()
+        let folder = url.deletingLastPathComponent()
+        let client = TestStore()
+        let pilot = Pilot(
+            checkpointURL: url, measurement: PilotMeasurement(directory: folder.appending(path: "pilot")),
+            store: .init(client: client),
+            catalog: try [Episode.quick, .snack, .order, .remix].map(Deck.load),
+            prediction: PredictionBox(folder: folder.appending(path: "prediction")))
+        await client.update(client.verified(.dates))
+        XCTAssertEqual(pilot.pack.map(\.id), [.order, .remix])
+        pilot.setUp(.order)
+        pilot.begin()
+        XCTAssertEqual(pilot.game?.deck.id, .order)
+        pilot.begin(rematch: true)
+        XCTAssertEqual(pilot.game?.starter, .b)
+        await client.update(client.verified(.dates, signedAt: 2, revoked: true))
+        XCTAssertTrue(pilot.pack.isEmpty)
+        XCTAssertFalse(pilot.canOfferPack)
+    }
+
+    func testLatePackApprovalLeavesAnAnniversaryDraftAndSavedGameAlone() async throws {
+        let url = checkpointURL()
+        let client = TestStore()
+        let first = makePilot(url: url, client: client)
+        await client.update(client.verified(.dates))
+        first.setUp(.remix)
+        first.begin()
+
+        let pilot = makePilot(url: url, client: client)
+        client.entitlements = [client.verified(.anniversary, id: 2)]
+        await pilot.store.refresh()
+        pilot.resume()
+        XCTAssertTrue(pilot.showingPack)
+        XCTAssertTrue(pilot.awaitingResume)
+        pilot.cancelPendingResume()
+        await client.update(client.verified(.dates))
+        XCTAssertTrue(pilot.showingPack)
+        XCTAssertEqual(pilot.page, .home)
+        XCTAssertEqual(pilot.game?.started, first.game?.started)
+        pilot.resume()
+        XCTAssertEqual(pilot.page, .game)
+    }
+
     func testEveryEpisodeHasItsOwnPrintableScene() {
         let pictures = Episode.allCases.compactMap { UIImage(resource: $0.artwork).pngData() }
         XCTAssertEqual(Set(pictures).count, Episode.allCases.count)

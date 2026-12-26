@@ -40,6 +40,37 @@ final class PilotPurchaseTests: XCTestCase {
         XCTAssertTrue(pilot.showingPack)
     }
 
+    func testRetryAfterConsentUsesTheNewCheckoutTimeAndTheSameToken() async throws {
+        let client = TestStore()
+        let pilot = try pilot(using: client) { .production }
+        try pilot.measurement.optOut()
+        client.checkout = { _, _ in throw TestStore.Failure.offline }
+        await pilot.store.purchase(.dates)
+        let firstToken = try XCTUnwrap(client.tokens[.dates])
+
+        try pilot.measurement.optIn()
+        await pilot.recordOffer()
+        client.checkout = { product, token in
+            .success(client.verified(product, id: 3, environment: .production, token: token))
+        }
+        await pilot.store.purchase(.dates)
+        XCTAssertEqual(firstToken, client.tokens[.dates])
+        XCTAssertTrue(try pilot.measurement.report().convertedAfterOffer)
+    }
+
+    func testLateApprovalWithoutAnotherCheckoutCannotUseNewConsent() async throws {
+        let client = TestStore()
+        let pilot = try pilot(using: client) { .production }
+        try pilot.measurement.optOut()
+        client.checkout = { _, _ in .pending }
+        await pilot.store.purchase(.dates)
+        let token = try XCTUnwrap(client.tokens[.dates])
+        try pilot.measurement.optIn()
+        await client.update(client.verified(.dates, id: 4, environment: .production, token: token))
+        XCTAssertTrue(pilot.store.hasAccess(to: .dates))
+        XCTAssertNil(try pilot.measurement.report().purchaseDay)
+    }
+
     func testDeveloperBuildExcludesUnknownOwnersAndKeepsSampleOffersSeparate() async throws {
         let client = TestStore()
         let pilot = try pilot(using: client)
