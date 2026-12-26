@@ -139,17 +139,47 @@ struct PlayScreen: View {
     }
 
     private var wager: some View {
-        Toggle(isOn: Binding(get: { pilot.double }, set: { pilot.double = $0 })) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Double down").font(.headline)
-                    .background { Highlighter().fill(Color.butter) }
-                Text(pilot.double ? "2 points or 0" : "One chance at 2 points")
-                    .font(.subheadline).foregroundStyle(Color.mutedInk)
+        @Bindable var pilot = pilot
+        return Toggle(isOn: $pilot.double) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Double down").font(.headline)
+                        .background { Highlighter().fill(Color.butter) }
+                    Text(pilot.double ? "2 points or 0" : "One chance at 2 points")
+                        .font(.subheadline).foregroundStyle(Color.mutedInk)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                doubleIndicator
             }
-            .padding(.leading, 6)
+            .padding(.horizontal, 6)
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
         }
-        .tint(.ink)
+        .toggleStyle(.button)
+        .buttonStyle(PressStyle())
+        .accessibilityLabel("Double down")
+        .accessibilityHint("A match earns 2 points. A miss uses your only double.")
         .sensoryFeedback(.selection, trigger: pilot.double)
+    }
+
+    private var doubleIndicator: some View {
+        Capsule()
+            .fill(pilot.double ? Color.ink : Color.ink.opacity(0.15))
+            .frame(width: 58, height: 32)
+            .overlay(alignment: pilot.double ? .trailing : .leading) {
+                Circle().fill(pilot.double ? Color.butter : Color.paper)
+                    .frame(width: 26, height: 26)
+                    .overlay {
+                        if pilot.double {
+                            Image(systemName: "bolt.fill")
+                                .font(.system(size: 15))
+                                .foregroundStyle(Color.ink)
+                        }
+                    }
+                    .padding(3)
+            }
+            .accessibilityHidden(true)
     }
 
     @ViewBuilder func handoff(to player: Player, voting: Bool) -> some View {
