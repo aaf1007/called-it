@@ -16,6 +16,15 @@ targets:
     type: application
     platform: iOS
     sources: [App]
+    postBuildScripts:
+      - name: Verify embedded decks
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/QA/verify-decks.sh
+          - $(SRCROOT)/Sources/DateGame/Decks
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/DateGame_DateGame.bundle
+        script: |
+          "$SRCROOT/QA/verify-decks.sh" "$TARGET_BUILD_DIR/$WRAPPER_NAME"
     dependencies:
       - package: DateGame
     settings:

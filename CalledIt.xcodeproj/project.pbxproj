@@ -242,6 +242,7 @@
 				2E866D5352DBA8592F360790 /* Sources */,
 				76078EEA285075A4B70FF4CF /* Resources */,
 				B0FA8C86BACC6F5277D863D7 /* Frameworks */,
+				6ACEA03C03524D1885C8F40E /* Verify embedded decks */,
 			);
 			buildRules = (
 			);
@@ -327,6 +328,31 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		6ACEA03C03524D1885C8F40E /* Verify embedded decks */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/QA/verify-decks.sh",
+				"$(SRCROOT)/Sources/DateGame/Decks",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/DateGame_DateGame.bundle",
+			);
+			name = "Verify embedded decks";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/QA/verify-decks.sh\" \"$TARGET_BUILD_DIR/$WRAPPER_NAME\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		2E866D5352DBA8592F360790 /* Sources */ = {
