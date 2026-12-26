@@ -5,6 +5,8 @@ import SwiftUI
 final class Pilot {
     enum Page { case home, names, practice, game }
     var showingRules = false
+    var showingScorecard = false
+    let measurement: PilotMeasurement
     let decks: [Deck]
     let pack: [Deck]
     var showingPack = false
@@ -21,8 +23,10 @@ final class Pilot {
 
     init(
         checkpointURL: URL = URL.applicationSupportDirectory.appending(path: "round.json"),
+        measurement: PilotMeasurement? = nil,
         ownsPack: @escaping () -> Bool = { false }
     ) {
+        self.measurement = measurement ?? PilotMeasurement()
         self.ownsPack = ownsPack
         url = checkpointURL
         let catalog = Episode.allCases.compactMap { try? Deck.load($0) }
@@ -55,13 +59,13 @@ final class Pilot {
         page = .game
         covered = false
         clearPick()
-        save()
+        recordProgress()
     }
 
     func send(_ action: Action) {
         guard game?.apply(action) == true else { return }
         clearPick()
-        save()
+        recordProgress()
     }
 
     func clearPick() {
@@ -73,6 +77,7 @@ final class Pilot {
         expire()
         guard let game, canStart(game.deck.id) else { return }
         selection = game.deck.id
+        measurement.observe(game)
         page = .game
         covered = true
     }
@@ -80,6 +85,7 @@ final class Pilot {
     func reset() {
         page = .home
         game = nil
+        showingScorecard = false
         names = [:]
         covered = false
         clearPick()
@@ -88,6 +94,12 @@ final class Pilot {
 
     func expire() {
         if game?.expired(at: Date()) == true { reset() }
+    }
+
+    // Record the finish before deleting the last resumable checkpoint.
+    private func recordProgress() {
+        if let game { measurement.observe(game) }
+        save()
     }
 
     private func save() {

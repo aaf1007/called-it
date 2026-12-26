@@ -65,6 +65,13 @@ struct RootView: View {
             .sheet(isPresented: $pilot.showingRules) {
                 RulesScreen().theme()
             }
+            .sheet(isPresented: $pilot.showingScorecard) {
+                if let game = pilot.game, game.phase == .finish {
+                    ScorecardSheet(game: game) {
+                        pilot.measurement.shareSheetOpened(for: game)
+                    }
+                }
+            }
             .alert("Resume unavailable", isPresented: $pilot.storageError) {
                 Button("OK") {}
             } message: {

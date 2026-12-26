@@ -65,7 +65,8 @@ struct PlayScreen: View {
             Spacer()
             Text(
                 isMission
-                    ? (game.phase == .brief ? "Read together" : game.deck.id.missionStyle?.header ?? "Mission")
+                    ? (game.phase == .brief
+                        ? "Read together" : game.deck.id.missionStyle?.header ?? "Mission")
                     : "Question \(game.turn) of 6"
             )
             .font(.system(.subheadline, design: .rounded, weight: .bold))
@@ -283,7 +284,7 @@ struct PlayScreen: View {
     @ViewBuilder private var results: some View {
         Text(game.deck.title).font(.headline)
         Spacer(minLength: 0)
-        Illustration(.trophy, width: 248).stamp()
+        Illustration(.trophy, width: 198).stamp()
         Text(game.winner.map { "\(pilot.name($0)) wins!" } ?? "You both win!").titleStyle()
         comparisons {
             ForEach(Player.allCases, id: \.self) { player in
@@ -324,7 +325,15 @@ struct PlayScreen: View {
         }
         Spacer(minLength: 4)
         Text("\(pilot.name(game.starter.other)) answers first next time.").detail(.subheadline)
-        ActionButton("Rematch", "arrow.clockwise") { pilot.begin(rematch: true) }
+        let actions =
+            typeSize >= .xxLarge
+            ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        actions {
+            ActionButton("Rematch", "arrow.clockwise") { pilot.begin(rematch: true) }
+            ActionButton("Share card", "square.and.arrow.up", primary: false) {
+                pilot.showingScorecard = true
+            }
+        }
         TextLink("Pick another date") { pilot.reset() }
     }
 }
