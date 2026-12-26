@@ -37,7 +37,8 @@ public final class RecapFiles: Sendable {
             }
             let output = try FileHandle(forWritingTo: source)
             defer { try? output.close() }
-            while let chunk = try input.read(upToCount: 1024 * 1024) {
+            // FileHandle can keep each read buffer alive until the picker callback returns.
+            while let chunk = try autoreleasepool(invoking: { try input.read(upToCount: 1024 * 1024) }) {
                 try Task.checkCancellation()
                 try output.write(contentsOf: chunk)
             }

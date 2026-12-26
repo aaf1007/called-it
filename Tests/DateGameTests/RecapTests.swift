@@ -233,6 +233,18 @@ import Testing
         #expect(session.request?.player == .a)
     }
 
+    @Test func copyingMultipleChunksPreservesTheShortFinalChunk() throws {
+        let sandbox = try Sandbox()
+        defer { sandbox.remove() }
+        var bytes = Data(repeating: 0xA5, count: 1024 * 1024)
+        bytes.append(Data(repeating: 0x23, count: 1024 * 1024))
+        bytes.append(contentsOf: [8, 9, 10])
+        try bytes.write(to: sandbox.original)
+        let files = try sandbox.copy()
+        #expect(try Data(contentsOf: files.source) == bytes)
+        #expect(try Data(contentsOf: sandbox.original) == bytes)
+    }
+
     @Test func cancelledFileCopyLeavesNoPartialTransfer() async throws {
         let sandbox = try Sandbox()
         defer { sandbox.remove() }
