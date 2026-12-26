@@ -1,6 +1,6 @@
 # Called It MVPs and features
 
-The first MVP includes two free dates that work offline on one iPhone. Before adding checkout, we’ll test whether couples reach the first reveal within 90 seconds and finish all six questions without help.
+Two people can play on one iPhone. The build includes five dates, a personal anniversary game and two ways to finish the night. The first question for the pilot is still whether a couple can reach the first reveal in 90 seconds without help.
 
 This guide follows the [26 December 2026 product requirements](PRD.md). Called It is a working title.
 
@@ -9,9 +9,9 @@ This guide follows the [26 December 2026 product requirements](PRD.md). Called I
 | Stage | Status | Question to answer |
 | --- | --- | --- |
 | MVP 1 · Playable prototype | Built | Can a couple start, pass the phone and finish on their own? |
-| MVP 2 · Commercial pilot | Planned | How many pairs return on another day? How many buy the CA$3.99 pack? |
-| MVP 3 · Anniversary edition | Proposed test | Will one partner pay CA$9.99 to make a date feel personal? |
-| MVP 4 · Return play | Proposed test | Which gives couples a reason to play again, a recap or a prediction for next time? |
+| MVP 2 · Commercial pilot | Test build | How many pairs return on another day? How many buy the CA$3.99 pack? |
+| MVP 3 · Anniversary edition | Test build | Will one partner pay CA$9.99 to make a date feel personal? |
+| MVP 4 · Return play | Test build | Which gives couples a reason to play again, a recap or a prediction for next time? |
 
 ## MVP 1 · The shared phone game
 
@@ -52,7 +52,7 @@ Sam picks sour candy in private and passes the phone. Alex predicts buttery popc
 
 ## MVP 2 · Commercial pilot
 
-Keep free play and rematches available. After a free result, offer the following three complete dates for a single proposed price of **CA$3.99**. None are available in the current app.
+Tap **More dates** on Home or the pack offer after a free result. The pilot pack includes three dates for one purchase, priced at **CA$3.99** in the Canadian test catalog. The offer uses the localized store price.
 
 | Paid date | Mission | No-spend option |
 | --- | --- | --- |
@@ -60,14 +60,60 @@ Keep free play and rematches available. After a free result, offer the following
 | Style Swap | Put together an outfit and reveal a detail behind each choice. | Use clothes already at home. |
 | First Date Remix | Reconstruct a favourite date and choose one detail to bring back. | Tell the story from memory and plan the next date. |
 
-Each date needs 12 original prompts, a mission, a no-spend version and a custom result card. Preview one sample prompt and the mission before purchase.
+Each date has 12 original prompts, a mission after question three, a no-spend option and an illustrated result card. Tap any date to preview a sample question and the mission before checkout.
 
-- **S1 · Private scorecard.** Render a 1080 × 1920 card locally with the title, score and a challenge. Omit names, questions and answers by default. Both players confirm separately before the share sheet opens. Either can cancel.
-- **P1 · Offer.** Keep replay and sharing beside the offer. Show the localized store price. Keep ads and payment prompts out of gameplay.
-- **P2 · Purchase.** Verify a restorable StoreKit 2 non-consumable before unlocking all three dates on the purchasing device. Keep verified access offline and refresh online. Test pending, cancelled, interrupted, retried, restored and refunded purchases.
-- **Measurement.** With consent, record start, first reveal, mission outcome, finish, replay, share sheet opening, offer view and verified purchase. Use anonymous pilot IDs, episode IDs and elapsed times. Exclude names, choices and media.
+<p>
+  <img src="../Screenshots/Pilot/02-three-dates.png" width="30%" alt="Three dates available as one pack">
+  <img src="../Screenshots/Pilot/03-style-swap.png" width="30%" alt="Style Swap with sample question, mission and no-spend alternative">
+  <img src="../Screenshots/Pilot/05-mission.png" width="30%" alt="Outfit swap instructions before the pair splits up">
+</p>
 
-Before selling, choose a distinct public name, complete store disclosures and test cancelled sharing, offline access and restoration on a real phone.
+### Sharing, access and consent
+
+- **S1 · Private scorecard.** Each card is a local 1080 × 1920 image with the episode, totals and a challenge. Names, questions and answers stay off the card. Both players approve the preview separately. Either can cancel. A fresh attempt needs two new approvals.
+- **P1 · Offer.** Rematch and Share card stay available alongside the offer after a free result. No ads or purchases interrupt a game.
+- **P2 · Purchase.** A verified StoreKit 2 non-consumable unlocks the pack on this phone. The app checks ownership before starting, resuming or replaying a pack date. Restore Purchases is available in Settings and on the offer. Pending and cancelled orders leave free play available.
+- **Measurement.** The default is off. In Settings, both players can approve local counts of starts, first reveals, missions completed or skipped, finishes, replays, share sheet openings, eligible offers and verified purchases. Reports use a random ID, episode IDs, relative days and elapsed times. Either player can turn it off and erase the data.
+
+<p>
+  <img src="../Screenshots/Pilot/06-badge.png" width="30%" alt="Two hits earn the Dream stylists badge">
+  <img src="../Screenshots/Pilot/07-shared-win.png" width="30%" alt="Style Swap ends in a three-all tie">
+  <img src="../Screenshots/Pilot/08-style-card.png" width="30%" alt="A private scorecard with two approvals">
+</p>
+
+Before selling, choose a distinct public name, configure the store and complete disclosures. Follow the [pilot test guide](Pilot-testing.md) on a physical phone. Simulated purchases validate the interface only.
+
+## MVP 3 · Anniversary edition
+
+Anniversary is separate from the pack. The Canadian test price is **CA$9.99** for a one-time unlock. From the dates list, choose **Anniversary** to see an example before buying.
+
+1. One person writes one to six questions and answers. They can add a photo to each using the system picker. The rest of the library stays private.
+2. The maker previews the cards and edits anything that gives the answer away. Passing the phone ends editing. Cards without answers stay out.
+3. Their partner guesses aloud, then opens the answer and any photo. Either player can skip a card. Clearing the date, closing the app or reaching 24 hours discards the draft.
+
+<p>
+  <img src="../Screenshots/Pilot/12-anniversary.png" width="30%" alt="Anniversary edition preview">
+  <img src="../Screenshots/Pilot/13-memory-editor.png" width="30%" alt="A question and private answer in the editor">
+  <img src="../Screenshots/Pilot/14-memory-reveal.png" width="30%" alt="The shared reveal with a sample illustration">
+</p>
+
+## MVP 4 · Return play
+
+After the final score, choose a prediction, a recap or neither. Both experiments are free. Compare how often couples come back after each activity in a separate, opt-in study.
+
+**A prediction for next time.** Choose one of three questions and a prediction. Both players approve saving a single choice on this phone. Open it from Home on the next date with two fresh approvals. Opening removes the saved choice. Either person can discard it unopened.
+
+**S2 · A 15-second recap.** Both players agree before filming outside the app. Edit in Photos, then select one clip up to 15 seconds long. Watch the silent preview all the way through. Two more approvals open the system share sheet. The app never records or posts a clip on its own.
+
+**What gets deleted.** The recap session allows 15 minutes for preparation and preview. An approved share keeps its file until the sheet closes. Discarding removes app copies. The original stays in Photos, where the owner can delete it if either player declines.
+
+<p>
+  <img src="../Screenshots/Pilot/09-prediction.png" width="30%" alt="Choose what might happen next time">
+  <img src="../Screenshots/Pilot/10-sealed.png" width="30%" alt="A prediction is sealed on this phone">
+  <img src="../Screenshots/Pilot/11-recap.png" width="30%" alt="Both people can decide whether to make a recap">
+</p>
+
+Shared accounts, remote play, seasons and monthly recaps depend on evidence that couples want a shared history. Consider subscriptions only if repeat purchases emerge.
 
 ## How to decide what comes next
 
@@ -88,13 +134,3 @@ These are minimum targets for the first cohort. We have no results from couples 
 | Payment | 5 of 50 eligible devices shown the offer | Count verified, non-refunded real sales. Continue until 50 distinct devices see the offer. Exclude sandbox purchases. |
 
 A device is an imperfect proxy for a couple. Track return play separately from sharing. If completion is low, simplify the handoff. If sharing is high and sales are low, test the paid themes before investing in video.
-
-## MVP 3 · Anniversary edition
-
-Test an optional **CA$9.99** personalized date. One partner selects individual photos, writes answers and previews the episode. Keep the rest of the photo library private. Test demand before investing in automatic question generation.
-
-## MVP 4 · Return play
-
-**S2 · Video experiment.** Compare a manually edited, opt-in 15-second recap with a prediction that both players confirm on their next date. For video, both approve capture and separately approve export after preview. Delete discarded footage, keep a free basic export and preserve gameplay if either player declines.
-
-Shared accounts, remote play, seasons and monthly recaps depend on evidence that couples want a shared history. Consider subscriptions only if repeat purchases emerge.
