@@ -142,7 +142,12 @@ final class Pilot {
         recordProgress()
     }
 
-    func clearPick() {
+    func pause() {
+        clearPick()
+        covered = hasUnfinishedGame
+    }
+
+    private func clearPick() {
         pick = nil
         double = false
     }

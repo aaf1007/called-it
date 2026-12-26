@@ -22,8 +22,7 @@ struct PilotWindow: View {
                 if phase == .active {
                     pilot.expire()
                 } else if pilot.page == .game {
-                    pilot.clearPick()
-                    pilot.covered = pilot.hasUnfinishedGame
+                    pilot.pause()
                 }
             }
     }

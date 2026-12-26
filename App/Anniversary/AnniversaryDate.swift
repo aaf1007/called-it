@@ -19,7 +19,7 @@ struct AnniversaryDate: View {
     @State private var expired = false
 
     var body: some View {
-        // Private screens leave the hierarchy when covered. The draft and photo picker stay with this container.
+        // Only this container keeps the draft and photo picker while private screens are hidden.
         ZStack {
             if scenePhase != .active {
                 Color.paper.ignoresSafeArea().overlay { Wordmark() }
@@ -32,7 +32,7 @@ struct AnniversaryDate: View {
             }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background && date.stage != .welcome { paused = true }
+            if phase == .background && date.stage != .welcome { pause() }
             if phase == .active { checkExpiry() }
         }
         .task(id: date.expiresAt) {
@@ -95,7 +95,7 @@ struct AnniversaryDate: View {
                 .multilineTextAlignment(.center)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             Spacer()
-            IconButton("Pause and hide screen", "lock") { paused = true }
+            IconButton("Pause and hide screen", "lock") { pause() }
                 .opacity(date.stage == .welcome ? 0 : 1)
                 .disabled(date.stage == .welcome)
                 .accessibilityHidden(date.stage == .welcome)
@@ -129,6 +129,12 @@ struct AnniversaryDate: View {
             Spacer(minLength: 4)
             ActionButton("Resume", "play.fill") { paused = false }
         }
+    }
+
+    private func pause() {
+        photoLoad?.cancel()
+        date.hideEditor()
+        paused = true
     }
 
     private func loadPhoto(_ item: PhotosPickerItem) {

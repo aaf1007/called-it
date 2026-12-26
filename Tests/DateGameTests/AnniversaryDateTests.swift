@@ -71,17 +71,45 @@ private func previewedDate(answering count: Int) -> MemoryDate {
     #expect(date.cards[0].answer.count == MemoryCard.answerLimit)
 }
 
-@Test(arguments: [
-    ("Where?", "Home", false, MemoryCard.Readiness.ready),
-    ("Where?", "Home", true, .ready),
-    ("Where?", " \n", false, .blank),
-    ("", "", false, .blank),
-    ("Where?", "", true, .incomplete),
-    (" ", "Home", false, .incomplete),
-])
-func cardReadiness(question: String, answer: String, hasPhoto: Bool, expected: MemoryCard.Readiness) throws {
-    let card = MemoryCard(question: question, answer: answer, photo: hasPhoto ? try makePhoto() : nil)
-    #expect(card.readiness == expected)
+@Test(arguments: [false, true])
+func aQuestionAndAnswerAreReadyWithOrWithoutAPhoto(_ hasPhoto: Bool) throws {
+    let card = MemoryCard(question: "Where?", answer: "Home", photo: hasPhoto ? try makePhoto() : nil)
+    #expect(card.readiness == .ready)
+}
+
+@Test(arguments: [("Where?", " \n"), ("", "")])
+func anUnansweredCardWithoutAPhotoIsBlank(question: String, answer: String) {
+    #expect(MemoryCard(question: question, answer: answer).readiness == .blank)
+}
+
+@Test func aPhotoWithoutAnAnswerNeedsEditing() throws {
+    let card = MemoryCard(question: "Where?", answer: "", photo: try makePhoto())
+    #expect(card.readiness == .incomplete)
+}
+
+@Test func anAnswerWithoutAQuestionNeedsEditing() {
+    #expect(MemoryCard(question: " ", answer: "Home").readiness == .incomplete)
+}
+
+@Test func pausingADraftReturnsToTheHiddenPreviewAndPreservesTheAnswer() throws {
+    var date = previewedDate(answering: 1)
+    date.edit(date.cards[0].id)
+    let old = try startPhoto(&date)
+    date.hideEditor()
+    date.attach(try makePhoto(), for: old)
+    #expect(date.stage == .preview)
+    #expect(date.cards[0].answer == "Answer 1")
+    #expect(date.cards[0].photo == nil)
+    #expect(!date.isLoadingPhoto)
+}
+
+@Test func hidingTheEditorCannotReopenASealedDate() {
+    var date = previewedDate(answering: 1)
+    date.handOff()
+    date.ready()
+    date.hideEditor()
+    #expect(date.stage == .guess)
+    #expect(date.revealed == nil)
 }
 
 @Test func blankDateCannotBeHandedOver() {

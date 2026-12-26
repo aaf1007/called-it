@@ -74,7 +74,7 @@ struct PlayScreen: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .accessibilityAddTraits(.isHeader)
             Spacer()
-            IconButton("Pause and hide screen", "lock") { pilot.covered = true }
+            IconButton("Pause and hide screen", "lock") { pilot.pause() }
         }
     }
 

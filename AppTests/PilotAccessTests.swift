@@ -90,6 +90,34 @@ final class PilotAccessTests: XCTestCase {
         XCTAssertEqual(pilot.page, .game)
     }
 
+    func testPausingClearsTheHighlightedAnswer() {
+        let pilot = makePilot(url: checkpointURL(), client: TestStore())
+        pilot.begin()
+        pilot.pick = 2
+        pilot.pause()
+        XCTAssertTrue(pilot.covered)
+        XCTAssertNil(pilot.pick)
+        XCTAssertEqual(pilot.game?.phase, .answer)
+    }
+
+    func testPausingClearsTheGuesserHighlightAndUnspentDouble() {
+        let pilot = makePilot(url: checkpointURL(), client: TestStore())
+        pilot.begin()
+        pilot.send(.answer(2))
+        pilot.send(.ready)
+        pilot.pick = 1
+        pilot.double = true
+        pilot.pause()
+        XCTAssertNil(pilot.pick)
+        XCTAssertFalse(pilot.double)
+        XCTAssertEqual(pilot.game?.phase, .guess)
+        XCTAssertTrue(pilot.game?.canDouble(.b) == true)
+        pilot.covered = false
+        pilot.send(.guess(2, doubled: true))
+        pilot.send(.reveal)
+        XCTAssertEqual(pilot.game?.score(.b), 2)
+    }
+
     func testEveryEpisodeHasItsOwnPrintableScene() {
         let pictures = Episode.allCases.compactMap { UIImage(resource: $0.artwork).pngData() }
         XCTAssertEqual(Set(pictures).count, Episode.allCases.count)

@@ -101,6 +101,13 @@ public struct MemoryDate: Sendable {
         stage = .edit(id)
     }
 
+    /// Return through the preview so resuming cannot immediately expose an answer or photo.
+    public mutating func hideEditor() {
+        guard case .edit = stage else { return }
+        photoRequest = nil
+        stage = .preview
+    }
+
     public mutating func preview() {
         guard isDrafting, !isLoadingPhoto else { return }
         stage = .preview
