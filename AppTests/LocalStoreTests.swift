@@ -1,3 +1,4 @@
+import DateGame
 import StoreKit
 import StoreKitTest
 import XCTest
@@ -48,6 +49,54 @@ final class LocalStoreTests: XCTestCase {
         session?.clearTransactions()
         session?.resetToDefaultState()
         session = nil
+    }
+
+    @MainActor
+    func testLocalPurchaseSurvivesRelaunchAndLosesAccessAfterRefund() async throws {
+        let store = DateGame.Storefront()
+        var verified = 0
+        store.onVerifiedPurchase = { _, environment, _ in
+            XCTAssertEqual(environment, .xcode)
+            verified += 1
+        }
+        await store.refresh()
+        XCTAssertFalse(store.hasAccess(to: .dates))
+        await store.purchase(.dates)
+        XCTAssertTrue(store.hasAccess(to: .dates))
+        XCTAssertEqual(verified, 1)
+        let reopened = DateGame.Storefront()
+        await reopened.refresh()
+        XCTAssertTrue(reopened.hasAccess(to: .dates))
+        XCTAssertFalse(reopened.hasAccess(to: .anniversary))
+        let sale = try XCTUnwrap(
+            session.allTransactions().first { $0.productIdentifier == StoreProduct.dates.rawValue })
+        try session.refundTransaction(identifier: sale.identifier)
+        try await waitUntil { !reopened.hasAccess(to: .dates) }
+        await reopened.refresh()
+        XCTAssertFalse(reopened.hasAccess(to: .dates))
+    }
+
+    @MainActor
+    func testLocalApprovalUnlocksOnlyItsOwnProduct() async throws {
+        session.askToBuyEnabled = true
+        let store = DateGame.Storefront()
+        await store.purchase(.anniversary)
+        XCTAssertTrue(store.pending.contains(.anniversary))
+        XCTAssertFalse(store.hasAccess(to: .anniversary))
+        let request = try XCTUnwrap(session.allTransactions().first { $0.pendingAskToBuyConfirmation })
+        try session.approveAskToBuyTransaction(identifier: request.identifier)
+        try await waitUntil { store.hasAccess(to: .anniversary) }
+        XCTAssertFalse(store.hasAccess(to: .dates))
+        XCTAssertFalse(store.pending.contains(.anniversary))
+    }
+
+    @MainActor
+    private func waitUntil(_ condition: () -> Bool) async throws {
+        for _ in 0..<60 {
+            if condition() { return }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        XCTFail("StoreKit did not deliver the expected entitlement update.")
     }
 
     func testCanadianPilotPricesAndProductTypes() async throws {
