@@ -45,28 +45,37 @@ struct MemoryEditor: View {
 
     var body: some View {
         Screen(spacing: 20) {
-            field("Question", hint: "Ask about a moment you share", text: card.question, id: .question) {
-                date.write(question: $0)
+            field("Question", hint: "Ask about a moment you share", text: \.question, id: .question) {
+                date.write(question: $0, for: card.id)
             }
-            field("Your answer", hint: "Only you see this for now", text: card.answer, id: .answer) {
-                date.write(answer: $0)
+            field("Your answer", hint: "Only you see this for now", text: \.answer, id: .answer) {
+                date.write(answer: $0, for: card.id)
             }
             photo
             Spacer(minLength: 4)
             Group {
                 if let nextCard {
-                    ActionButton("Next card", "arrow.right") { date.edit(nextCard.id) }
-                    TextLink("Preview date") { date.preview() }
+                    ActionButton("Next card", "arrow.right") {
+                        focus = nil
+                        date.edit(nextCard.id)
+                    }
+                    TextLink("Preview date", action: preview)
                 } else {
-                    ActionButton("Preview date", "arrow.right") { date.preview() }
+                    ActionButton("Preview date", "arrow.right", action: preview)
                 }
             }
             .disabled(date.isLoadingPhoto)
         }
     }
 
+    private func preview() {
+        focus = nil
+        date.preview()
+    }
+
     private func field(
-        _ label: String, hint: String, text: String, id: Field, write: @escaping (String) -> Void
+        _ label: String, hint: String, text: KeyPath<MemoryCard, String>, id: Field,
+        write: @escaping (String) -> Void
     ) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(Color.mutedInk)
@@ -74,7 +83,7 @@ struct MemoryEditor: View {
             TextField(
                 label,
                 text: Binding(
-                    get: { text },
+                    get: { date.cards.first { $0.id == card.id }?[keyPath: text] ?? "" },
                     set: { value in
                         let lines = value.split(whereSeparator: \.isNewline)
                         write(lines.joined(separator: " "))

@@ -87,14 +87,15 @@ public struct MemoryDate: Sendable {
         stage = .preview
     }
 
-    public mutating func write(question: String) {
-        guard let editedIndex else { return }
-        cards[editedIndex].question = String(question.prefix(MemoryCard.questionLimit))
+    // Text names its card because a field can commit after the editor has moved on.
+    public mutating func write(question: String, for id: MemoryCard.ID) {
+        guard let index = cards.firstIndex(where: { $0.id == id }) else { return }
+        cards[index].question = String(question.prefix(MemoryCard.questionLimit))
     }
 
-    public mutating func write(answer: String) {
-        guard let editedIndex else { return }
-        cards[editedIndex].answer = String(answer.prefix(MemoryCard.answerLimit))
+    public mutating func write(answer: String, for id: MemoryCard.ID) {
+        guard let index = cards.firstIndex(where: { $0.id == id }) else { return }
+        cards[index].answer = String(answer.prefix(MemoryCard.answerLimit))
     }
 
     public mutating func addCard() {

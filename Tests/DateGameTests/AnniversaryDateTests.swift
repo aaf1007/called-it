@@ -22,7 +22,7 @@ private func previewedDate(answering count: Int) -> MemoryDate {
     var date = MemoryDate()
     for index in 0..<count {
         date.edit(date.cards[index].id)
-        date.write(answer: "Answer \(index + 1)")
+        date.write(answer: "Answer \(index + 1)", for: date.cards[index].id)
     }
     date.preview()
     return date
@@ -36,8 +36,8 @@ private func previewedDate(answering count: Int) -> MemoryDate {
 
     let first = date.cards[0].id
     date.edit(first)
-    date.write(question: "Where did we get lost?")
-    date.write(answer: "Kyoto")
+    date.write(question: "Where did we get lost?", for: first)
+    date.write(answer: "Kyoto", for: first)
     #expect(date.stage == .edit(first))
     #expect(date.cards[0].question == "Where did we get lost?")
     #expect(date.cards[0].answer == "Kyoto")
@@ -65,8 +65,8 @@ private func previewedDate(answering count: Int) -> MemoryDate {
 @Test func longTextIsCapped() {
     var date = MemoryDate()
     date.edit(date.cards[0].id)
-    date.write(question: String(repeating: "q", count: 1_000))
-    date.write(answer: String(repeating: "a", count: 1_000))
+    date.write(question: String(repeating: "q", count: 1_000), for: date.cards[0].id)
+    date.write(answer: String(repeating: "a", count: 1_000), for: date.cards[0].id)
     #expect(date.cards[0].question.count == MemoryCard.questionLimit)
     #expect(date.cards[0].answer.count == MemoryCard.answerLimit)
 }
@@ -95,7 +95,7 @@ func cardReadiness(question: String, answer: String, hasPhoto: Bool, expected: M
     var date = previewedDate(answering: 2)
     #expect(date.canHandOff)
     date.edit(date.cards[1].id)
-    date.write(question: "")
+    date.write(question: "", for: date.cards[1].id)
     date.preview()
     #expect(!date.canHandOff)
     date.removeCard(date.cards[1].id)
@@ -135,7 +135,7 @@ func cardReadiness(question: String, answer: String, hasPhoto: Bool, expected: M
     date.edit(card)
     date.preview()
     date.addCard()
-    date.write(answer: "Changed")
+    date.write(answer: "Changed", for: card)
     #expect(date.stage == .handoff)
     #expect(date.cards.isEmpty)
 }
@@ -178,7 +178,7 @@ func cardReadiness(question: String, answer: String, hasPhoto: Bool, expected: M
 @Test func surroundingWhitespaceIsRemovedForPlay() {
     var date = MemoryDate()
     date.edit(date.cards[0].id)
-    date.write(answer: "  The lake \n")
+    date.write(answer: "  The lake \n", for: date.cards[0].id)
     date.preview()
     date.handOff()
     date.ready()
@@ -239,4 +239,20 @@ func cardReadiness(question: String, answer: String, hasPhoto: Bool, expected: M
     date = MemoryDate()
     date.attach(try makePhoto(), for: request)
     #expect(date.cards.allSatisfy { $0.photo == nil })
+}
+
+@Test func lateTextStaysOnTheCardItWasTypedInto() {
+    var date = MemoryDate()
+    let first = date.cards[0].id
+    date.edit(first)
+    date.edit(date.cards[1].id)
+    date.write(answer: "Late autocorrect", for: first)
+    #expect(date.cards.map(\.answer) == ["Late autocorrect", "", ""])
+
+    date.preview()
+    date.handOff()
+    date.write(answer: "Too late", for: first)
+    date.ready()
+    date.reveal()
+    #expect(date.revealed?.answer == "Late autocorrect")
 }
