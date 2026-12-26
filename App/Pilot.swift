@@ -34,6 +34,7 @@ final class Pilot {
         checkpointURL: URL = URL.applicationSupportDirectory.appending(path: "round.json"),
         measurement: PilotMeasurement? = nil,
         store: DateGame.Storefront? = nil,
+        catalog: [Deck] = Episode.allCases.compactMap { try? Deck.load($0) },
         prediction: PredictionBox? = nil,
         offerEnvironment: (@MainActor () async -> PurchaseEnvironment?)? = nil
     ) {
@@ -53,9 +54,11 @@ final class Pilot {
                 in: environment.pilotEnvironment, purchasedAt: date)
         }
         url = checkpointURL
-        let catalog = Episode.allCases.compactMap { try? Deck.load($0) }
         decks = catalog.filter { !$0.id.isPack }
-        pack = catalog.filter { $0.id.isPack }
+        let paid = catalog.filter { $0.id.isPack }
+        // Never sell the pack if any of its bundled decks failed to load.
+        let expected = Episode.allCases.filter(\.isPack)
+        pack = paid.map(\.id) == expected ? paid : []
         self.store.onAccessChecked = { [weak self] in
             guard let self, self.awaitingResume else { return }
             self.resume()
@@ -80,8 +83,10 @@ final class Pilot {
         return value.isEmpty ? player.label : value
     }
 
+    var canOfferPack: Bool { !pack.isEmpty && store.canOffer(.dates) }
+
     func recordOffer() async {
-        guard measurement.isEnabled, store.canOffer(.dates) else { return }
+        guard measurement.isEnabled, canOfferPack else { return }
         let shownAt = Date()
         // Once seen, an offer still counts if tapping Buy removes its view mid-lookup.
         await Task { [offerEnvironment, measurement] in

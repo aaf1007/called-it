@@ -6,8 +6,9 @@ struct PackLink: View {
     var afterGame = false
 
     private var title: String {
+        if pilot.pack.isEmpty { return "More dates" }
         if pilot.store.hasAccess(to: .dates) { return "Your date pack" }
-        if afterGame, pilot.store.canOffer(.dates), let price = pilot.store.displayPrice(for: .dates) {
+        if afterGame, pilot.canOfferPack, let price = pilot.store.displayPrice(for: .dates) {
             return "Get three more dates — \(price)"
         }
         return afterGame ? "Preview three more dates" : "More dates"
@@ -137,7 +138,7 @@ private struct OfferVisibility: ViewModifier {
         // Stacks can build a button long before a player scrolls far enough to see its price.
         let showing =
             eligible && visible && phase == .active && pilot.measurement.isEnabled
-            && pilot.store.canOffer(.dates)
+            && pilot.canOfferPack
         content
             .onGeometryChange(for: Bool.self) { proxy in
                 guard let bounds = proxy.bounds(of: .scrollView) else { return false }

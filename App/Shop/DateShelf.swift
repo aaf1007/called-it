@@ -78,6 +78,25 @@ struct DateShelf: View {
     }
 
     @ViewBuilder private var collection: some View {
+        if pilot.pack.isEmpty {
+            Text("Date pack unavailable").titleStyle(.title2)
+            Text("Some dates couldn’t load. Check for an app update.").detail(.callout)
+        } else {
+            packList
+        }
+        RestoreButton()
+        Rule()
+        Button {
+            page = .anniversary
+        } label: {
+            ShelfRow(
+                title: "Anniversary",
+                subtitle: hasAnniversary ? "Make a date of your own" : "Sold separately",
+                artwork: .keepsake, paper: .peach)
+        }
+    }
+
+    @ViewBuilder private var packList: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(owned ? "Your date pack" : "Three more dates").titleStyle(align: .leading)
             Text(
@@ -99,7 +118,7 @@ struct DateShelf: View {
             .accessibilityHint("Read a sample question and the mission.")
         }
         if !owned {
-            if pilot.store.canOffer(.dates), let price = pilot.store.displayPrice(for: .dates) {
+            if pilot.canOfferPack, let price = pilot.store.displayPrice(for: .dates) {
                 Text("All three for \(price) · Pay once")
                     .font(.system(.headline, design: .rounded, weight: .bold))
                     .multilineTextAlignment(.center)
@@ -109,16 +128,6 @@ struct DateShelf: View {
             } else if pilot.store.pending.contains(.dates) {
                 Text("Waiting for pack approval").detail(.callout)
             }
-        }
-        RestoreButton()
-        Rule()
-        Button {
-            page = .anniversary
-        } label: {
-            ShelfRow(
-                title: "Anniversary",
-                subtitle: hasAnniversary ? "Make a date of your own" : "Sold separately",
-                artwork: .keepsake, paper: .peach)
         }
     }
 

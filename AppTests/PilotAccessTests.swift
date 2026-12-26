@@ -28,6 +28,24 @@ final class PilotAccessTests: XCTestCase {
         XCTAssertTrue(pilot.pack.allSatisfy { $0.mission != nil && !$0.prompts.isEmpty })
     }
 
+    func testMissingPackContentKeepsFreePlayAndSuppressesTheOffer() async throws {
+        let folder = checkpointURL().deletingLastPathComponent()
+        let client = TestStore()
+        let pilot = Pilot(
+            checkpointURL: folder.appending(path: "round.json"),
+            measurement: PilotMeasurement(directory: folder.appending(path: "pilot")),
+            store: .init(client: client),
+            catalog: try [Episode.quick, .snack, .order, .remix].map(Deck.load),
+            prediction: PredictionBox(folder: folder.appending(path: "prediction")))
+        try pilot.measurement.optIn()
+        await pilot.store.refresh()
+        await pilot.recordOffer()
+        XCTAssertTrue(pilot.pack.isEmpty)
+        XCTAssertNil(try pilot.measurement.report().sandboxOfferDay)
+        pilot.begin()
+        XCTAssertEqual(pilot.game?.deck.id, .quick)
+    }
+
     func testEveryEpisodeHasItsOwnPrintableScene() {
         let pictures = Episode.allCases.compactMap { UIImage(resource: $0.artwork).pngData() }
         XCTAssertEqual(Set(pictures).count, Episode.allCases.count)
