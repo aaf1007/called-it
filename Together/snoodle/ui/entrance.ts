@@ -1,0 +1,255 @@
+import {art} from "../art.ts"
+import {check, Refusal, safe, type Mounted} from "../core.ts"
+import type {Invitation,ServiceInfo} from "../life/api.ts"
+import {nickname} from "../life/setup.ts"
+import {button,header,mounted,primary,row,scene,secondary,title,type UI} from "./design.ts"
+import {fresh,Offline} from "./device.ts"
+import {access,keyFromLink,keyPage} from "./key.ts"
+import {input,moveAction,movePage,pen,publishSetup,stops,type Stop} from "./move.ts"
+import "./entrance.css"
+import "./move.css"
+
+type Stage = Stop | "hello" | "paste" | "accept" | "access" | "sent" | "sign" | "code" | "closed"
+const isMove = (step:string): step is Stop => stops.some(s => s === step)
+type Challenge = {key:string,testCode?:string}
+type Intent = "restore" | "create" | "join"
+
+export function entrance(root:HTMLElement,ui:UI):Mounted {
+  const {device,session} = ui
+  const data = device.data
+  const d = data.draft
+  const inner = document.createElement("div")
+  inner.className = "sn-entrance"
+  root.replaceChildren(inner)
+  let stage:Stage = session.status?.invitation ? "sent" : data.key ? "paste" : "hello"
+  let local = false
+  let incoming: Invitation | undefined
+  let info: ServiceInfo | undefined
+  let purpose: Intent = "restore"
+  let code: Challenge | undefined
+  let email = ""
+  let otp = ""
+  let checkKey = ""
+  let disposed = false
+  let checking = false
+  const save = () => { void device.save().catch(ui.warning) }
+  function go(step:Stage) {
+    if (disposed) return
+    const moved = stage !== step
+    stage = step
+    draw()
+    if (moved) root.scrollTop = 0
+  }
+  function hello() {
+    const signed = session.status
+    const online = !!device.origin
+    const back = data.local && !signed ? primary("resume","Resume on one phone"):""
+    const history = signed?.archives ? row("archive","notes","My private archive","Only you can see these copies.","note"):""
+    return scene(d,false) + '<section class="sn-body entry-welcome">'+
+      title(signed ? "Make a home for two" : "A little more us.",
+        signed ? "You’re signed in. Create an apartment or use the key your partner sent." :
+          "Play a quick game, leave a note and make a place that’s yours.") +
+      '<div class="sn-stack">' + back +
+      (online ? row("createHome","home","Create an apartment","Decorate first, then invite your partner.")+
+        row("paste","mail","I have a spare key","Open an invitation or recovery link.","note") : "")+
+      (!data.local && !signed ? row("local","play","Share one phone","Play offline and take private turns.","game"):"")+
+      history + '</div><footer class="sn-footer">'+
+      (online ? secondary(signed?"logout":"restore",signed?"Sign out":"Already paired? Sign in") : "")+
+      (device.native ? secondary("classics","Original date-night games"):"")+"</footer></section>"
+  }
+
+  function sign() {
+    if (stage === "code" && code) return title("Check your email",code.testCode ?
+      "Use this local test code. No email was sent." : "Enter the six-digit code we sent to " + email + ".")+
+      (code.testCode ? '<div class="test-code">Test code · '+safe(code.testCode)+'</div>' : "")+
+      input("otp","One-time code",otp,'inputmode="numeric" autocomplete="one-time-code" maxlength="6"')+
+      primary("verify","Sign in")+secondary("email","Send another code")+secondary("methods","Change sign-in method")
+    const sandbox = info?.sandbox
+    return title("Sign in to Snoodle",purpose === "join" ? "Signing in won’t accept the invitation." :
+      purpose === "create" ? "Your welcome is saved on this phone. Sign in to create a spare key." :
+      "Use your original sign-in to get your home and inbox back.")+
+      (info?.apple && device.apple ? button("apple","Continue with Apple","sn-primary apple-id") : "")+
+      (info?.email ? (sandbox ? '<div class="test-code">Local test · Use a unique @example.test address. No email is sent.</div>' : "")+
+        input("email","Email address",email,'type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="'+
+          (sandbox?"name@example.test":"you@example.com")+'"')+primary("email","Email me a code") : "")+
+      (purpose === "restore" ? secondary("paste","Use a partner recovery key") : "")
+  }
+  function body() {
+    if (stage === "paste") return title("Use a spare key","Paste the invitation you received. You’ll decide whether to join.")+
+      input("link","Invitation link",checkKey,'autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste link"')+
+      primary("look","Check invitation")+secondary("back","Not now")
+    if (stage === "accept" && incoming) {
+      const recovery = incoming.kind === "recovery"
+      const ask = incoming.access === "ask"
+      const help = recovery ? "Your partner must approve the change. Earlier messages and drafts stay with the original sign-in." :
+        ask ? "Ask your partner to approve your knock. Compare the two stickers before moving in." :
+          "This key opens the door right away. Only accept if it came from your partner."
+      return title(recovery?"Return with a new account?":"Move in together?",help)+
+        input("guestName","Your name",data.guestName ?? "",'maxlength="24" autocomplete="off"')+
+        primary("request",device.signed ? (recovery?"Ask for help":ask?"Ask to move in":"Move in now") : "Sign in to continue")+
+        secondary("decline","Not now")
+    }
+    if (stage === "sign" || stage === "code") return sign()
+    if (stage === "access") return access(d)
+    if (stage === "sent" && session.status?.invitation) {
+      return keyPage(session.status.invitation,device.origin,device.native)+secondary("logout","Sign out")
+    }
+    return title("This key is closed","It may have expired or been canceled. An old link can’t open a new apartment.") +
+      primary("back","Back to Snoodle")+secondary("paste","Check a different key")
+  }
+  function draw() {
+    if (disposed) return
+    if (session.status?.invitation) stage = "sent"
+    else if (stage === "sent") stage = "closed"
+    if (stage === "hello") inner.innerHTML = hello()
+    else if (isMove(stage)) inner.innerHTML = movePage(stage,d,local)
+    else {
+      const full = stage === "access"
+      const picture = stage === "accept" || stage === "paste" || stage === "closed" ? "home" : "mail"
+      const top = full ? scene(d,true) : (stage === "sent" ? '<div class="sn-brand sent-logo">snoodle</div>' : header("Snoodle"))
+      inner.innerHTML = top + '<section class="sn-body entry-'+stage+'">' +
+        (full || stage==="sent" ? "" : art(picture,"sn-stamp"))+ body()+'</section>'
+    }
+    const canvas = inner.querySelector<SVGSVGElement>(".move-pad .sketch")
+    if (canvas) pen(canvas,d.drawing,save)
+  }
+
+  async function look(key:string,continueToAccept:boolean) {
+    if (checking && !continueToAccept) return
+    checking = true
+    try {
+      const view = await session.peek(key)
+      if (disposed || data.key !== key) return
+      incoming = view
+      if (continueToAccept) go("accept")
+    } catch (err) {
+      if (disposed || data.key !== key) return
+      if (err instanceof Refusal) {
+        delete data.key
+        incoming = undefined
+        save()
+        go("closed")
+      } else throw err
+    } finally { checking = false }
+  }
+  async function login(intent:Intent) {
+    purpose = intent
+    info = await device.api<ServiceInfo>("info",{})
+    go("sign")
+  }
+  async function verify(key:string,proof:string) {
+    await device.api("verify",{key,proof})
+    code = undefined
+    otp = ""
+    await session.refresh()
+    if (disposed || session.screen || session.status?.invitation) return
+    if (purpose === "join" && data.key) return look(data.key,true)
+    go(purpose === "create" ? "access":"hello")
+  }
+  async function handle(id:string) {
+    device.haptic()
+    if (isMove(stage)) {
+      const next = moveAction(stage,d,local,id)
+      await device.save()
+      if (next !== "done") return go(next)
+      if (!local) return go("access")
+      await session.startLocal(publishSetup(d),d.partner)
+      data.draft = fresh()
+      save()
+      return
+    }
+    const invite = session.status?.invitation
+    switch (id) {
+      case "resume":
+        data.useLocal = true
+        await device.save()
+        await session.refresh()
+        return
+      case "archive": await session.refresh(true); ui.open("keepsakes","archive"); return
+      case "createHome": case "local": local = id === "local";return go("make")
+      case "edit": return go("make")
+      case "classics": return device.classics()
+      case "paste": checkKey = "";return go("paste")
+      case "look":
+        data.key = keyFromLink(checkKey,device.origin)
+        await device.save()
+        return look(data.key,true)
+      case "restore": return login("restore")
+      case "request":
+        data.guestName = nickname(data.guestName)
+        if (!device.signed) return login("join")
+        check(data.key && incoming)
+        await session.command({type:"request",name:data.guestName,key:data.key})
+        delete data.key
+        save()
+        return
+      case "ask": case "instant": d.access = id;save();return draw()
+      case "create":
+        if (!device.signed) return login("create")
+        return session.command({type:"create",access:d.access,setup:publishSetup(d)})
+      case "cancel": case "withdraw": case "approve": case "confirm":
+        check(invite)
+        await session.command({type:id,id:invite.id,knock:invite.knock})
+        if (id === "cancel") go(invite.side === "owner" && d.name ? "access" : "hello")
+        if (id === "withdraw") go("hello")
+        return
+      case "share": case "copy":
+        check(invite?.key)
+        await device.share(invite.key,id === "copy")
+        if (id === "copy") ui.toast("Link copied")
+        return
+      case "methods": return go("sign")
+      case "apple": {
+        const apple = await device.api<Challenge>("begin",{method:"apple"})
+        return verify(apple.key,await device.appleProof(apple.key))
+      }
+      case "email":
+        code = await device.api<Challenge>("begin",{method:"email",email})
+        otp = ""
+        return go("code")
+      case "verify": check(code); return verify(code.key,otp.trim())
+      case "logout":
+        await session.exit()
+        return go("hello")
+      case "back":
+        if (stage === "sign" || stage === "code") {
+          code = undefined
+          otp = ""
+          if (purpose === "create") return go("access")
+          if (purpose === "join" && incoming) return go("accept")
+        }
+        if (stage === "paste" && data.key && incoming) return go("accept")
+        // fall through
+      case "decline":
+        delete data.key
+        incoming = undefined
+        save()
+        return go("hello")
+    }
+  }
+
+  inner.oninput = e => {
+    if (!(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) return
+    const {name,value} = e.target
+    if (name === "email") email = value
+    else if (name === "otp") otp = value
+    else if (name === "link") checkKey = value
+    else {
+      if (name === "guestName") data.guestName = value
+      if (name === "name" || name === "partner" || name === "text") d[name] = value
+      if (name === "clue") d.clues[d.spot] = value
+      save()
+    }
+  }
+  const checkInvite = () => {
+    if (!data.key || session.status?.invitation || document.hidden) return
+    if (stage === "accept" || (purpose === "join" && (stage === "code" || stage === "sign")))
+      void look(data.key,false).catch(e => {if (!(e instanceof Offline)) ui.warning(e)})
+  }
+  const timer = window.setInterval(checkInvite,1800)
+  if (data.key && stage === "paste") {
+    checkKey = data.key
+    void look(data.key,true).catch(ui.warning)
+  }
+  return mounted(inner,draw,handle,ui.warning,() => {disposed=true;window.clearInterval(timer)})
+}

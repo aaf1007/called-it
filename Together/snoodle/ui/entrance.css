@@ -1,0 +1,16 @@
+.sn-entrance:has(>.sn-header),.sn-entrance:has(>.sent-logo){background:white}
+.sn-entrance .entry-welcome {gap:19px}
+.entry-welcome h1 {font-size:2rem;letter-spacing:-.8px}
+.entry-welcome .sn-stack {gap:14px}
+.sn-entrance .entry-sent {text-align:center}
+.sn-qr {width:min(235px,85%);height:auto;margin:auto;align-self:center;background:white}
+.sent-logo {padding:calc(var(--sat) + 14px) 20px 0}
+.key-choice>svg:first-child {width:50px}
+.key-choice[aria-pressed=true] {border-color:#54bdfa;box-shadow:0 3px #54bdfa;background:#e2f4ff}
+.key-choice[aria-pressed=true] .sn-icon {color:#08679d}
+.key-pair {display:flex;gap:12px}
+.key-pair span {flex:1;background:#fff2d7;padding:15px;border-radius:24px;display:grid;justify-items:center;gap:10px}
+.key-pair svg {width:73px}
+.key-pair span+span {background:#e4f4ff}
+.test-code {background:#fff3da;color:#88502e;border-radius:15px;padding:13px 15px;font:var(--sn-font-detail)}
+.apple-id {--sn-strong-action:#121521;--sn-strong-lip:#000}
