@@ -5,7 +5,8 @@ import type {Envelope} from "../life/mail.ts"
 import type {Screen} from "../life/home.ts"
 import type {View as Room} from "../apartment/server.ts"
 import {button,header,icon,mounted,places,primary,row,scene,secondary,title,type Mount} from "./design.ts"
-import {spots,sofas} from "./move.ts"
+import {fresh,type Draft} from "./device.ts"
+import {input,spots,sofas} from "./move.ts"
 import {dateLabel,itemIcon,paper} from "./paper.ts"
 import "./notes.css"
 
@@ -43,8 +44,8 @@ export const notes:Mount = (root,ui,detail) => {
   let page = detail === "today" ? currentMoment(initial) : detail
   let folder = -1
   let spot = -1
-  let attempted:number[] = []
-  let help = false
+  let method:Draft["method"] = "hunt"
+  const clues = fresh().clues
   let message:Memory|undefined
   let sent = ""
   let index = 0
@@ -73,14 +74,13 @@ export const notes:Mount = (root,ui,detail) => {
       const {sofa} = (s.features.apartment as Room).room
       const method = letter.search
       const hide = method && method.method !== "instant"
-      const clue = hide ? (help ? "Try the "+places[method.spot].toLowerCase()+"." :
-        method.method==="clue" ? method.clue : "Tap the question marks to find it.") : ""
-      const tip = attempted.length && !help ? '<small>Nothing there. Try another spot.</small>' : ""
+      const clue = hide ? (method.hint ?? method.clue ?? "Tap the question marks to find it.") : ""
+      const tip = hide && method.tried.length ? '<small>Nothing there. Try another spot.</small>' : ""
       return '<div class="sn-entrance">'+scene({sofa:sofas[sofa],character:0},false,
-        hide ? spots(null,attempted) : "",'<div class="scene-top">'+button("back",icon("back"),"sn-circle","Back")+'</div>')+
+        hide ? spots(null,method.tried) : "",'<div class="scene-top">'+button("back",icon("back"),"sn-circle","Back")+'</div>')+
         '<section class="sn-body" data-kind="note">'+art(hide?"gift":"mail","sn-stamp")+
         title(hide ? partner+" hid something" : "A note from "+partner, clue||"Opening it is private. A heart is up to you.")+
-        tip + (hide ? secondary("help","Give me a hint") : "")+primary("open",hide?"Just open it":"Open envelope")+"</section></div>"
+        tip + (hide && !method.hint ? secondary("help","Give me a hint") : "")+primary("open",hide?"Just open it":"Open envelope")+"</section></div>"
     }
     const heart = fromYou ? (letter.loved ? "They sent a heart!" : "Only a heart tells you they’ve seen it.") :
       (letter.loved ? "Heart sent!" : "Only tapping the heart sends a reaction.")
@@ -94,7 +94,7 @@ export const notes:Mount = (root,ui,detail) => {
     const s=session.screen!
     const partner=s.names[other(s.seat)]
     const {letters}=s.inbox
-    if (page==="compose" && root.querySelector("textarea:focus")) return
+    if (root.querySelector("textarea:focus,input:focus")) return
     if (page==="") { root.innerHTML = library(s,partner);return }
     if (page.startsWith("letter/")) {
       const letter = letters.find(m=>m.id===page.slice(7))
@@ -119,9 +119,15 @@ export const notes:Mount = (root,ui,detail) => {
         row("present/"+i,["tea","movie","heart"][i],name,text,"note")).join("")
     } else if (page==="hide") {
       const {sofa} = (s.features.apartment as Room).room
-      body = title("Pick a hiding spot",promises[index][0])+scene({character:0,sofa:sofas[sofa]},false,spots(spot),"<div></div>")+
+      const modes = ["instant","hunt","clue"]
+      body = title("How will they find it?",promises[index][0]) +
+        '<div class="move-tabs">'+modes.map((key,i)=>button("method/"+key,["Instant","Hunt","Clue"][i],
+          "","","aria-pressed="+(method===key))).join("")+"</div>"
+      if (method==="instant") body += art("gift","sn-stamp")+primary("hide","Send surprise")
+      else body += scene({character:0,sofa:sofas[sofa]},false,spots(spot),"<div></div>")+
         '<div class="move-tabs">'+places.map((label,i) => button("spot/"+i,label,"","","aria-pressed="+(spot===i))).join("")+
-        "</div>"+primary("hide","Hide it here",spot<0)
+        "</div>"+(method==="clue" && spot>=0 ? input("hint","Your clue",clues[spot],'maxlength="80"') : "")+
+        primary("hide","Hide it here",spot<0)
     } else if (page==="sent") {
       body = art("heart","sn-stamp")+title(sent,"You can find it in Notes.")+
         (s.mode==="local"?primary("swap","Pass to "+partner):primary("home","Back home"))+secondary("notes","View notes")
@@ -129,6 +135,7 @@ export const notes:Mount = (root,ui,detail) => {
     root.innerHTML = header("Notes")+'<div class="sn-body notes-body" data-kind="note">'+body+"</div>"
   }
   const listener = (e:Event) => {
+    if(e.target instanceof HTMLInputElement && e.target.name==="hint") clues[spot]=e.target.value
     if (e.target instanceof HTMLTextAreaElement) {
       session.prefs.note=e.target.value
       void device.save().catch(ui.warning)
@@ -140,7 +147,11 @@ export const notes:Mount = (root,ui,detail) => {
     const [act,value] = id.split("/")
     const letter = s.inbox.letters.find(m=>m.id===page.slice(7))
     switch(act) {
-      case "back": if(folder>=0 && page!=="list")return navigate("list");return ui.back()
+      case "back":
+        if(page==="hide")return navigate("gift")
+        if(folder>=0 && page!=="list")return navigate("list")
+        if(!detail && page) { folder=-1;return navigate("") }
+        return ui.back()
       case "inbox":return ui.open("inbox")
       case "question":return ui.open("daily","question")
       case "games":return ui.open("games")
@@ -153,26 +164,25 @@ export const notes:Mount = (root,ui,detail) => {
       case "compose":case "gift":return navigate(act)
       case "memory":message=s.memories.find(m=>m.id===id.slice(7));return navigate("memory")
       case "present":index=Number(value);spot=-1;return navigate("hide")
-      case "help":help=true;return draw()
+      case "method":method=value as Draft["method"];return draw()
+      case "help":if(letter)return session.send("mail",{type:"hint",id:letter.id});return
       case "spot":
         if(page==="hide") {spot=Number(value);return draw()}
         if(!letter?.search || letter.search.method==="instant")return
-        if(letter.search.spot!==Number(value)) {attempted.push(Number(value));return draw()}
-        device.haptic("win")
-        return session.send("mail",{type:"open",id:letter.id})
+        if(await session.send("mail",{type:"look",id:letter.id,spot:Number(value)}) &&
+          session.screen?.inbox.letters.some(m=>m.id===letter.id && m.item)) device.haptic("win")
+        return
       case "send":case "hide": {
         const item = act==="send"?{kind:"note",text:session.prefs.note}:{kind:"gift",index}
-        const reveal = act==="hide"?{method:"hunt",spot}:undefined
+        const reveal = act==="hide"?{method,spot,clue:clues[spot]}:undefined
         if(!await session.send("mail",{type:"write",item,reveal})) return
         if(act==="send") delete session.prefs.note
-        sent=act==="send"?"Note sent!":"Surprise hidden!"
+        sent=act==="send"?"Note sent!":method==="instant"?"Surprise sent!":"Surprise hidden!"
         device.haptic("win")
         navigate("sent")
         return device.save()
       }
-      case "letter":
-        if(!detail) return ui.open("notes",id)
-        attempted=[];help=false;return navigate(id)
+      case "letter":return navigate(id)
       case "heart":case "open":
         check(letter)
         if(await session.send("mail",{type:act,id:letter.id}) && act==="heart") device.haptic("win")

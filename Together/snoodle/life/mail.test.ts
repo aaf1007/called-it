@@ -61,3 +61,28 @@ test("a hidden promise keeps its contents inside the envelope", () => {
   send(1,{type:"open",id:envelope.id})
   assert.equal(seen(1).letters[0].item?.title,"Movie night")
 })
+
+for (const method of ["hunt","clue"]) {
+  test(method+" keeps its answer and failed guesses private", () => {
+    const {send,seen} = setup()
+    const clue = "My favorite colour"
+    send(0,{type:"write",item:{kind:"gift",index:1},reveal:{method,clue,spot:1}})
+    const sender = seen(0)
+    const {id,search} = seen(1).letters[0]
+    assert.ok(search && search.method!=="instant")
+    assert.ok(!("spot" in search))
+    assert.equal(search.clue,method==="clue"?clue:undefined)
+    assert.equal(search.hint,undefined)
+    assert.throws(()=>send(0,{type:"hint",id}),Refusal)
+    assert.throws(()=>send(1,{type:"look",id,spot:3}),Refusal)
+    for(let i=0;i<2;i++) send(1,{type:"look",id,spot:0})
+    send(1,{type:"hint",id})
+    const recipient = seen(1).letters[0]
+    assert.ok(!recipient.item && recipient.search && recipient.search.method!=="instant")
+    assert.ok(recipient.search.hint)
+    assert.deepEqual(recipient.search.tried,[0])
+    send(1,{type:"look",id,spot:1})
+    assert.equal(seen(1).letters[0].item?.title,"Movie night")
+    assert.deepEqual(sender,seen(0))
+  })
+}

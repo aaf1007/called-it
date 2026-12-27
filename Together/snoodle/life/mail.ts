@@ -9,6 +9,8 @@ interface Letter {
   day: string
   item: Creation
   reveal: Reveal
+  tried?: number[]
+  hint?: boolean
   open: boolean
   loved: boolean
   heartDay?: string
@@ -28,10 +30,10 @@ export interface Post {
   hugs: Pair<Ping | null>
   invites: Pair<Challenge | null>
 }
-export interface Envelope extends Omit<Letter,"heartDay" | "open" | "reveal" | "item"> {
+export interface Envelope extends Omit<Letter,"heartDay" | "open" | "reveal" | "item" | "tried" | "hint"> {
   gift: boolean
   item?: Creation
-  search?: Reveal
+  search?: {method:"instant"} | {method:"hunt" | "clue", clue?:string, tried:number[], hint?:string}
 }
 export interface Inbox {
   letters: Envelope[]
@@ -54,11 +56,16 @@ export function deliver(
 // a letter is opened. Only sending a heart makes a response visible.
 export function inbox(post: Post, seat: Seat): Inbox {
   return {
-    letters: post.letters.map(({from,id,at,day,item,reveal,open,loved,thanked}) => {
+    letters: post.letters.map(({from,id,at,day,item,reveal,open,loved,thanked,tried,hint}) => {
       const gift = item.kind === "note" && promises.some(([name]) => name === item.title)
       const base = {id,from,at,day,loved,gift,thanked:from === seat && thanked}
       if (from === seat || open) return {...base,item}
-      return {...base,search:reveal}
+      if (reveal.method === "instant") return {...base,search:reveal}
+      return {...base,search:{
+        method:reveal.method, tried:tried ?? [],
+        clue:reveal.method === "clue" ? reveal.clue : undefined,
+        hint:hint ? ["It needs water.","It’s soft and yellow.","Look between the pages."][reveal.spot] : undefined,
+      }}
     }),
     hug: post.hugs[seat],
     invite: post.invites[seat],
@@ -108,6 +115,18 @@ export function mailAction(
     return
   }
   check(message.from !== seat)
+  if (type === "look" || type === "hint") {
+    const {reveal} = message
+    check(!message.open && reveal.method !== "instant")
+    if (type === "hint") message.hint = true
+    else {
+      const {spot} = action
+      check(typeof spot === "number" && [0,1,2].includes(spot))
+      if (spot === reveal.spot) message.open = true
+      else if (!message.tried?.includes(spot)) (message.tried ??= []).push(spot)
+    }
+    return
+  }
   if (type === "open") message.open = true
   else {
     check(type === "heart" && message.open, "Open the envelope before sending a heart.")
