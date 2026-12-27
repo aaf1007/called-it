@@ -119,7 +119,9 @@ export class Device implements StoragePort {
     let reply: {status:number, body:unknown}
     try {
       if (this.bridge) {
-        reply = await this.bridge.postMessage({op:"request",path,params}) as typeof reply
+        // Match JSON's omission of optional fields. WebKit otherwise bridges
+        // undefined to null, which would turn an idle poll into a malformed action.
+        reply = await this.bridge.postMessage({op:"request",path,params:JSON.parse(JSON.stringify(params))}) as typeof reply
       } else {
         // The browser harness runs only on the local test service. iPhones
         // keep the account session in Keychain, outside the document.
