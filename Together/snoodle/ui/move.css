@@ -1,0 +1,39 @@
+.sn-entrance { display:flex;flex-direction:column;min-height:100%;background:#ffefcf }
+.sn-entrance .sn-scene {flex:none}
+.sn-entrance .sn-body {gap:14px;padding-top:24px}
+.sn-entrance .scene-top {display:flex;align-items:center;justify-content:space-between}
+.scene-top b,.scene-top .sn-circle {background:#fffdf9;box-shadow:0 3px #58390010}
+.scene-top b {border-radius:24px;padding:9px 14px;font-size:14px;font-weight:915;color:#946023}
+.move-inputs,.move-choices,.move-tabs {display:flex;gap:10px}
+.move-inputs label,.move-choice,.move-tabs button {flex:1;min-width:0}
+.move-choice {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;padding:9px 4px;
+  border:2px solid #e5e9ee;box-shadow:0 3px #e5e9ee;border-radius:18px;font-weight:900;font-size:1rem;
+  background:white;margin-bottom:3px;overflow-wrap:anywhere}
+.move-choice>span {max-width:100%}
+.move-choice[aria-pressed=true] {background:#e2f4ff;border-color:#54bdfa;box-shadow:0 3px #54bdfa;color:#08679d}
+.move-choice svg {height:54px;max-width:96%}
+.move-choices.players svg {height:80px}
+.move-choices.sofas svg {height:45px}
+.move-tabs {border-radius:16px;background:#f0f2f5;padding:4px;gap:2px}
+.move-tabs button {padding:8px 2px;font-weight:900;font-size:16px;min-height:44px;color:#626d7e}
+.move-tabs [aria-pressed=true] {color:var(--sn-ink);background:white;border-radius:13px;box-shadow:0 2px 4px #0d25431a}
+.move-spot {position:absolute;width:44px;height:44px;border:3px solid #fff;border-radius:100%;
+  background:#0c85d2;color:#fff;font:650 24px/1 var(--round);box-shadow:0 3px 0 #13608f;display:grid;place-items:center;
+  top:67%;transform:translate(-50%,-50%)}
+.move-spot.s0 {left:9%;top:61%}
+.move-spot.s1 {left:74%}
+.move-spot.s2 {left:90%;top:56%}
+.move-spot[aria-pressed=true] {background:white}
+.move-spot svg {width:32px}
+.move-pad {position:relative;overflow:hidden;border:2px dashed #f2b869;border-radius:18px}
+.move-pad .sketch {background:#fffbf3;width:100%;height:auto;touch-action:none}
+.undo-doodle {position:absolute;right:5px;bottom:5px;color:var(--sn-strong-text);border-radius:12px;padding:9px 14px;background:#fff9;min-height:44px}
+.move-gift {display:flex;align-items:center;gap:16px}
+.move-gift svg {width:68px}
+.move-gift strong {font:var(--sn-font-row)}
+.move-gift p {margin-top:4px}
+@media(max-width:360px),(max-height:720px) {
+ .sn-entrance .sn-body {gap:11px;padding:18px 16px max(16px,var(--sab))}
+ .move-choice {padding:6px 3px;font-size:15px}
+ .move-choice svg {height:44px}
+}
