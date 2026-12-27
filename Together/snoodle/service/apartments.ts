@@ -67,7 +67,7 @@ export function apartments(db: Database, engine: Homes) {
     if (engine.tick(book.state,now)) db.save(home,book)
     const unchanged = request.home === home && request.revision === book.revision
     result.apartment = {
-      id:home, revision:book.revision, help:!!member.help, canHelp:!!keys.partner(member).help,
+      id:home, revision:book.revision, creations:book.state.shelf.personal[seat].length, help:!!member.help, canHelp:!!keys.partner(member).help,
       screen:unchanged ? undefined : engine.project(book.state,seat,now),
     }
     return result

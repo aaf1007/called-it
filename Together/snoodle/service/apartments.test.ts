@@ -124,6 +124,8 @@ for (const leaving of ["a","b"]) {
     const {join,get,widget,request} = world(t,"instant")
     const home = join()
     const act = (area:string,action:unknown) => ({type:"act",home,command:{area,action}})
+    assert.equal(get("a").apartment!.creations,1)
+    assert.equal(get("b").apartment!.creations,0)
     const day = get("a").apartment!.screen!.day
     get("b",act("daily",{type:"vote",pick:1,index:0,day}))
     const memory = get("b").apartment!.screen!.memories[0]

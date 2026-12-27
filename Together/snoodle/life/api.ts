@@ -25,6 +25,7 @@ export interface Apartment {
   revision: number
   help: boolean
   canHelp: boolean
+  creations: number
   screen?: Screen
 }
 export interface Status {

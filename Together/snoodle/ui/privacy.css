@@ -1,0 +1,9 @@
+.account-page .profile-head {display:flex;gap:13px;align-items:center;margin-bottom:10px}
+.profile-head>svg {width:75px;height:68px}
+.profile-head>div {flex:1;min-width:0}
+.profile-head small {margin-top:4px}
+.privacy-toggle {border-radius:18px;padding:16px;display:flex;text-align:left;align-items:center;gap:12px;background:#f4f6fa}
+.privacy-toggle span {border-radius:19px;background:#57667c;color:white;min-width:60px;text-align:center;margin-left:auto;padding:6px 12px}
+.privacy-toggle[aria-pressed=true] span {background:#10734b}
+.sn-scroll:has(>.account-page),.sn-scroll:has(>.notes-body),.sn-scroll:has(>.inbox-stack) {display:flex;flex-direction:column}
+.sn-scroll>.account-page,.sn-scroll>.notes-body,.sn-scroll>.inbox-stack {min-height:0;flex:1 0 auto}
