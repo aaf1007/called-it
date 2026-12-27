@@ -1,0 +1,177 @@
+import {check, record, Refusal, type Seat, type Stroke} from "../core.ts"
+import type {Home} from "../life/home.ts"
+import type {Access, Sofa} from "../life/setup.ts"
+import type {Moment} from "../life/daily.ts"
+
+export interface Draft {
+  name: string
+  partner: string
+  character: Seat
+  sofa: Sofa
+  kind: "note" | "gift" | "doodle"
+  text: string
+  drawing: Stroke[]
+  send: boolean
+  method: "instant" | "clue" | "hunt"
+  spot: number
+  clues: string[]
+  pick: Seat | null
+  access: Access
+}
+export function fresh(): Draft {
+  return {
+    name:"",partner:"",character:0,sofa:"peach",kind:"note",text:"",drawing:[],send:false,
+    method:"instant",spot:1,pick:null,access:"ask",
+    clues:["I need water and a little sunshine.","I’m soft, yellow and perfect for naps.","Find the bedtime stories."],
+  }
+}
+export interface Pending {
+  account: string
+  home?: string
+  id: string
+  command: object
+}
+export interface Preferences {
+  preferred?: Moment
+  note?: string
+}
+export interface Saved {
+  local?: {id:string,seat:Seat,home:Home}
+  useLocal?: boolean
+  draft: Draft
+  key?: string
+  guestName?: string
+  pending?: Pending
+  preferences: Record<string,Preferences>
+}
+
+interface Boot {
+  origin: string
+  saved?: string
+  signed: boolean
+  apple: boolean
+  url?: string
+}
+interface Bridge {
+  postMessage(body: object): Promise<unknown>
+}
+declare global {
+  interface Window {
+    webkit?: {messageHandlers?: {snoodle?: Bridge}}
+    snoodleLink?: (url:string) => void
+    snoodleActive?: (active:boolean) => void
+  }
+}
+
+export function nonce(): string {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)),b => b.toString(16).padStart(2,"0")).join("")
+}
+export class SignInNeeded extends Error {}
+export class Offline extends Error {}
+
+export interface StoragePort {
+  data: Saved
+  signed: boolean
+  save(): Promise<void>
+  api<T>(path: string, params:object): Promise<T>
+}
+
+export class Device implements StoragePort {
+  private bridge = window.webkit?.messageHandlers?.snoodle
+  private saving: Promise<void> = Promise.resolve()
+  private memory = "snoodle.v1"
+  private access = "snoodle.session"
+  readonly native = !!this.bridge
+  origin = ""
+  apple = false
+  signed = false
+  data: Saved = {draft:fresh(),preferences:{}}
+
+  async launch(): Promise<string | undefined> {
+    const local = location.hostname === "127.0.0.1" && location.protocol === "http:"
+    const info: Boot = this.bridge
+      ? await this.bridge.postMessage({op:"load"}) as Boot
+      : {origin:local ? location.origin : "", apple:false,
+        signed:local && !!localStorage.getItem(this.access),saved:localStorage.getItem(this.memory) ?? undefined}
+    this.origin = info.origin
+    this.signed = info.signed
+    this.apple = info.apple
+    if (info.saved) {
+      const data = JSON.parse(info.saved)
+      check(record(data) && data.draft && data.preferences,"The saved apartment couldn’t be opened.")
+      this.data = data as unknown as Saved
+    }
+    return info.url ?? (location.hash ? location.href : undefined)
+  }
+
+  save(): Promise<void> {
+    const value = JSON.stringify(this.data)
+    const write = async () => {
+      if (this.bridge) await this.bridge.postMessage({op:"save",value})
+      else localStorage.setItem(this.memory,value)
+    }
+    this.saving = this.saving.catch(() => {}).then(write)
+    return this.saving
+  }
+
+  async api<T>(path:string, params:object): Promise<T> {
+    check(this.origin,"This build has no invitation server configured.")
+    let reply: {status:number, body:unknown}
+    try {
+      if (this.bridge) {
+        reply = await this.bridge.postMessage({op:"request",path,params}) as typeof reply
+      } else {
+        // The browser harness runs only on the local test service. iPhones
+        // keep the account session in Keychain, outside the document.
+        const headers = new Headers({"content-type":"application/json"})
+        const session = localStorage.getItem(this.access)
+        if (session) headers.set("authorization","Bearer " + session)
+        const response = await fetch(this.origin + "/v1/" + path, {
+          method:"POST",headers,body:JSON.stringify(params),signal:AbortSignal.timeout(12000),redirect:"error",
+        })
+        reply = {status:response.status,body:await response.json()}
+        if (response.ok && path === "verify" && record(reply.body)) {
+          localStorage.setItem(this.access,String(reply.body.session))
+          reply.body = {}
+        }
+      }
+    } catch {
+      throw new Offline("Can’t reach Snoodle. Check your connection and try again.")
+    }
+    if (reply.status === 401 || (path === "logout" && reply.status === 200)) {
+      this.signed = false
+      if (!this.native) localStorage.removeItem(this.access)
+    }
+    if (reply.status === 401) throw new SignInNeeded("Sign in again to continue.")
+    if (reply.status >= 500) throw new Offline("Snoodle is unavailable right now.")
+    if (reply.status !== 200) {
+      const message = record(reply.body) && reply.body.error
+      throw new Refusal(typeof message === "string" ? message : "That didn’t work. Try again.")
+    }
+    if (path === "verify") this.signed = true
+    return reply.body as T
+  }
+
+  async appleProof(key:string): Promise<string> {
+    check(this.bridge && this.apple)
+    try {
+      const proof = await this.bridge.postMessage({op:"apple",key})
+      check(typeof proof === "string")
+      return proof
+    } catch {
+      throw new Refusal("Apple sign-in didn’t finish. Your setup is still here.")
+    }
+  }
+  async share(key: string, copy = false): Promise<void> {
+    check(/^[\w-]{43}$/.test(key))
+    if (this.bridge) await this.bridge.postMessage({op:copy ? "copy" : "share",key})
+    else await navigator.clipboard.writeText(this.origin + "/invite#" + key)
+  }
+  classics(): void {
+    if (this.bridge) void this.bridge.postMessage({op:"classics"})
+    else throw new Refusal("Open the iPhone app for the original game collection.")
+  }
+  haptic(style = "tap"): void {
+    if (this.bridge) void this.bridge.postMessage({op:"haptic",style}).catch(() => {})
+  }
+}

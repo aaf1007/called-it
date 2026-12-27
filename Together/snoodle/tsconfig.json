@@ -1,5 +1,5 @@
 {
   "extends": "../tsconfig.json",
-  "compilerOptions": { "erasableSyntaxOnly": true, "allowJs": true },
+  "compilerOptions": { "erasableSyntaxOnly": true, "allowJs": true, "lib": ["ES2023","DOM","DOM.Iterable"] },
   "include": ["**/*.ts"]
 }
