@@ -11,6 +11,7 @@ interface Letter {
   reveal: Reveal
   open: boolean
   loved: boolean
+  heartDay?: string
   thanked: boolean
 }
 interface Ping {
@@ -27,7 +28,7 @@ export interface Post {
   hugs: Pair<Ping | null>
   invites: Pair<Challenge | null>
 }
-export interface Envelope extends Omit<Letter,"open" | "reveal" | "item"> {
+export interface Envelope extends Omit<Letter,"heartDay" | "open" | "reveal" | "item"> {
   item?: Creation
   search?: Reveal
 }
@@ -107,6 +108,7 @@ export function mailAction(
   if (type === "open") message.open = true
   else {
     check(type === "heart" && message.open, "Open the envelope before sending a heart.")
+    message.heartDay ??= day
     message.loved = true
   }
 }
