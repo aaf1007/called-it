@@ -1,0 +1,21 @@
+.sn-body.sn-play {padding-top:calc(var(--sat) + 8px);gap:16px}
+.sn-play>header,.play-actions,.play-pair {display:flex;align-items:center;gap:12px;justify-content:space-between}
+.sn-play>header h1 {font-size:2rem}
+.sn-play>header button {padding-right:0;gap:0;font-size:1rem}
+.sn-feature {border:2px solid var(--sn-edge);box-shadow:0 3px var(--sn-edge);overflow:hidden;
+  background:var(--sn-surface);border-radius:24px;flex-shrink:0}
+.sn-feature>svg {width:100%;height:auto}
+.pick-copy {padding:13px 16px 16px;display:grid;gap:6px}
+.pick-copy h2 {font:630 1.68rem/1.1 var(--round)}
+.pick-copy h2+p {margin:0;font-size:1rem;line-height:1.23}
+.play-actions {margin-top:7px;align-items:stretch}
+.swap-game {background:#fff;box-shadow:0 5px var(--sn-edge);border:2px solid var(--sn-edge);display:grid;
+  place-items:center;color:var(--sn-strong-caption);border-radius:16px;width:54px;flex:none;margin-bottom:5px}
+.swap-game:active,.play-pair button:active {transform:translateY(3px);box-shadow:none}
+.play-pair {align-items:stretch;justify-content:stretch}
+.play-pair button {flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;
+  background:#ffe4e8;box-shadow:0 4px #ffc6d3;font:615 1.13rem/1.15 var(--round);
+  padding:5px 6px 13px;justify-content:space-between;border-radius:21px;overflow-wrap:anywhere}
+.play-pair button.match {background:#def6ff;box-shadow:0 4px #ace5ff}
+.play-pair svg {height:77px;width:97px}
+@media(max-width:360px){.sn-body.sn-play{padding-inline:14px}.play-pair button {font-size:1rem}}

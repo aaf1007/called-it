@@ -8,7 +8,7 @@ export const gameIds = [
   "pairs", "auction", "sketch", "radar", "plot", "bloom",
 ] as const
 export type GameId = typeof gameIds[number]
-export type Route = "home" | "journey" | "daily" | "streak" | "notes" | "closet" |
+export type Route = "play" | "home" | "journey" | "daily" | "streak" | "notes" | "closet" |
   "apartment" | "games" | "dates" | "doodle" | "inbox" | "settings" | "keepsakes" | "classics"
 
 // Drawing coordinates are normalized to [0,1], width is a fraction of paper width.

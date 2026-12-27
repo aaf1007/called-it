@@ -11,8 +11,6 @@ export interface UI {
   handoff():void
   toast(text:string):void
   warning(error:unknown):void
-  start():void
-  refresh():void
 }
 export type Mount = (root:HTMLElement, ui:UI, detail:string) => Mounted
 
