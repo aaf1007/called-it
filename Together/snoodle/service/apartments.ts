@@ -1,0 +1,104 @@
+import {check, other, record} from "../core.ts"
+import {gameTitles, type Status, type WidgetState} from "../life/api.ts"
+import type {Home, Homes} from "../life/home.ts"
+import {archive} from "../life/shelf.ts"
+import {Database, digest, type Member} from "./database.ts"
+import {invitations} from "./invitations.ts"
+
+export function apartments(db: Database, engine: Homes) {
+  const keys = invitations(db)
+
+  function separate(member: Member, now: number, replacing = false): Home {
+    const {home} = member
+    const {state} = db.load(home)
+    engine.tick(state,now)
+    const partner = keys.partner(member)
+    for (const {uid,seat} of [member,partner]) {
+      const items = archive(state.shelf,seat)
+      db.run("INSERT INTO archives VALUES(?,?,?,?)",uid,home,now,JSON.stringify(items))
+      db.run("DELETE FROM invites WHERE owner=? OR guest=?",uid,uid)
+    }
+    db.run("DELETE FROM apartments WHERE id=?",home)
+    if (replacing) db.run("DELETE FROM sessions WHERE uid=?",partner.uid)
+    return state
+  }
+  function change(uid: string, cmd: Record<string,unknown>, now: number): void {
+    const {type,home} = cmd
+    if (type === "unlink") {
+      if (typeof home === "string" && db.get("SELECT 1 FROM archives WHERE home=? AND uid=?",home,uid)) return
+      separate(db.require(uid,home),now)
+      return
+    }
+    if (type === "consent") {
+      const member = db.require(uid,home)
+      check(typeof cmd.value === "boolean")
+      db.run("UPDATE members SET help=? WHERE uid=?",Number(cmd.value),uid)
+      if (!cmd.value) db.run("DELETE FROM invites WHERE owner=?",keys.partner(member).uid)
+      return
+    }
+    if (type === "act") {
+      const member = db.require(uid,home)
+      const book = db.load(member.home)
+      engine.apply(book.state,member.seat,cmd.command,now)
+      db.save(member.home,book)
+      return
+    }
+    keys.apply(uid,cmd,now,(key,guest,name) => {
+      if (key.kind === "join") {
+        db.open(engine.create(key.setup,name,"paired",now),key.owner,guest)
+        return
+      }
+      const member = db.require(key.owner,key.home)
+      const old = separate(member,now,true)
+      const next = engine.replace(old,other(member.seat),name,now)
+      if (member.seat === 0) db.open(next,member.uid,guest)
+      else db.open(next,guest,member.uid)
+    })
+  }
+
+  function read(uid: string, request: Record<string,unknown>, now: number): Status {
+    const archives = db.get<{n:number}>("SELECT count(*) n FROM archives WHERE uid=?",uid)!.n
+    const result: Status = {now, account:digest("device/" + uid), invitation:keys.pending(uid,now),archives}
+    if (request.history === true) result.history = db.archives(uid)
+    const member = db.member(uid)
+    if (!member) return result
+    const {home,seat} = member
+    const book = db.load(home)
+    if (engine.tick(book.state,now)) db.save(home,book)
+    const unchanged = request.home === home && request.revision === book.revision
+    result.apartment = {
+      id:home, revision:book.revision, help:!!member.help, canHelp:!!keys.partner(member).help,
+      screen:unchanged ? undefined : engine.project(book.state,seat,now),
+    }
+    return result
+  }
+  function request(uid: string, body: unknown, now: number): Status {
+    check(record(body))
+    return db.transaction(() => {
+      if (body.command !== undefined) {
+        const command = body.command
+        check(record(command))
+        db.once(uid,body.id,command,() => change(uid,command,now))
+      }
+      return read(uid,body,now)
+    })
+  }
+
+  // A widget gets opaque delivery IDs and a game title only. No messages,
+  // strokes, secret picks or read state ever leave this boundary.
+  function widget(uid: string, home: unknown): WidgetState | null {
+    const member = db.member(uid)
+    if (!member || member.home !== home) return null
+    const {state} = db.load(member.home)
+    const {seat} = member
+    const mail = state.post.letters.find(note => note.from !== seat && !note.open)
+    const challenge = state.post.invites[seat]
+    const invite = challenge?.status === "waiting" ? challenge : null
+    return {
+      home:member.home,partner:state.names[other(seat)],hug:state.post.hugs[seat]?.id,mail:mail?.id,
+      game:invite ? gameTitles[invite.game] : undefined, challenge:invite?.id,
+    }
+  }
+  return {request, peek:keys.peek, widget}
+}
+export type Apartments = ReturnType<typeof apartments>
