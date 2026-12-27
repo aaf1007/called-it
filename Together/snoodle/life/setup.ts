@@ -86,7 +86,7 @@ export function letter(input: unknown): Creation {
   return {kind: "note", title: "A love note", text: words(input.text, 500, "your note")}
 }
 
-function readReveal(value: unknown): Reveal {
+export function readReveal(value: unknown): Reveal {
   check(record(value))
   if (value.method === "instant") return {method: "instant"}
   const spot = value.spot

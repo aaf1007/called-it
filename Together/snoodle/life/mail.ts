@@ -1,5 +1,5 @@
 import { check, gameIds, other, record, type Creation, type GameId, type Pair, type Seat } from "../core.ts"
-import { letter, type Reveal } from "./setup.ts"
+import { letter, readReveal, promises, type Reveal } from "./setup.ts"
 import { creation, own, type Shelf } from "./shelf.ts"
 
 interface Letter {
@@ -29,6 +29,7 @@ export interface Post {
   invites: Pair<Challenge | null>
 }
 export interface Envelope extends Omit<Letter,"heartDay" | "open" | "reveal" | "item"> {
+  gift: boolean
   item?: Creation
   search?: Reveal
 }
@@ -54,7 +55,8 @@ export function deliver(
 export function inbox(post: Post, seat: Seat): Inbox {
   return {
     letters: post.letters.map(({from,id,at,day,item,reveal,open,loved,thanked}) => {
-      const base = {id,from,at,day,loved,thanked:from === seat && thanked}
+      const gift = item.kind === "note" && promises.some(([name]) => name === item.title)
+      const base = {id,from,at,day,loved,gift,thanked:from === seat && thanked}
       if (from === seat || open) return {...base,item}
       return {...base,search:reveal}
     }),
@@ -71,7 +73,8 @@ export function mailAction(
   const {type, id} = action
   if (type === "write") {
     const note = letter(action.item)
-    const key = deliver(post,seat,note,now,day)
+    const reveal = action.reveal === undefined ? undefined : readReveal(action.reveal)
+    const key = deliver(post,seat,note,now,day,reveal)
     own(shelf,seat,key,note,now)
     return
   }

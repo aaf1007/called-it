@@ -49,3 +49,15 @@ test("stale game invites and unsolicited actions never accept a new challenge", 
   assert.ok(seen(1).hug)
   assert.throws(() => send(0,{type:"wave"}),Refusal)
 })
+test("a hidden promise keeps its contents inside the envelope", () => {
+  const {send,seen} = setup()
+  const item = {kind:"gift",index:1}
+  assert.throws(() => send(0,{type:"write",item,reveal:{method:"hunt",spot:4}}),Refusal)
+  send(0,{type:"write",item,reveal:{method:"hunt",spot:1}})
+  const envelope = seen(1).letters[0]
+  assert.equal(envelope.gift,true)
+  assert.equal(envelope.item,undefined)
+  assert.equal(envelope.search?.method,"hunt")
+  send(1,{type:"open",id:envelope.id})
+  assert.equal(seen(1).letters[0].item?.title,"Movie night")
+})
