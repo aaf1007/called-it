@@ -1,0 +1,81 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import {request} from "node:http"
+import {once} from "node:events"
+import {engine} from "../library.ts"
+import {token,Database} from "./database.ts"
+import {service} from "./http.ts"
+import type {Status} from "../life/api.ts"
+import type {View as Room} from "../apartment/server.ts"
+
+test("three network clients race one key, enter the real apartment and lose access on unlink", async t => {
+  const db = new Database(":memory:")
+  const origin = "http://127.0.0.1:8787"
+  const server = service(db,engine,{sandbox:true},{origin,appId:"TEAM.ca.calledit.pilot"})
+  server.listen(0,"127.0.0.1")
+  await once(server,"listening")
+  t.after(async () => {server.close(); await once(server,"close"); db.close()})
+  const address = server.address()
+  if (!address || typeof address === "string") throw Error()
+  const http = async (path:string, body?:object, session="", source=origin) => {
+    const req = request({port:address.port,hostname:"127.0.0.1",path,method:body?"POST":"GET",
+      headers:{host:new URL(origin).host,origin:source,authorization:"Bearer " + session,"content-type":"application/json"}})
+    req.end(body && JSON.stringify(body))
+    const [res] = await once(req,"response")
+    let data = ""
+    for await (const chunk of res) data += chunk
+    return {status:res.statusCode as number, data}
+  }
+  async function call<T>(endpoint:string, params:object, session = ""):Promise<T> {
+    const r = await http("/v1/" + endpoint,params,session)
+    assert.equal(r.status,200,endpoint + " failed " + (r.status !== 200 ? r.data : ""))
+    return JSON.parse(r.data)
+  }
+  async function login(name:string) {
+    const challenge = await call<{key:string,testCode:string}>("begin",{method:"email",email:name+"@example.test"})
+    const {session} = await call<{session:string}>("verify",{key:challenge.key,proof:challenge.testCode})
+    return {session,sync:(command?:object) => call<Status>("sync",{id:token(),command},session)}
+  }
+  assert.equal((await http("/v1/sync",{})).status,401)
+  assert.equal((await http("/v1/begin",{},"","https://example.org")).status,400)
+  assert.match((await http("/.well-known/apple-app-site-association")).data,/TEAM.ca.calledit.pilot/)
+  const owner = await login("home")
+  const setup = {character:0,name:"Avery",zone:"UTC",sofa:"mint",pick:null,
+    surprise:{item:{kind:"note",text:"A secret"},reveal:{method:"instant"}}}
+  const {key} = (await owner.sync({type:"create",access:"instant",setup})).invitation!
+  const page = await http("/invite")
+  assert.doesNotMatch(page.data,/Avery|A secret|mint/)
+  assert.ok(key && !page.data.includes(key))
+  const users = await Promise.all([login("b"),login("c")])
+  const race = await Promise.all(users.map(({session}) => http("/v1/sync",
+    {id:token(),command:{type:"request",key,name:"Guest"}},session)))
+  assert.deepEqual(race.map(r=>r.status).sort(),[200,400])
+  const partner = users[race.findIndex(r=>r.status===200)]
+  const home = (await owner.sync()).apartment!.id
+  const view = (await partner.sync()).apartment!.screen!
+  assert.doesNotMatch(JSON.stringify(view),/A secret/)
+  assert.deepEqual(Object.keys(view.features).sort(),["apartment","dates","doodle","games"])
+  assert.equal((view.features.apartment as Room).room.sofa,1)
+  const action = {type:"preview",slot:"rug",index:1,version:0}
+  const preview = await owner.sync({type:"act",home,command:{area:"apartment",action}})
+  assert.equal((preview.apartment!.screen!.features.apartment as Room).preview?.index,1)
+  assert.equal(((await partner.sync()).apartment!.screen!.features.apartment as Room).preview,null)
+  const {grant} = await call<{grant:string}>("grant",{home},partner.session)
+  const mail = await http("/v1/widget",{home},grant)
+  assert.match(mail.data,/mail-1/)
+  assert.doesNotMatch(mail.data,/A secret/)
+  await partner.sync({type:"unlink",home})
+  assert.equal((await owner.sync()).apartment,undefined)
+  assert.deepEqual(await call("widget",{home},grant),{state:null})
+})
+
+test("only an isolated loopback service may return sandbox codes and internal test pages", () => {
+  const db = new Database(":memory:")
+  try {
+    for (const origin of ["http://example.org","https://example.org","http://127.0.0.1:9000/host"]) {
+      assert.throws(() => service(db,engine,{sandbox:true},{origin}))
+    }
+    assert.throws(() => service(db,engine,{}, {origin:"https://example.org",preview:async () => ""}))
+    assert.throws(() => service(db,engine,{}, {origin:"http://example.org"}))
+  } finally { db.close() }
+})
