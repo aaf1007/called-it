@@ -116,7 +116,7 @@ export function today({answers,picks,...d}: Daily, seat: Seat): Today {
 
 function finish(d: Daily, balance: Shelf, kind: Moment): void {
   if (d.done.includes(kind)) return
-  if (!d.done.length) d.active.unshift(d.day)
+  if (d.active[0] !== d.day) d.active.unshift(d.day)
   d.done.push(kind)
   reward(balance, "daily/" + d.day + "/" + kind, 5)
 }
