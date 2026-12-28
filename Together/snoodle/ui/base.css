@@ -18,6 +18,19 @@ h1,h2,h3,p { margin:0 }
   display:flex;flex-direction:column;overflow:hidden;isolation:isolate }
 #cover { position:fixed;inset:0;z-index:12;justify-content:center }
 .sn-scroll { flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-padding-block:12px 90px }
+/* A fixed activity header already clears the phone clock. Full-bleed
+   pages keep their artwork under it, but blur text as it scrolls past. */
+#app>.sn-scroll:not(.sn-activity) {
+  scroll-padding-block-start:calc(var(--sat) + 12px)
+}
+#app>.sn-scroll:not(.sn-activity)::before {
+  content:"";display:block;flex:none;position:sticky;top:0;z-index:10;
+  height:var(--sat);margin-bottom:calc(0px - var(--sat));background:#ffffff33;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)
+}
+@media(prefers-reduced-transparency:reduce) {
+  #app>.sn-scroll:not(.sn-activity)::before {background:white}
+}
 .sn-body { min-height:100%;display:flex;flex-direction:column;gap:15px;padding:18px 20px max(20px,var(--sab));
   overflow-wrap:anywhere;background:white }
 .sn-body h1, .sn-scene h1 { font:var(--sn-font-title);letter-spacing:var(--sn-tracking-title);text-wrap:balance }

@@ -12,7 +12,7 @@
 .sn-sub svg:not(.sn-icon) {width:29px}
 .sn-sub i {right:4px;top:6px}
 .sn-activity {padding-bottom:var(--sab)}
-.sn-match {padding-top:var(--sat)}
+.sn-match {margin-top:var(--sat)}
 .sn-scroll:has(+.sn-nav){--sab:0px}
 @media(max-height:710px) {
   .sn-nav {padding-top:4px}
