@@ -93,3 +93,36 @@ test("a rejected guest turn releases the next one and closing settles queued mov
   guest.close()
   assert.equal(await waiting,false)
 })
+
+test("a delayed draft can cross a disconnect and a second edit can arrive before the first reply",async()=>{
+  const {guest,shown,questions,notices,pump}=pair()
+  guest.disconnect()
+  const pending=guest.move({...lock("While away"),type:"draft"})
+  assert.equal(questions.length,0)
+  guest.receive({type:"ready"})
+  const next=guest.move({...lock("Back again"),type:"draft",revision:"first",change:"second"})
+  pump()
+  assert.deepEqual(await Promise.all([pending,next]),[true,true])
+  assert.equal(shown[1].view.plot.mine,"Back again")
+  assert.ok(!JSON.stringify(shown[0]).includes("Back again"))
+  assert.deepEqual(notices,[])
+})
+
+test("a slow round trip eventually receives the guest board without sending the move twice",async t=>{
+  t.mock.timers.enable({apis:["Date"],now:1_800_000_000_000})
+  const {host,guest,shown,responses,questions,notices}=pair()
+  guest.disconnect()
+  guest.receive({type:"ready"})
+  const saved=guest.move(lock("At the lake"))
+  // For each 1800ms trip the client checks the timeout before the reply arrives.
+  for(let i=0;i<5 && questions.length;i++){
+    host.receive(questions.shift()!)
+    t.mock.timers.tick(1800)
+    guest.tick()
+    guest.receive(responses.shift()!)
+  }
+  assert.equal(questions.length,0)
+  assert.ok(await saved)
+  assert.equal(shown[1].view.plot.mine,"At the lake")
+  assert.deepEqual(notices,[])
+})

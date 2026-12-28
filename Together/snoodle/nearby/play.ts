@@ -95,6 +95,8 @@ export class Guest implements Player {
   private skew=0
   private sample={received:0,rtt:Infinity}
   private revision=0
+  private seated=false
+  private retryAfter=1600
   private answered=0
   private moves:Move[]=[]
   private sent=0
@@ -129,11 +131,18 @@ export class Guest implements Player {
   tick() {
     if(!this.online)return
     const elapsed=Date.now()-this.sent
-    if(elapsed>=1600 || elapsed<0)this.busy=false
+    // A retry replaces the request number. On slow Wi-Fi, leave enough time
+    // for one of those requests to finish before replacing it again.
+    if(this.busy && (elapsed>=this.retryAfter || elapsed<0)){
+      this.busy=false
+      this.retryAfter=Math.min(this.retryAfter*2,12_800)
+    }
     if(this.moves.length || elapsed>=900 || elapsed<0)this.sync()
   }
   move(action:unknown):Promise<boolean>{
-    if(!this.revision || this.moves.length>=32)return Promise.resolve(false)
+    // A reconnect needs a fresh projection, but an editor may still be
+    // flushing the last keystroke from the already approved guest.
+    if(!this.seated || this.moves.length>=32)return Promise.resolve(false)
     return new Promise(finish=>{
       this.moves.push({action,finish,sequence:this.answered+this.moves.length+1})
       this.sync()
@@ -158,6 +167,7 @@ export class Guest implements Player {
     check(typeof revision==="number" && typeof now==="number" && typeof answered==="number")
     const received=Date.now()
     const rtt=received-this.sent
+    this.retryAfter=Math.max(1600,Math.min(12_800,2*rtt))
     if(rtt>=0 && (rtt<=this.sample.rtt || received-this.sample.received>60_000)) {
       this.skew=now-Math.round((received+this.sent)/2)
       this.sample={received,rtt}
@@ -168,6 +178,7 @@ export class Guest implements Player {
     if(board){
       check(record(board) && board.seat===1 && record(board.view))
       this.revision=revision
+      this.seated=true
     }
     const first=this.moves[0]
     if(first && first.sequence===answered){
@@ -183,6 +194,7 @@ export class Guest implements Player {
     this.revision=0
   }
   close(){
+    this.seated=false
     this.disconnect()
     for(const move of this.moves.splice(0))move.finish(false)
   }
