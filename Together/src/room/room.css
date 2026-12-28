@@ -1,0 +1,521 @@
+.our-place {
+  --op-ink: #38272b;
+  --op-paper: #fff9ed;
+  --op-honey: #ffd67c;
+  --op-border: 2px solid var(--op-ink);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 480px;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  background: #f5e2c8;
+  color: var(--op-ink);
+  font: 740 14px/1.17 var(--round, ui-rounded, system-ui, sans-serif);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.our-place button { padding: 0; color: inherit; font: inherit; transition: transform .16s ease }
+.our-place button:active:not(:disabled) { transform: scale(.94) }
+.our-place button:focus-visible { outline-offset: 1px }
+.our-place .op-game {
+  --tray: clamp(160px, 100cqh - 120cqw, 218px);
+  width: min(100%, 640px, 100cqh - var(--tray) + 12px);
+  height: min(100%, 142cqw + var(--tray));
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--tray);
+  isolation: isolate;
+}
+.our-place .op-stage { position: relative; min-height: 0; margin-bottom: -12px; overflow: hidden }
+.our-place .op-drawing, .our-place .op-drawing > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: pointer;
+}
+.our-place .op-drawing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .14;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 126 126' xmlns='http://www.w3.org/2000/svg' width='126' height='126'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.86' d='M0 0h126v126H0z'/%3E%3C/svg%3E");
+}
+.our-place .op-front, .our-place .op-sunlight, .our-place .op-embrace { pointer-events: none }
+.our-place .op-grain { opacity: .54 }
+.our-place .op-editing .op-walker, .our-place .op-editing .op-pet,
+.our-place .op-editing .op-embrace { pointer-events: none; visibility: hidden }
+.our-place .op-editing ~ .op-pet-tag { visibility: hidden }
+.our-place .op-grip { cursor: grab }
+.our-place .op-icon, .our-place .op-icon svg { display: block; width: 100%; height: 100%; min-height: 0; pointer-events: none }
+.our-place .op-toolbar {
+  position: absolute;
+  inset: 9px 10px auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  pointer-events: none;
+}
+.our-place .op-toolbar > *, .our-place .op-pet-tag {
+  background: var(--op-paper);
+  border: var(--op-border);
+  border-radius: 100px;
+  pointer-events: auto;
+  box-shadow: 0 2px 0 #38272b55;
+}
+.our-place .op-duo { margin-right: auto; display: flex; min-width: 0; align-items: center; padding: 2px; gap: 1px }
+.our-place .op-person {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 99px;
+  font-size: clamp(11px, 3.2cqw, 14px);
+  min-width: 0;
+  height: 33px;
+  padding: 0 8px;
+}
+.our-place .op-person.op-selected { background: var(--op-honey); box-shadow: inset 0 0 0 1.5px var(--op-ink) }
+.our-place .op-person .op-icon { flex: 0 0 29px; width: 29px }
+.our-place .op-name { max-width: 91px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.our-place .op-symbol { width: 41px; height: 41px; flex: 0 0 41px; padding: 7px }
+.our-place .op-pet-tag {
+  position: absolute;
+  left: 61.5%;
+  bottom: 8.3%;
+  max-width: 30%;
+  padding: 7px 10px;
+  font-size: clamp(11px, 3.1cqw, 13px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  rotate: -4deg;
+}
+.our-place .op-toast, .our-place .op-decor-tip {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 13%;
+  transform: translateX(-50%);
+  border-radius: 17px;
+  width: max-content;
+  max-width: 89%;
+  text-align: center;
+  padding: 8px 14px;
+  background: var(--op-ink);
+  color: var(--op-paper);
+  font-size: 13px;
+  box-shadow: 0 2px 0 #38272b3d;
+  pointer-events: none;
+  animation: op-notice .2s ease-out;
+}
+.our-place .op-decor-tip { top: auto; bottom: 21px; padding-block: 6px; font-size: clamp(11px, 3.1cqw, 14px) }
+
+/* Keep all choices in reach with the room visible above them. */
+.our-place .op-tray {
+  position: relative;
+  border-top: 2.5px solid var(--op-ink);
+  border-radius: 22px 22px 0 0;
+  padding: 4px clamp(7px, 2.5cqw, 16px) 5px;
+  background: var(--op-paper);
+  display: grid;
+  grid-template-rows: clamp(36px, 6cqh, 44px) minmax(0, 1fr) clamp(50px, 8.8cqh, 66px);
+  gap: clamp(4px, 1cqh, 9px);
+  min-width: 0;
+  box-shadow: 0 -3px 10px #4e201d20;
+}
+.our-place .op-nav, .our-place .op-options, .our-place .op-tools {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(3px, 1.15cqw, 8px);
+  min-width: 0;
+  min-height: 0;
+}
+.our-place .op-choice {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  border: 1.5px solid transparent;
+  border-radius: 15px;
+  position: relative;
+  padding: 4px 0;
+  font-size: clamp(10px, 2.95cqw, 14px);
+}
+.our-place .op-label { line-height: 1.2 }
+.our-place .op-choice .op-icon { flex: 1 1 0; width: 88%; max-height: 52px }
+.our-place .op-options .op-choice { background: #f6e8d3 }
+.our-place .op-options .op-choice[aria-pressed="true"] {
+  border-color: var(--op-ink);
+  background: var(--op-honey);
+  box-shadow: 0 2px 0 var(--op-ink);
+}
+.our-place .op-locked .op-icon { opacity: .47; filter: grayscale(.4) }
+.our-place .op-nav { border-top: 1px solid #5d362e35; padding-top: 5px }
+.our-place .op-nav .op-choice { font-size: clamp(11px, 3.2cqw, 15px); border-radius: 19px; padding: 2px 0 }
+.our-place .op-nav .op-choice[aria-pressed="true"] { background: #ffd9c5; border-color: var(--op-ink) }
+.our-place .op-nav .op-icon { max-height: 32px }
+.our-place .op-nav .op-keepsakes { min-width: 6.4em; flex-grow: 1.3 }
+.our-place .op-tools { align-items: center; justify-content: center; gap: 4px }
+.our-place .op-hint { color: #6e4c40; font-size: clamp(11px, 3.22cqw, 15px); text-align: center }
+.our-place .op-toggle, .our-place .op-rename {
+  height: 100%;
+  min-width: 0;
+  padding: 0 12px;
+  border-radius: 99px;
+  font-size: 13px;
+  color: #73483b;
+}
+.our-place .op-toggle[aria-pressed="true"] { background: var(--op-ink); color: var(--op-paper) }
+.our-place [data-active="Decor"] .op-toggle { flex: 1 1 auto; font-size: clamp(11px, 3.2cqw, 14px); padding: 0 3px }
+.our-place .op-action {
+  padding: 10px 16px;
+  background: var(--op-honey);
+  border-radius: 90px;
+  border: var(--op-border);
+  font-weight: 820;
+}
+.our-place .op-tools .op-action { margin-left: auto; padding: 6px 14px; height: 100%; font-size: 13px }
+.our-place [data-active="Pet"] .op-tools { justify-content: space-between; gap: 10px; padding-left: 5px }
+.our-place .op-rename { display: flex; align-items: center; gap: 6px; padding: 0; font-weight: 900; font-size: 15px }
+.our-place .op-rename .op-name { max-width: 37cqw }
+.our-place .op-rename .op-icon { width: 16px; flex-shrink: 0 }
+.our-place .op-meter { white-space: nowrap; font-size: clamp(12px, 3.4cqw, 14px); color: #a14238; padding-right: 6px }
+.our-place .op-earned { font-size: 10px; color: #9c423c; position: absolute; top: 6px; right: 6px }
+.our-place [data-active="Pet"] .op-options .op-icon { width: 60% }
+.our-place [data-active="Pet"] .op-tools:has(.op-meter) { gap: 6px }
+.our-place .op-tricks, .our-place .op-care, .our-place .op-help {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: var(--op-border);
+  background: var(--op-honey);
+  height: 100%;
+  padding: 0 9px;
+  border-radius: 99px;
+  font-size: clamp(12px, 3.3cqw, 14px);
+}
+.our-place .op-tricks .op-icon { width: 17px }
+.our-place .op-invited:not(.op-practicing) :is(.op-tricks, [data-tab="Pet"])::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 1px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--op-ink);
+  border-radius: 50%;
+  background: #ff7565;
+}
+.our-place [data-active="Pet"].op-practicing .op-tools { gap: 5px; padding-left: 0 }
+.our-place .op-care { background: #f6e8d3; border-color: transparent; padding: 0 8px }
+.our-place .op-care .op-icon { width: 10px }
+.our-place .op-cue {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+}
+.our-place .op-cue .op-icon { width: clamp(26px, 8.7cqw, 40px); flex: none }
+.our-place .op-prompt { min-width: 0; white-space: nowrap }
+.our-place .op-who { display: flex; font-size: clamp(13px, 3.55cqw, 16px); font-weight: 900 }
+.our-place .op-who .op-name { max-width: 25cqw }
+.our-place .op-next { display: block; font-size: clamp(11px, 3.1cqw, 14px); color: #764538 }
+.our-place .op-steps { display: flex; align-items: center; justify-content: center; flex: none; height: 100%; width: clamp(86px, 23cqw, 108px) }
+.our-place .op-steps .op-icon { width: 24%; max-height: 24px }
+.our-place .op-steps .op-icon:nth-child(even) { translate: 0 3px; rotate: 11deg }
+.our-place .op-steps .op-icon:nth-child(odd) { translate: 0 -3px; rotate: -11deg }
+.our-place .op-help { width: 100%; padding: 0; font-size: clamp(11px, 3.1cqw, 13px); background: #dcf0de }
+.our-place .op-practicing .op-options .op-choice { font-size: clamp(12px, 3.3cqw, 15px); padding: 1px 0 }
+.our-place .op-practicing .op-options .op-copy { background: var(--op-honey); border-color: var(--op-ink) }
+.our-place .op-practicing .op-options .op-choice:disabled { opacity: .65 }
+
+.our-place .op-cover {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  background: #3923328c;
+  padding: 14px;
+}
+.our-place .op-dialog {
+  width: min(100%, 326px);
+  padding: 22px 22px 12px;
+  border: 2.5px solid var(--op-ink);
+  border-radius: 25px;
+  box-shadow: 0 5px 0 var(--op-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: var(--op-paper);
+  text-align: center;
+  gap: 12px;
+}
+.our-place .op-heading { font-weight: 900; font-size: 22px }
+.our-place .op-dialog > .op-icon { height: 91px }
+.our-place .op-explain { font-size: 14px; font-weight: 570; line-height: 1.35; margin: 0; color: #5a433e }
+.our-place .op-dialog input {
+  border-radius: 13px;
+  min-width: 0;
+  background: white;
+  color: var(--op-ink);
+  border: var(--op-border);
+  padding: 10px;
+  text-align: center;
+  user-select: text;
+  -webkit-user-select: text;
+  font-size: 18px;
+}
+.our-place .op-dialog .op-action { min-height: 44px }
+.our-place .op-cancel { height: 39px }
+.our-place .op-cover[inert] { visibility: hidden }
+.our-place .op-invitation .op-dialog { gap: 9px; padding-top: 16px; overflow-wrap: anywhere }
+.our-place .op-invitation .op-icon { height: clamp(56px, 12cqh, 82px) }
+.our-place .op-invitation .op-cancel { height: 44px }
+.our-place .op-name-invite {
+  display: grid;
+  place-items: center;
+  height: 91px;
+  padding: 8px;
+  border-radius: 16px;
+  background: #ffedd7;
+}
+.our-place .op-name-invite:empty, .our-place .op-name-invite:not(:empty) + .op-icon { display: none }
+
+.our-place .op-cover[data-kind="keepsakes"] {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: 10px;
+}
+.our-place .op-collection {
+  width: min(100%, 436px);
+  max-height: 100%;
+  padding: 12px 8px 9px;
+  gap: 7px;
+}
+.our-place .op-tally { color: #70473a; font-size: clamp(12px, 3.35cqw, 14px) }
+.our-place .op-keepsake-grid {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(6px, 1.8cqw, 10px);
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 18px;
+}
+.our-place .op-keepsake {
+  --art-size: clamp(32px, 18cqh - 62px, 62px);
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  padding: clamp(4px, 3cqh - 12px, 10px) 5px;
+  border-radius: 16px;
+  border: 2px solid #46705d;
+  background: #dcf0de;
+  color: #265542;
+  font-size: clamp(13px, 3.6cqw, 16px);
+}
+.our-place .op-keepsake.op-play-for {
+  color: #803c24;
+  background: #ffedd7;
+  border-color: #cd9268;
+}
+.our-place .op-keepsake[aria-pressed="true"] {
+  color: var(--op-ink);
+  background: #ffe4a3;
+  border: var(--op-border);
+}
+.our-place .op-keepsake .op-icon { width: var(--art-size); height: var(--art-size); flex: none }
+.our-place .op-keepsake[aria-pressed="true"] .op-icon { animation: op-step .4s ease-out }
+.our-place .op-badge { position: absolute; top: 5px; right: 5px; width: 17px }
+.our-place .op-badge svg { display: none; width: 100% }
+.our-place .op-play-for .op-badge svg:first-child { display: block; opacity: .7 }
+.our-place .op-keepsake[aria-pressed="true"] .op-badge svg:last-child { display: block }
+.our-place .op-unlock {
+  font-size: clamp(12px, 3.25cqw, 14px);
+  font-weight: 550;
+  line-height: 1.2;
+  text-wrap: balance;
+  color: #5a4039;
+}
+
+.our-place .op-walker { transition: transform .42s cubic-bezier(.33,.01,.21,1) }
+.our-place .op-dragging { opacity: .87; transition: none; pointer-events: none }
+.our-place .op-drawing .op-blink { animation: op-blink 4.9s infinite; transform-box: fill-box; transform-origin: center }
+.our-place .op-drawing .op-friend-1 .op-blink { animation-delay: -3.2s }
+.our-place .op-breathe { animation: op-bob 3.8s ease-in-out infinite }
+.our-place .op-friend-1 .op-breathe { animation-delay: -1.4s }
+.our-place .op-tail { animation: op-wag 1.65s ease-in-out infinite; transform-origin: -22px -12px }
+.our-place .op-friend-1 .op-tail { transform-origin: 20px -10px; animation-duration: 2.2s }
+.our-place .op-ear, .our-place .op-ear-right { animation: op-ears 5.1s ease-in-out infinite }
+.our-place .op-ear-right { animation-delay: -.1s }
+.our-place .op-hop { animation: op-bob 2.2s ease-in-out infinite }
+.our-place .op-motes, .our-place .op-steam { animation: op-drift 7s linear infinite }
+.our-place .op-steam { animation-duration: 3s }
+.our-place .op-clouds { animation: op-clouds 18s ease-in-out infinite alternate }
+.our-place .op-swim { animation: op-clouds 3s ease-in-out infinite alternate }
+.our-place .op-sway { animation: op-sway 6.9s ease-in-out infinite; transform-origin: 36px 76px }
+.our-place .op-fronds { animation: op-sway 5.9s ease-in-out infinite; transform-origin: 0 -33px }
+.our-place .op-twinkle { animation: op-glow 3s ease-in-out infinite alternate }
+.our-place .op-stroll { animation: op-step .22s ease-in-out 2 }
+.our-place .op-drawing .op-nap { animation: op-sway 3.3s ease-in-out infinite }
+.our-place .op-drawing .op-dance { animation: op-dance .72s ease-in-out infinite }
+.our-place .op-drawing .op-silly { animation: op-wag 1.7s ease-in-out infinite }
+.our-place .op-huff { animation: op-huff .65s ease-in-out infinite alternate }
+.our-place .op-float { animation: op-bob 1.4s ease-in-out infinite }
+.our-place .op-hug-in { animation: op-hug-in .48s both }
+.our-place .op-cheer { animation: op-step .45s ease 3 }
+.our-place .op-reward { animation: op-reward 1.5s ease-out both }
+.our-place .op-toy { animation: op-huff .28s infinite alternate }
+.our-place .op-ball { animation: op-roll 1.5s ease-in-out both }
+.our-place .op-carrot { animation: op-nibble 1.5s ease-in both }
+.our-place .op-finale { pointer-events: none }
+/* Keep the front pose and the prize visible in the still version of a trick. */
+.our-place .op-turn-tail { opacity: 0; animation: op-turn-tail .9s step-end }
+.our-place .op-leap { animation: op-leap .87s ease-in-out }
+.our-place .op-leap .op-ear { animation: op-flop .87s ease-in-out }
+.our-place .op-landing { animation: op-landing .87s both }
+.our-place .op-turn { animation: op-turn .9s ease-in-out }
+.our-place .op-turn-face { animation: op-turn-face .9s step-end }
+.our-place .op-ribbon { animation: op-ribbon .9s ease-in-out both }
+.our-place .op-peck { animation: op-peck .86s ease-in-out }
+.our-place .op-kisses { animation: op-kisses .95s ease-out both }
+.our-place .op-duet-heart { animation: op-duet-heart 1.8s ease-in-out both }
+.our-place .op-trick-prize { animation: op-trick-prize 1.85s ease-out both }
+.our-place .op-accent-feed { animation: op-wag .54s .72s 2 }
+.our-place .op-accent-play { animation: op-juggle .5s .72s 2 }
+.our-place .op-accent-pet { animation: op-flutter 1.05s .72s ease-out both }
+
+@keyframes op-leap {
+  12%, 60% { transform: scale(1.12,.79) }
+  34% { transform: translate(-10px,-45px) rotate(-12deg) scale(.97,1.07) }
+  53% { transform: translateY(-2px) rotate(6deg) }
+  77% { transform: translate(7px,-14px) rotate(7deg) }
+}
+@keyframes op-flop {
+  14%, 64% { transform: rotate(-17deg) }
+  38%, 80% { transform: rotate(12deg) }
+}
+@keyframes op-landing {
+  0%, 50%, 100% { opacity: 0 }
+  59%, 72% { opacity: 1; transform: scale(1.12) }
+}
+@keyframes op-turn {
+  12% { transform: rotate(-9deg) scale(1.1,.9) }
+  30% { transform: translateY(-10px) scale(.4,1.04) }
+  48% { transform: translateY(-18px) rotate(5deg) }
+  70% { transform: translateY(-7px) scale(.4,1.04) }
+  82% { transform: rotate(9deg) scale(1.07,.92) }
+}
+@keyframes op-turn-face { 30% { opacity: 0 } 70% { opacity: 1 } }
+@keyframes op-turn-tail { 30% { opacity: 1 } 70% { opacity: 0 } }
+@keyframes op-juggle { 50% { transform: translateY(-19px) rotate(160deg) } }
+@keyframes op-flutter { to { transform: translate(-12px,-24px) rotate(16deg) } }
+@keyframes op-ribbon {
+  0%, 100% { opacity: 0; transform: scale(.6) }
+  36%, 70% { opacity: 1; transform: translateY(-7px) scale(1.1) }
+}
+@keyframes op-peck {
+  18% { transform: rotate(-8deg) }
+  42%, 56% { transform: rotate(11deg) scale(1.09) }
+}
+@keyframes op-kisses {
+  0%, 22% { opacity: 0; transform: translate(-6px,-18px) scale(.32) }
+  48% { opacity: 1; transform: scale(1.08) }
+  79% { opacity: 1 }
+  100% { opacity: 0; transform: translate(8px,-39px) rotate(9deg) }
+}
+@keyframes op-duet-heart {
+  0% { opacity: 0; transform: translate(var(--from-x),var(--from-y)) scale(.4) }
+  10% { opacity: 1 }
+  27% { transform: translateY(-21px) scale(1.2) }
+  40% { opacity: 1; transform: translateX(var(--meet)) }
+  45%, 100% { opacity: 0; transform: translateX(var(--meet)) scale(.3) }
+}
+@keyframes op-trick-prize {
+  0%, 38% { opacity: 0; transform: scale(.35) rotate(-8deg) }
+  52% { opacity: 1; transform: scale(1.13) rotate(6deg) }
+  65%, 84% { opacity: 1; transform: scale(1) }
+  100% { opacity: 0; transform: translateY(-16px) scale(.94) }
+}
+
+@keyframes op-roll {
+  from { transform: translate(-89px, -55px) rotate(-320deg) }
+  26% { transform: translate(-45px, 0) rotate(-160deg) }
+  44% { transform: translate(-15px, -20px) rotate(-50deg) }
+  58% { transform: translate(3px, 0) rotate(20deg) }
+  78% { transform: translate(-11px, -10px) rotate(-38deg) }
+  to { transform: translate(-34px, 2px) rotate(-120deg) }
+}
+@keyframes op-nibble {
+  25% { transform: translateY(-5px) rotate(-8deg) }
+  50% { transform: scale(.8) }
+  75% { transform: translateY(-6px) rotate(12deg) scale(.55) }
+  to { transform: translateY(-10px) scale(.05) }
+}
+
+@keyframes op-bob { 50% { transform: translateY(-3px) } }
+@keyframes op-huff { to { transform: translate(3px,-3px) rotate(4deg) } }
+@keyframes op-step { 50% { transform: translateY(-8px) rotate(3deg) } }
+@keyframes op-hug-in { 0%, 66% { opacity: 0 } 100% { opacity: 1 } }
+@keyframes op-wag { 25% { transform: rotate(-7deg) } 75% { transform: rotate(7deg) } }
+@keyframes op-sway { 25% { transform: rotate(-2deg) } 75% { transform: rotate(2deg) } }
+@keyframes op-ears { 82%, 96% { transform: rotate(0) } 89% { transform: rotate(-4deg) } }
+@keyframes op-blink { 0%, 90%, 94%, 100% { transform: scaleY(1) } 92% { transform: scaleY(.09) } }
+@keyframes op-clouds { from { transform: translateX(-6px) } to { transform: translateX(7px) } }
+@keyframes op-drift {
+  from { opacity: 0; transform: translate(-4px, 6px) }
+  45% { opacity: .85 }
+  to { opacity: 0; transform: translate(7px, -13px) }
+}
+@keyframes op-notice { from { opacity: 0; transform: translate(-50%, -6px) } }
+@keyframes op-glow { to { opacity: .58 } }
+@keyframes op-dance {
+  25% { transform: translate(-4px,-10px) rotate(-7deg) }
+  50% { transform: translateY(0) }
+  75% { transform: translate(4px,-10px) rotate(7deg) }
+}
+@keyframes op-reward {
+  from { opacity: 0; transform: translateY(4px) scale(.7) }
+  30% { opacity: 1 }
+  to { opacity: 0; transform: translateY(-32px) scale(1.3) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .our-place *, .our-place *::after { transition: none !important; animation: none !important }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .our-place .op-drawing .op-flame {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: op-fire .85s ease-in-out alternate infinite;
+  }
+  .our-place .op-drawing .op-chime { animation: op-glint 1.2s ease-in-out alternate infinite }
+  .our-place .op-drawing g:nth-of-type(even) > .op-chime { animation-delay: -.65s }
+}
+@keyframes op-fire {
+  0% { transform: scale(.98,.81) rotate(-4deg) }
+  50% { transform: scale(1.02,.97) rotate(3deg) }
+  100% { transform: scale(.91,1.04) rotate(-2deg) }
+}
+@keyframes op-glint { from {opacity:.35} to {opacity:1} }

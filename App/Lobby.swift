@@ -8,7 +8,7 @@ struct Lobby: View {
 
     var body: some View {
         if let deck = pilot.selected {
-            Screen(spacing: editing == nil ? 16 : 7) {
+            Screen(spacing: editing == nil ? 16 : 7, onBackgroundTap: { editing = nil }) {
                 HStack {
                     IconButton("Back", "chevron.left") {
                         pilot.page = pilot.page == .names ? .home : .names
@@ -43,11 +43,11 @@ struct Lobby: View {
                     if vertical {
                         PlayerPortrait(player: player, size: 54)
                     } else {
-                        Illustration(player.hello, width: 175)
+                        Illustration(player.hello, width: 150)
                     }
                     nameField(player)
                 }
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 0, maxWidth: .infinity)
                 .contentShape(Rectangle())
                 .onTapGesture { editing = player }
             }
@@ -64,9 +64,13 @@ struct Lobby: View {
             .multilineTextAlignment(.center)
             Spacer(minLength: 0)
         }
-        ActionButton("Continue", "arrow.right") {
+        ActionButton("Share one phone", "arrow.right") {
             editing = nil
             pilot.page = .practice
+        }
+        ActionButton("Use our own phones", "iphone.gen3.radiowaves.left.and.right", primary: false) {
+            editing = nil
+            pilot.inviteToDate()
         }
     }
 
@@ -154,10 +158,25 @@ struct RulesScreen: View {
                 IconButton("Close", "xmark") { dismiss() }
             }
             .padding(.top, 14)
-            Illustration(.television, width: 170)
+            Illustration(.highFive, width: 185)
+            VStack(alignment: .leading, spacing: 11) {
+                Text("One phone or two").titleStyle(.title2, align: .leading)
+                Text(
+                    "Choose a game. Share one phone to play side by side, or use your own phones for separate controls and secret picks."
+                ).detail(.callout, align: .leading)
+                Text(
+                    "To pair, join the same Wi-Fi, create an invite and have your partner scan it. Match the four characters on both screens before you let them in."
+                ).detail(.callout, align: .leading)
+                Text(
+                    "For different networks, set up a room server in Settings. Keep both games open while you play."
+                ).detail(.callout, align: .leading)
+            }
+            Rule()
+            Text("Classic dates").titleStyle(.title2, align: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
             Instruction(
                 1,
-                "Pick an answer in secret. Hand over the phone for your partner to guess, then look together for the reveal."
+                "Pick in secret. Your partner guesses on their own screen or takes the phone when it’s their turn."
             )
             Instruction(
                 2,
@@ -176,7 +195,7 @@ struct RulesScreen: View {
             )
             Rule()
             Text(
-                "Tap the lock for privacy. Unfinished games stay here for 24 hours. Closing the app clears nicknames and private picks."
+                "Tap pause or the lock for privacy. One-phone Classic dates save for 24 hours. Closing the app clears player nicknames and private picks."
             )
             .detail(.footnote, align: .leading)
             ActionButton("Got it") { dismiss() }

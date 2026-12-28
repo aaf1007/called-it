@@ -228,3 +228,55 @@ func missionRestoresFromBriefThroughSharedResult(_ episode: Episode) throws {
     let accepted = restored.apply(.endUnscored)
     #expect(accepted)
 }
+
+@Test(arguments: Episode.allCases)
+func rematchUsesEveryCardBeforeRepeating(_ episode: Episode) throws {
+    let deck = try Deck.load(episode)
+    var game = Game(deck: deck, seed: 18)
+    var played = Set<String>()
+    var previous = Set<String>()
+    for i in 0..<(deck.prompts.count / 6 + 1) {
+        var next = Set<String>()
+        for _ in 0..<6 {
+            let cardID = try #require(game.prompt?.id)
+            #expect(!previous.contains(cardID))
+            #expect(next.insert(cardID).inserted == true)
+            if i < deck.prompts.count / 6 { #expect(played.insert(cardID).inserted == true) }
+            play(&game)
+            #expect(game.apply(.next) == true)
+            if game.phase == .brief { #expect(game.apply(.skipMission) == true) }
+        }
+        previous = next
+        #expect(game.phase == .finish)
+        let lastStarter = game.starter
+        game = game.rematch(seed: 18)
+        #expect(game.starter == lastStarter.other)
+        #expect(game.score(.a) == 0 && game.score(.b) == 0)
+        #expect(try Game(checkpoint: game.checkpoint()) != nil)
+    }
+    #expect(played.count == deck.prompts.count)
+}
+
+@Test func skippedAndResumedRematchKeepsAValidDeckAndPrefersNewCards() throws {
+    var game = try newGame(.snack)
+    var seen = Set<String>()
+    for index in 0..<7 {
+        seen.insert(try #require(game.prompt?.id))
+        if index == 0 {
+            #expect(game.apply(.skip) == true)
+            continue
+        }
+        play(&game)
+        #expect(game.apply(.next) == true)
+        if game.phase == .brief { #expect(game.apply(.skipMission) == true) }
+        if index == 4 { game = try #require(Game(checkpoint: game.checkpoint())) }
+    }
+    game = game.rematch(seed: 124)
+    for _ in 0..<5 {
+        let id = try #require(game.prompt?.id)
+        #expect(!seen.contains(id))
+        play(&game)
+        #expect(game.apply(.next) == true)
+        if game.phase == .brief { #expect(game.apply(.skipMission) == true) }
+    }
+}
