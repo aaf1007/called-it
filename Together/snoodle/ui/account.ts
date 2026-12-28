@@ -34,7 +34,7 @@ export const account:Mount = (root,ui) => {
         "Your account, private archive and invitations will be permanently deleted. This can’t be undone.")+
         (home ? '<section class="sn-paper sn-stack"><h2>Both of you will move out</h2>'+
           '<p>Your apartment, inboxes and plans will close. Your partner keeps their own creations. No shared memories will be copied.</p>'+
-          '<p>To save copies for your partner of memories you both chose to keep, unlink first.</p>'+
+          '<p>If you want your partner to keep memories you both saved, unlink first.</p>'+
           secondary("keepsakes","Review keepsakes")+'</section>' : "")+
         '<p>Copies already saved to someone else’s archive and separate one-phone apartments stay as they are.</p>'+
         primary("continue","Verify it’s me")+secondary("cancel","Keep my account")

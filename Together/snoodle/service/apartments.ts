@@ -116,7 +116,7 @@ export function apartments(db: Database, engine: Homes) {
   }
   function request(uid: string, body: unknown, now: number): Status {
     check(record(body))
-    return db.transaction(() => {
+    const result=db.transaction(() => {
       if (body.command !== undefined) {
         const command = body.command
         check(record(command))
@@ -124,6 +124,10 @@ export function apartments(db: Database, engine: Homes) {
       }
       return read(uid,body,now)
     })
+    if (record(body.command) && (body.command.type==="unlink" || body.command.type==="confirm")) {
+      db.sql.exec("PRAGMA wal_checkpoint(TRUNCATE)")
+    }
+    return result
   }
 
   // A widget gets opaque delivery IDs and a game title only. No messages,

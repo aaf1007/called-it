@@ -26,6 +26,7 @@ export function fresh(): Draft {
   }
 }
 export interface Pending {
+  since?: number
   account: string
   home?: string
   id: string

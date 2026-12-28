@@ -171,3 +171,22 @@ test("a phone merges unchanged lists, loads an older drawing and discards it on 
   assert.equal(client.screen,undefined)
   assert.equal(client.drawing(key),null)
 })
+
+test("an old saved delivery is checked rather than automatically sent weeks later",async t=>{
+  const db=new Database(":memory:")
+  t.after(()=>db.close())
+  const engine=homes({})
+  const api=apartments(db,engine)
+  const home=db.open(engine.create(draft,"J","paired",Date.now()),"a","b")
+  const phone:StoragePort={data:disk(),signed:true,async save(){},async api<T>(_:string,payload:object){
+    return api.request("a",payload,Date.now()) as T
+  }}
+  const first=new Session(phone,engine)
+  await first.refresh()
+  phone.data.pending={account:first.status!.account,home,id:"delayed-note-1234",since:Date.now()-31*86_400_000,
+    command:{type:"act",home,command:{area:"mail",action:write}}}
+  const restarted=new Session(phone,engine)
+  await restarted.refresh()
+  assert.equal(phone.data.pending,undefined)
+  assert.equal(restarted.screen!.inbox.letters.length,0)
+})

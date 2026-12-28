@@ -263,11 +263,14 @@ export class Session {
         if (!pending) return
         // A reconnect can discover a completed unlink, but it must never start
         // one. Confirming access also requires a fresh decision after a loss.
-        if (this.needsConfirmation) {
+        const stale=pending.since!==undefined && this.now()-pending.since>30*86_400_000
+        if (this.needsConfirmation || stale) {
           delete this.storage.data.pending
           if (render) this.onChange()
           await this.storage.save()
-          if (pending.home === this.home) this.onWarning(new Refusal("Check the current status before confirming again."))
+          if (pending.home === this.home) this.onWarning(new Refusal(stale ?
+            "Your old request was not sent again. Check its status before trying again." :
+            "Check the current status before confirming again."))
           return
         }
         try {
@@ -289,7 +292,7 @@ export class Session {
         "Your apartment changed. Try again.")
       const data = this.storage.data
       check(!data.pending,"Finishing your last change. Try again in a moment.")
-      const pending = {account,home,command,id:nonce()}
+      const pending = {account,home,command,id:nonce(),since:this.now()}
       data.pending = pending
       try { await this.storage.save() }
       catch {

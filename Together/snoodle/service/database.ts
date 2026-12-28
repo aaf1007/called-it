@@ -21,6 +21,7 @@ export interface Book {
 
 export class Database {
   readonly sql: DatabaseSync
+  private nextCleanup = 0
 
   constructor(file: string) {
     this.sql = new DatabaseSync(file)
@@ -51,7 +52,7 @@ export class Database {
         PRIMARY KEY(uid,home)
       ) STRICT;
       CREATE TABLE IF NOT EXISTS receipts (
-        uid TEXT NOT NULL, request TEXT NOT NULL, fingerprint TEXT NOT NULL,
+        uid TEXT NOT NULL, request TEXT NOT NULL, fingerprint TEXT NOT NULL, created INTEGER NOT NULL,
         PRIMARY KEY(uid,request)
       ) STRICT;
       CREATE TABLE IF NOT EXISTS sessions (
@@ -65,6 +66,16 @@ export class Database {
         key TEXT PRIMARY KEY, count INTEGER NOT NULL, until INTEGER NOT NULL
       ) STRICT;
     `)
+    // Older installations only had the request fingerprint. Preserve their
+    // acknowledgements for a full session from the day of the upgrade.
+    this.transaction(() => {
+      if (!this.get("SELECT 1 FROM pragma_table_info('receipts') WHERE name='created'")) {
+        this.sql.exec("ALTER TABLE receipts ADD COLUMN created INTEGER NOT NULL DEFAULT 0")
+        this.run("UPDATE receipts SET created=?",Date.now())
+      }
+      this.sql.exec("CREATE INDEX IF NOT EXISTS receipt_age ON receipts(created)")
+      this.sql.exec("CREATE INDEX IF NOT EXISTS limit_age ON limits(until)")
+    })
   }
 
   get<T>(query: string, ...params: SQLInputValue[]): T | undefined {
@@ -98,7 +109,13 @@ export class Database {
       return
     }
     fn()
-    this.run("INSERT INTO receipts VALUES(?,?,?)",uid,request,hash)
+    const now = Date.now()
+    this.run("INSERT INTO receipts VALUES(?,?,?,?)",uid,request,hash,now)
+    // Receipts outlive every session (90 days) and every client retry.
+    if (now>=this.nextCleanup) {
+      this.run("DELETE FROM receipts WHERE created<?",now - 100*86_400_000)
+      this.nextCleanup = now + 86_400_000
+    }
   }
 
   member(uid: string): Member | undefined {
