@@ -70,15 +70,15 @@ export const keepsakes:Mount = (root,ui,detail) => {
       const kept = selected.kept[s.seat]
       const changed = version !== selected.version
       const waiting = selected.kept[other(s.seat)] ? partner+" chose Keep." : partner+" hasn’t chosen Keep."
-      body=paper(selected,session)+title("Keep this version?",changed?"This memory changed. Review the new version before deciding.":
+      body=paper(selected,session)+title("Keep this version?",ui.device.wifi?"Demo keepsakes last until the Mac ends the session.":changed?"This memory changed. Review the new version before deciding.":
         waiting+" Only two Keep choices save a copy for each of you after unlinking.")+
         (changed ? primary("review","Review new version") : primary(kept?"undo":"keep",kept?"Undo Keep":"Keep"))+
         secondary("back","Back to keepsakes")
     } else {
-      const help = s.mode==="local" ? "These memories are saved on this phone." :
+      const help = ui.device.wifi ? "These demo memories disappear when the session ends." : s.mode==="local" ? "These memories are saved on this phone." :
         "Your creations stay yours. Both of you must choose Keep on the same version to take a shared copy when you unlink."
       body=title("Your keepsakes",help)
-      if (s.mode==="paired") body += '<div class="sn-paper sn-stack"><strong>'+personal+'</strong><small>'+
+      if (s.mode==="paired" && !ui.device.wifi) body += '<div class="sn-paper sn-stack"><strong>'+personal+'</strong><small>'+
         together+" kept by both of you</small>"+secondary("leave","Review unlinking")+"</div>"
       body += s.memories.map(itemRow).join("") || "<p>Completed questions, stories, dates and framed drawings will appear here.</p>"
       if (account?.archives) body+=secondary("history","My private archive")
@@ -127,7 +127,14 @@ export const settings:Mount = (root,ui,detail) => {
     const invite = session.status?.invitation
     if (invite) sharedKey=invite
     let body = ""
-    if (page==="name") {
+    if (device.wifi) {
+      body=faceSVG(s.characters[seat],"happy",s.looks[seat])+title("Playing as "+names[seat],
+        "You’re playing with "+partner+" on the Mac’s Wi-Fi. Keep both tabs open. Use made-up notes only because the connection is unencrypted.")+
+        row("apartment","home","Our apartment","Decorate and visit Clover")+
+        row("inbox","mail","Open inbox","See what "+partner+" left for you","note")+
+        row("keepsakes","notes","Your keepsakes","For this demo only","question")+
+        "<p>Press Return in Terminal on the Mac to end the demo. The apartment disappears after two hours at most.</p>"
+    } else if (page==="name") {
       body = title("Your name")+input("name","Shown in the apartment",name,'maxlength="24"')+primary("save","Save")
     } else if (page==="recovery" && account) {
       if (invite) body = keyPage(invite,device.origin,device.native,device.preview)

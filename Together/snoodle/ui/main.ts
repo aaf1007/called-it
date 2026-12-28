@@ -62,17 +62,27 @@ function cover() {
     primary("reload","Try again")+(device.native?secondary("classics","Original date-night games"):"")
   else if(!ready)content=art("home","sn-stamp")+title("Opening Snoodle…",slow?"Still checking your apartment.":"")+
     (slow && device.native?secondary("classics","Original date-night games"):"")
+  else if(device.wifi && !device.signed) {
+    const demo=device.wifi
+    content=art("home","sn-stamp")+(demo.canJoin ?
+      title("Play on two phones","This Wi-Fi demo is unencrypted. Use made-up notes and drawings only. Keep this tab open while you play.")+
+        (demo.error?'<p role="alert">'+safe(demo.error)+'</p>':"")+
+        primary("joinDemo",moving?"Joining…":"Join the demo",moving):
+      title("Scan your own code",demo.error || "Scan a different QR code on each phone. Each code works once."))
+  }
   else if(leavingOffline) {
     content=title("Sign out on this phone?",
       "Unsent drafts and changes on this phone will be cleared. Anything already delivered stays in the apartment.")+
       trouble+primary("confirmLogout","Sign out",moving)+secondary("stayOnline","Keep trying")
   } else if(session.problem instanceof Offline) {
-    content=art("home","sn-stamp")+title("Let’s reconnect",session.needsConfirmation?
+    content=art("home","sn-stamp")+title("Let’s reconnect",device.wifi?
+      "Keep this tab open and reconnect to the Mac’s Wi-Fi. If the demo ended, restart it and scan new codes.":
+      session.needsConfirmation?
       "We couldn’t confirm the change to your apartment. We’ll check its status without sending the request again.":
       device.data.pending?"Your last change is saved. We’ll finish it when you’re back online.":
       "We’ll check the apartment before showing your private things.")+
       primary("retry","Try again",moving)
-    if(device.signed)content+=secondary("offlineLogout","Sign out on this phone")
+    if(device.signed && !device.wifi)content+=secondary("offlineLogout","Sign out on this phone")
     if(device.native)content+=secondary("classics","Original date-night games")
   } else if(swapping && s) {
     const next=other(s.seat)
@@ -132,7 +142,8 @@ function changed() {
     notice.textContent=""
   }
   lastAccount=session.status?.account ?? ""
-  pages.update(signedOut)
+  if(device.wifi && !device.signed)pages.clear()
+  else pages.update(signedOut)
   if(newInvite && ready && !suspended)void follow().catch(warning)
   if(!pollTimer && ready && session.active)schedule()
   cover()
@@ -190,6 +201,9 @@ veil.onclick=async e=>{
   cover()
   try {
     switch(target.dataset.sn){
+      case "joinDemo":
+        if(await device.joinDemo())await session.refresh()
+        break
       case "offlineLogout":leavingOffline=true;break
       case "stayOnline":leavingOffline=false;break
       case "confirmLogout":
@@ -232,6 +246,7 @@ async function follow() {
 }
 
 window.snoodleLink=href=>{
+  if(device.wifi)return
   lastLink=href
   if(!ready || suspended || swapping || privacy)return
   void resume().catch(warning).finally(cover)

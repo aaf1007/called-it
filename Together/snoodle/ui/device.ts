@@ -3,6 +3,7 @@ import {challengeLifetime} from "../life/api.ts"
 import type {Home} from "../life/home.ts"
 import type {Access, Sofa} from "../life/setup.ts"
 import type {Moment} from "../life/daily.ts"
+import {wifiPage,WifiSeat} from "./wifi.ts"
 
 export interface Draft {
   name: string
@@ -99,6 +100,7 @@ export class Device implements StoragePort {
   private memory = "snoodle.v1"
   private access = "snoodle.session"
   preview = false
+  wifi?: WifiSeat
   readonly native = !!this.bridge
   origin = ""
   apple = false
@@ -106,11 +108,16 @@ export class Device implements StoragePort {
   data: Saved = {draft:fresh(),preferences:{}}
 
   private get browserStorage(): Storage {
-    return this.preview ? sessionStorage : localStorage
+    return this.preview || this.wifi ? sessionStorage : localStorage
   }
 
   async launch(): Promise<string | undefined> {
     const local = location.hostname === "127.0.0.1" && location.protocol === "http:"
+    if (!this.native && wifiPage()) {
+      this.wifi = new WifiSeat()
+      this.memory += ".wifi"
+      this.access += ".wifi"
+    }
     if (!this.native && local && window.parent !== window && location.pathname === "/app" &&
         /^\?phone=[AB](?:&demo=1)?$/.test(location.search)) {
       this.preview = true
@@ -119,8 +126,8 @@ export class Device implements StoragePort {
     }
     const info: Boot = this.bridge
       ? await replyOf(this.bridge,{op:"load"}) as Boot
-      : {origin:local ? location.origin : "", apple:false,
-        signed:local && !!this.browserStorage.getItem(this.access),saved:this.browserStorage.getItem(this.memory) ?? undefined}
+      : {origin:local || this.wifi ? location.origin : "", apple:false,
+        signed:(local || !!this.wifi) && !!this.browserStorage.getItem(this.access),saved:this.browserStorage.getItem(this.memory) ?? undefined}
     this.origin = info.origin
     this.signed = info.signed
     this.apple = info.apple
@@ -130,6 +137,15 @@ export class Device implements StoragePort {
       this.data = data as unknown as Saved
     }
     return info.url ?? (location.hash ? location.href : undefined)
+  }
+
+  async joinDemo(): Promise<boolean> {
+    if (!this.wifi || this.signed) return false
+    const session=await this.wifi.claim()
+    if (!session) return false
+    this.browserStorage.setItem(this.access,session)
+    this.signed=true
+    return true
   }
 
   save(): Promise<void> {
@@ -144,6 +160,7 @@ export class Device implements StoragePort {
 
   async api<T>(path:string, params:object): Promise<T> {
     check(this.origin,"This build has no invitation server configured.")
+    check(!this.wifi || path==="sync","Only gameplay is available in this demo.")
     let reply: {status:number, body:unknown}
     try {
       if (this.bridge) {
@@ -151,13 +168,14 @@ export class Device implements StoragePort {
         // undefined to null, which would turn an idle poll into a malformed action.
         reply = await replyOf(this.bridge,{op:"request",path,params:JSON.parse(JSON.stringify(params))}) as typeof reply
       } else {
-        // The browser harness runs only on the local test service. iPhones
-        // keep the account session in Keychain, outside the document.
+        // Only the test services accept browser requests. Native account
+        // sessions stay in Keychain, outside the document.
         const headers = new Headers({"content-type":"application/json"})
         const session = this.browserStorage.getItem(this.access)
         if (session) headers.set("authorization","Bearer " + session)
         const response = await fetch(this.origin + "/v1/" + path, {
           method:"POST",headers,body:JSON.stringify(params),signal:AbortSignal.timeout(path==="logout"?3000:12000),redirect:"error",
+          mode:"same-origin",credentials:"omit",referrerPolicy:"same-origin",
         })
         reply = {status:response.status,body:await response.json()}
         if (response.ok && path === "verify" && record(reply.body)) {
@@ -176,6 +194,7 @@ export class Device implements StoragePort {
     const deleted = path === "account" && record(reply.body) && reply.body.deleted === true
     if (reply.status === 401 || ((path === "logout" || deleted) && reply.status === 200)) {
       this.signed = false
+      this.wifi?.close()
       if (!this.native) this.browserStorage.removeItem(this.access)
     }
     if (reply.status === 401) throw new SignInNeeded("Sign in again to continue.")
