@@ -50,4 +50,12 @@
  }
  .sn-entrance .sn-body:has(.move-tabs+textarea) h1 {font-size:1.38rem}
  .sn-entrance .move-tabs+textarea {min-height:90px;height:6rem}
+ /* Keep the controls clear of the keyboard accessory bar during name entry. */
+ .sn-entrance:has(.move-inputs) .sn-body {gap:7px;padding-bottom:24px}
+ .sn-entrance:has(.move-inputs) h1 {font-size:1.36rem}
+ .sn-entrance:has(.move-inputs) h2 {font-size:1.05rem}
+ .sn-entrance:has(.move-inputs) .move-choice {flex-direction:row;min-height:48px;padding:3px 5px}
+ .sn-entrance:has(.move-inputs) .move-choice svg {height:37px;max-width:44%}
+ .sn-entrance:has(.move-inputs) .sofas svg {height:26px;max-width:32%}
+ .sn-entrance:has(.move-inputs) .sn-footer {padding-top:1px}
 }
