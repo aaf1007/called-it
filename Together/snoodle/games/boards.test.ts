@@ -43,11 +43,22 @@ test("each beach shows only its own picture, with exactly three shared finds and
   assert.equal(read(1).view.beach.hint, null)
   send(0, "beach", "spot", { index: before.findIndex((x, i) => x === after[i]) })
   assert.equal(read(1).view.beach.wrong, null)
+  const hearts = read(0).hearts
   for (const [i, index] of changes.entries()) {
-    send(i === 1 ? 1 : 0, "beach", "spot", { index })
-    reject(1, "beach", "spot", { index })
+    const finder = i === 1 ? 1 : 0
+    send(finder, "beach", "spot", { index })
+    const snapshot = read(other(finder))
+    send(other(finder), "beach", "spot", { index })
+    assert.deepEqual(read(other(finder)), snapshot)
     for (const seat of seats) assert.deepEqual(read(seat).view.beach.found, changes.slice(0, i + 1))
   }
+  assert.equal(read(0).hearts, hearts + 5)
+  assert.deepEqual(read(0).stamps, ["beach"])
+  for (const index of [null, -1, 6, 0.5, String(changes[0]), before.findIndex((v, i) => v === after[i])]) {
+    reject(1, "beach", "spot", { index })
+  }
+  reject(1, "beach", "hint")
+  reject(1, "beach", "spot", { index: changes[0], round: 1 })
   for (const seat of seats) {
     assert.equal(page("beach", seat).match(/data-game-action="spot:\d"[^>]*disabled/g)?.length, 6)
   }
@@ -138,6 +149,31 @@ test("rapid hops follow confirmed squares and stop at the first hidden puddle", 
   assert.equal(r.read(1).view.bunny.moves, 3)
 })
 
+test("only the previous square's legal guide arrows can arrive after a hop", () => {
+  const { state, read, send, reject } = room()
+  state().bunny.puddles = []
+  const old = { moves: 0, direction: 1 }
+  reject(0, "bunny", "guide", { ...old, moves: -1 })
+  send(1, "bunny", "hop", old)
+  send(0, "bunny", "guide", { moves: 1, direction: 2 })
+  const before = read(1).view.bunny
+  assert.equal(Object.hasOwn(before, "previousPosition"), false)
+  assert.equal(before.signal, 2)
+  send(0, "bunny", "guide", old)
+  assert.deepEqual(read(1).view.bunny, before)
+  // Left works on the new square, but was never possible on the old one.
+  for (const direction of [0, 3, 4, -1, "1", 1.5, null]) {
+    reject(0, "bunny", "guide", { ...old, direction })
+  }
+  for (const moves of [-1, "0", 0.5, 2, null]) reject(0, "bunny", "guide", { ...old, moves })
+  reject(0, "bunny", "guide", { ...old, round: 1 })
+  reject(1, "bunny", "guide", old)
+  reject(1, "bunny", "hop", old)
+  reject(0, "bunny", "hop", old)
+  send(1, "bunny", "hop", { moves: 1, direction: 2 })
+  reject(0, "bunny", "guide", old)
+})
+
 function route(start: number, target: number, puddles: number[]) {
   const routes = new Map<number, number[]>([[start, []]])
   for (const [position, path] of routes) {
@@ -167,11 +203,15 @@ test("Bunny Rescue maps are solvable and only the guide gets puddle locations", 
         send(guide, "bunny", "guide", { moves, direction })
         assert.equal(read(mover).view.bunny.signal, direction)
         send(mover, "bunny", "hop", { moves, direction })
-        reject(guide, "bunny", "guide", { moves, direction })
+        const arrived = read(mover)
+        send(guide, "bunny", "guide", { moves, direction })
+        assert.deepEqual(read(mover), arrived)
+        assert.equal(arrived.view.bunny.signal, null)
       }
       assert.equal(read(guide).view.bunny.position, goal)
     }
     replay("bunny")
+    reject(mover, "bunny", "guide", { moves: -1, direction: 1 })
   }
   assert.equal(read(0).stamps.length, 1)
 })

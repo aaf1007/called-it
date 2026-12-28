@@ -209,7 +209,8 @@ export function bindRace(root: HTMLElement, client: Client<View>): RaceControlle
         tile.disabled = blocked
       })
       bed.querySelector("polyline")!.setAttribute("points", path.map((i) => centre(i).join(",")).join(" "))
-      finishButton.textContent = stopped
+      // WebKit tracks the pressed text node when the other player finishes.
+      finishButton.firstChild!.nodeValue = stopped
         ? "Keep playing"
         : game.stopped[other(seat)]
           ? "End round"

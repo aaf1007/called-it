@@ -7,7 +7,6 @@ import {
   deal,
   deliveryMs,
   lift,
-  maxTrailAgeMs,
   maxTrails,
   pathWords,
   raceMs,
@@ -181,6 +180,28 @@ test("ready expires, a stale departure cannot cancel a fresh tap and leaving nev
   assert.equal(game().end, deadline)
 })
 
+test("a slow ready tap expires 30 seconds after the press, including queue time", () => {
+  const { now, read, send, advance } = race()
+  const at = now()
+  const until = at + readyMs
+  advance(1200)
+  send(0, "ready", { ready: true, at })
+  assert.equal(read(1).readyUntil, until)
+  advance(readyMs - 1201)
+  assert.deepEqual(read(1).ready, [true, false])
+  advance(1)
+  assert.deepEqual(read(1).ready, [false, false])
+  for (const invalid of [at, at - 1, now() + 101, null, "now", NaN, Infinity, at + 1.5]) {
+    assert.throws(() => send(0, "ready", { ready: true, at: invalid }), Refusal)
+  }
+  send(0, "ready", { ready: true, at: at + 1 })
+  assert.equal(read(1).readyUntil, until + 1)
+  assert.throws(() => send(0, "ready", { ready: false, at: now(), until }), Refusal)
+  assert.deepEqual(read(1).ready, [true, false])
+  send(0, "ready", { ready: false, at: now(), until: until + 1 })
+  assert.deepEqual(read(1).ready, [false, false])
+})
+
 test("backing out before the ready receipt queues just one release for that exact tap", async () => {
   const { now, send, advance, snapshot, read, ready } = race()
   const moves: { type: string; [key: string]: unknown }[] = []
@@ -202,7 +223,7 @@ test("backing out before the ready receipt queues just one release for that exac
     ["ready", "leave"],
   )
   for (const move of moves) {
-    advance(300)
+    advance(1200)
     send(0, move.type, move)
   }
   ready(1)
@@ -281,7 +302,7 @@ test("last letters must precede the bell and both lists stay sealed until delive
     Array(maxTrails + 1).fill(trail),
     [null],
     [{ path: dog }],
-    ...[null, NaN, Infinity, first - 1, end - maxTrailAgeMs, end - 0.1, end, end + 10, "now"].map((at) => [
+    ...[null, NaN, Infinity, first - 1, end - 0.1, end, end + 10, "now"].map((at) => [
       { at, path: dog },
     ]),
     [trail, { at: end - 2, path: [0, 1, 2, 1] }],
@@ -307,6 +328,53 @@ test("last letters must precede the bell and both lists stay sealed until delive
   assert.deepEqual(score(read(0).reveal!).points, [12, 0])
   assert.equal(snapshot(0).hearts, before + 5)
   assert.equal(snapshot(1).hearts, before + 5)
+})
+
+test("a final upload can mix queued and last-second finds until the shared deadline", () => {
+  const { start, advance, game, send, read } = race()
+  start()
+  const { start: first, end } = game()
+  const trails = [{ at: end - 2200, path: cats }, { at: end - 1, path: dog }]
+  advance(raceMs + deliveryMs - 1)
+  for (const invalid of [{ at: first - 1, path: cat }, { at: end, path: dog }, { at: first, path: [0, 1, 0] }]) {
+    assert.throws(() => send(0, "trails", { trails: [...trails, invalid] }), Refusal)
+    assert.deepEqual(read(0).mine, [])
+  }
+  send(0, "trails", { trails })
+  assert.deepEqual(read(0).mine, ["DOG", "CATS", "CAT"])
+  assert.equal(read(1).reveal, null)
+  advance(1)
+  assert.throws(() => send(1, "trails", { trails }), Refusal)
+  assert.deepEqual(read(1).reveal, [["DOG", "CATS", "CAT"], []])
+})
+
+test("a reconnect during delivery retries an older path with its actual last-letter time", async () => {
+  const { start, advance, snapshot, send, read, now } = race()
+  start()
+  advance(raceMs - 3000)
+  const at = now()
+  const initial = snapshot(0)
+  let connected = false
+  const client = {
+    current: { ...initial, view: initial.features.games as View },
+    async send(action: unknown) {
+      if (!connected) return false
+      const batch = action as { type: string; trails: unknown[] }
+      assert.deepEqual(batch.trails, [{ path: dog, at }])
+      send(0, batch.type, batch)
+      return true
+    },
+  }
+  const queue = trailQueue(client, () => {})
+  queue.collect({ word: "DOG", path: dog, at })
+  await new Promise<void>((resolve) => setImmediate(resolve))
+  advance(3300)
+  connected = true
+  const closing = snapshot(0)
+  client.current = { ...closing, view: closing.features.games as View }
+  queue.sync()
+  assert.deepEqual(read(0).mine, ["DOG"])
+  assert.equal(read(1).reveal, null)
 })
 
 // A poll or a write occupies the same serial transport for the entire RTT.
@@ -374,6 +442,10 @@ for (const rtt of [200, 400, 500, 600]) {
     }
   })
 }
+
+test("a 900ms poll and an earlier save can put the first queued word over 2.1s old at receipt", async () => {
+  await burst(900, 0, ["LEA", "LEAF", "LEAFY"], 90, 900)
+})
 
 test("both seats share the countdown, the unseen board and the exact deadline", () => {
   const { snapshot, read, game, send, ready, advance } = race()

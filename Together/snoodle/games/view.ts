@@ -2,6 +2,7 @@ import { gameIds, type Client, type GameId, type Mounted } from "../core.ts"
 import { beach, claw, pairs, rescue, stars } from "./boards.ts"
 import { moods, times } from "./catalog.ts"
 import { auction, cookies, draft, plot, radar, shop, signals, type Draft } from "./choices.ts"
+import { refreshControls } from "./controls.ts"
 import { draftQueue } from "./drafts.ts"
 import { hopQueue, readyControl, starQueue } from "./inputs.ts"
 import { minor, type Screen } from "./layout.ts"
@@ -96,6 +97,18 @@ function decision(s: Screen, id: GameId | null) {
   }
 }
 
+// These changes invalidate a held control without resetting the screen.
+// In particular the mover's queue must survive each confirmed hop.
+function controlKey(s: Screen, id: GameId | null) {
+  const key: unknown[] = decision(s, id)
+  if (id && s.view[id].complete) key.push(s.view[id].again[s.seat])
+  else if (id === "bunny") key.push(s.view.bunny.moves)
+  else if (id === "pairs") key.push(s.view.pairs.tries, s.view.pairs.turn)
+  else if (id === "claw") key.push(s.view.claw.since)
+  else if (id === "bloom" && s.view.bloom.ready[s.seat]) key.push(s.view.bloom.readyUntil)
+  return JSON.stringify(key)
+}
+
 function privateInput(id: GameId, d: Draft) {
   switch (id) {
     case "shop":
@@ -132,6 +145,7 @@ export function mount(root: HTMLElement, client: Client<View>): Mounted {
   let rotations: ReturnType<typeof starQueue> | undefined
   let hops: ReturnType<typeof hopQueue> | undefined
   let starMarkup = ""
+  let displayed = ""
   const checking = new Set<number>()
   const readiness = id === "bloom" ? readyControl(client) : undefined
   let inviting = false
@@ -198,14 +212,13 @@ export function mount(root: HTMLElement, client: Client<View>): Mounted {
     race = undefined
     cabinet = undefined
     const s = client.current
-    if (rotations) {
-      const html = stars(s, d.hint, rotations.preview())
-      // An acknowledgement that matches the preview must not replace a
-      // button under the next finger press.
-      if (html !== starMarkup) pane.innerHTML = starMarkup = html
-      return
-    }
-    pane.innerHTML = id ? gamePage(s, id, d) : library(s, filters)
+    const key = controlKey(s, id)
+    const html = rotations ? stars(s, d.hint, rotations.preview()) : id ? gamePage(s, id, d) : library(s, filters)
+    if (rotations && html === starMarkup) return
+    if (!editor && key === displayed) refreshControls(pane, html)
+    else pane.innerHTML = html
+    displayed = key
+    if (rotations) starMarkup = html
     showConflict()
     if (id === "bloom" && s.view.bloom.phase !== "ready" && s.view.bloom.phase !== "over") {
       race = bindRace(pane, client)
@@ -237,6 +250,7 @@ export function mount(root: HTMLElement, client: Client<View>): Mounted {
       s.characters,
       s.looks,
       s.mode,
+      s.nearby,
       s.day,
       s.week,
       s.stamps,
@@ -308,7 +322,7 @@ export function mount(root: HTMLElement, client: Client<View>): Mounted {
   }
 
   function stopClaw() {
-    if (!cabinet || destroyed || busy) return
+    if (!cabinet || destroyed || busy || displayed !== controlKey(client.current, id)) return
     const { attempts, phase, since } = client.current.view.claw
     // Score the frame the player actually saw, at press rather than release.
     void commit("stop", { attempts, phase, since, at: cabinet.shownAt() })
@@ -346,6 +360,9 @@ export function mount(root: HTMLElement, client: Client<View>): Mounted {
         rotations?.flush()
         client.handoff()
         return
+      case "nearby":
+        if (id) client.nearby?.(id)
+        return
       case "invite":
         if (id && !inviting) {
           inviting = true
@@ -374,7 +391,9 @@ export function mount(root: HTMLElement, client: Client<View>): Mounted {
         render()
         return
     }
-    if (!id || busy) return
+    // The session can expose a new snapshot just before update() paints it.
+    // Never apply a button to another turn, heist, square or round.
+    if (!id || busy || displayed !== controlKey(s, id)) return
     const game = v[id]
     if (game.complete && command !== "replay") return
     const cookie = v.cookies

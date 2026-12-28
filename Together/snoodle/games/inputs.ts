@@ -1,5 +1,5 @@
 import type { Client } from "../core.ts"
-import { maxTrailAgeMs, maxTrails, readyMs } from "./bloom.ts"
+import { deliveryMs, maxTrails, readyMs } from "./bloom.ts"
 import { maxRotations, nextHop, owner, traceStars } from "./puzzles.ts"
 import { first } from "./rounds.ts"
 import type { View } from "./server.ts"
@@ -92,10 +92,8 @@ export function trailQueue(client: Phone, settled: (failed: string[]) => void) {
     } = client.current
     const missing = failed.splice(0)
     if (seat !== currentSeat || round !== bloom.round || bloom.complete || bloom.stopped[seat]) return
-    for (const find of missing) {
-      if (now >= bloom.end && now - find.at > maxTrailAgeMs) continue
-      collect({ ...find, retried: true })
-    }
+    if (now >= bloom.end + deliveryMs) return
+    for (const find of missing) collect({ ...find, retried: true })
   }
 
   return { collect, pending, sync, flush: queue.flush }
@@ -116,7 +114,8 @@ export function readyControl(client: Pick<Client<View>, "current" | "send" | "no
     // ordered behind the ready request, even on a slow connection.
     if (ready) requestedUntil = at + readyMs
     try {
-      await client.send({ game: "bloom", round: bloom.round, type: "ready", ready, at })
+      const cancel = ready ? {} : { until: bloom.readyUntil }
+      await client.send({ game: "bloom", round: bloom.round, type: "ready", ready, at, ...cancel })
     } finally {
       sending = false
       requestedUntil = 0

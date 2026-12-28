@@ -15,7 +15,6 @@ import {
   countdownMs,
   deal,
   deliveryMs,
-  maxTrailAgeMs,
   maxTrails,
   pathWords,
   raceMs,
@@ -59,9 +58,9 @@ function integer(value: unknown, max: number): number {
 
 // The adjusted phone clock may lead slightly on asymmetric connections.
 // Limit both how far ahead it can be and how far back a press can reach.
-function inputTime(value: unknown, now: number, maxAge = maxPressAgeMs) {
+function inputTime(value: unknown, now: number, earliest: number) {
   const at = integer(value, now + 100)
-  check(now - at <= maxAge, "That move arrived too late.")
+  check(at >= earliest, "That move arrived too late.")
   return at
 }
 
@@ -274,7 +273,7 @@ function claw(state: State, actor: Seat, action: Action, ctx: Mutation) {
     return
   }
   check(action.type === "stop" && action.since === s.since)
-  const at = inputTime(action.at, ctx.now)
+  const at = inputTime(action.at, ctx.now, ctx.now - maxPressAgeMs)
   check(at >= s.since)
   const position = clawPosition(s, Math.min(ctx.now, at))
   if (s.phase === "aim") {
@@ -306,6 +305,7 @@ function hop(state: State, actor: Seat, action: Action, ctx: Mutation) {
     return
   }
   check(action.type === "hop")
+  s.previousPosition = s.position
   s.moves++
   s.signal = null
   if (s.puddles.includes(next)) s.feedback = "Splash! Try another way."
@@ -351,7 +351,6 @@ function beach(state: State, actor: Seat, action: Action, ctx: Mutation) {
   }
   check(action.type === "spot")
   const index = integer(action.index, 5)
-  check(!s.found.includes(index))
   if (!changed(index)) {
     s.wrong[actor] = index
     return
@@ -426,7 +425,9 @@ function race(state: State, actor: Seat, action: Action, ctx: Mutation) {
     check(s.phase === "ready")
     const ready = flag(action.ready)
     check(ready !== s.ready[actor])
-    const at = action.at === undefined ? ctx.now : inputTime(action.at, ctx.now)
+    if (!ready && action.until !== undefined) check(action.until === s.readyUntil)
+    // A queued tap owns only the time remaining on its original 30s clock.
+    const at = action.at === undefined ? ctx.now : inputTime(action.at, ctx.now, ctx.now - readyMs + 1)
     s.ready[actor] = ready
     s.started = ready
     s.readyUntil = ready ? at + readyMs : 0
@@ -463,10 +464,10 @@ function race(state: State, actor: Seat, action: Action, ctx: Mutation) {
   const found = new Set<string>()
   for (const trail of trails) {
     check(record(trail))
-    // A reconnect may deliver an older word during play. Only the delivery
-    // window after the bell needs the tighter last-letter age bound.
-    const at = inputTime(trail.at, ctx.now, ctx.now < s.end ? raceMs : maxTrailAgeMs)
-    check(at >= s.start && at < s.end, "The clock isn’t running.")
+    // Receipt has a hard deadline above. Validate each original last-letter
+    // time against the same round even if it waited behind a slow poll.
+    const at = inputTime(trail.at, ctx.now, s.start)
+    check(at < s.end, "The clock isn’t running.")
     const words = pathWords(s.letters, trail.path)
     check(words, "Choose touching tiles to spell a word.")
     for (const word of words) found.add(word)
@@ -474,11 +475,29 @@ function race(state: State, actor: Seat, action: Action, ctx: Mutation) {
   for (const word of found) if (!s.finds[actor].includes(word)) s.finds[actor].unshift(word)
 }
 
+// These two races can also cross the final move. Acknowledge only an
+// actual find or a guide arrow legal on the immediately preceding square.
+// Neither may clear a newer hint, append a second find or award a stamp.
+function overtaken(state: State, actor: Seat, action: Action) {
+  if (action.game === "beach" && action.type === "spot") {
+    return state.beach.found.includes(integer(action.index, 5))
+  }
+  if (action.game !== "bunny" || action.type !== "guide") return false
+  const s = state.bunny
+  return (
+    actor === first(s.round) &&
+    s.previousPosition != null &&
+    action.moves === s.moves - 1 &&
+    nextHop(s.previousPosition, integer(action.direction, 3)) !== null
+  )
+}
+
 function apply(state: State, actor: Seat, action: unknown, ctx: Mutation) {
   check(record(action) && isGame(action.game))
   const id = action.game
   const game = state[id]
   check(action.round === game.round, "That round has already ended.")
+  if (overtaken(state, actor, action)) return
   if (action.type === "replay") {
     check(game.complete)
     game.again[actor] = flag(action.want)

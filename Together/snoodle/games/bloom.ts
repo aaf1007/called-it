@@ -6,12 +6,9 @@ export const countdownMs = 3000
 export const raceMs = 90_000
 export const readyMs = 30_000
 export const maxTrails = 16
-// Budget a poll and one preceding batch before the final upload. With a
-// symmetric 600ms RTT that adds up to 1500ms from the last tap to receipt.
+// The deadline applies to the upload. Individual paths can have waited
+// behind earlier receipts for different lengths of time.
 export const deliveryMs = 1500
-// The oldest word may also have waited locally for the preceding batch.
-// This bounds its age without moving the server's reveal deadline.
-export const maxTrailAgeMs = 2100
 
 // The dictionary is a compact acyclic word graph. For each node, edges are
 // consecutive in letter order. Each 24-bit edge ends with a 17-bit child ID.

@@ -48,6 +48,7 @@ interface Games {
     keyAt: number
     puddles: number[]
     position: number
+    previousPosition?: number | null
     hasKey: boolean
     signal: number | null
     moves: number
@@ -132,7 +133,9 @@ const make: { [K in GameId]: (round: number, previous?: Games[K]) => Games[K] } 
     prizes: [],
     caught: false,
   }),
-  bunny: () => ({ ...makeMeadow(), position: 0, hasKey: false, signal: null, moves: 0, feedback: "" }),
+  bunny: () => ({
+    ...makeMeadow(), position: 0, previousPosition: null, hasKey: false, signal: null, moves: 0, feedback: "",
+  }),
   signals: () => ({ phrase: "", clues: [], guess: "", phase: "compose", correct: false, revisions: empty() }),
   sketch: (_, previous) => {
     const [word] = shuffle(sketchWords.filter((option) => option !== previous?.word))
