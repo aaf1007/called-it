@@ -309,6 +309,13 @@ export const feature: Feature<State, View> = {
   initial: () => blank(0, 1, 1),
   apply(state, actor, action, context) {
     check((actor === 0 || actor === 1) && record(action))
+    // A pass or live invitation on the newer paper can cross this tap.
+    // Acknowledging the older picture never edits the active session.
+    if (action.type === "review") {
+      check(state.reveal?.seat === actor && state.reveal.paper === action.paper)
+      delete state.reveal
+      return
+    }
     check(
       state.session === action.session && state.revisions[actor] === action.revision,
       "The paper changed. Take another look.",
@@ -316,10 +323,6 @@ export const feature: Feature<State, View> = {
     switch (action.type) {
       case "take":
         return takePaper(state, actor, context)
-      case "review":
-        check(state.reveal?.seat === actor && state.reveal.paper === action.paper)
-        delete state.reveal
-        return
       case "invite":
       case "join":
       case "decline":
