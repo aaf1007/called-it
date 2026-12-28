@@ -58,9 +58,9 @@ export function project(state: State, seat: Seat, _ctx: Context) {
   const raceVisible = bloom.phase === "live" || bloom.phase === "closing" || bloom.phase === "over"
   return {
     shop: sealed(shop, seat),
-    auction: sealed(auction, seat),
-    radar: sealed(radar, seat),
-    plot: sealed(plot, seat),
+    auction: { ...sealed(auction, seat), prompt: auction.prompt },
+    radar: { ...sealed(radar, seat), prompt: radar.prompt },
+    plot: { ...sealed(plot, seat), prompt: plot.prompt },
     cookies: cookieView(cookies, seat),
     claw: { ...claw, ...summary(claw, seat, claw.phase !== "swap" && seat !== active) },
     bunny: {

@@ -1,6 +1,6 @@
 import { gameIds, type GameId, type Pair, type Seat, type Stroke } from "../core.ts"
 import { makeMeadow, scatterStars, shuffle, type Motion } from "./puzzles.ts"
-import { sketchWords } from "./prompts.ts"
+import { dials, episodes, perks, sketchWords } from "./prompts.ts"
 
 export interface Round {
   round: number
@@ -33,9 +33,9 @@ export interface Heist {
 }
 interface Games {
   shop: PrivateChoices<Pair<number>>
-  auction: PrivateChoices<Bids>
-  radar: PrivateChoices<number>
-  plot: PrivateChoices<string>
+  auction: PrivateChoices<Bids> & { prompt: number }
+  radar: PrivateChoices<number> & { prompt: number }
+  plot: PrivateChoices<string> & { prompt: number }
   cookies: Heist
   claw: Motion & {
     aim: Seat
@@ -119,9 +119,9 @@ export function makeHeist(heist = 1, scores: Pair<number> = [0, 0]): Heist {
 const cards = [0, 1, 2, 3, 4, 5]
 const make: { [K in GameId]: (round: number, previous?: Games[K]) => Games[K] } = {
   shop: () => choices(),
-  auction: () => choices(),
-  radar: () => choices(),
-  plot: () => choices(),
+  auction: round => ({ ...choices<Bids>(), prompt: round % perks.length }),
+  radar: round => ({ ...choices<number>(), prompt: round % dials.length }),
+  plot: round => ({ ...choices<string>(), prompt: round % episodes.length }),
   cookies: () => makeHeist(),
   claw: (round) => ({
     aim: first(round),
@@ -218,6 +218,14 @@ export function migrate(state: State): boolean {
   for (const id of draftGames) {
     if (state[id].revisions) continue
     state[id].revisions = empty()
+    changed = true
+  }
+  // A sealed answer has to keep the prompt its author saw. Older saves
+  // derived it from the original deck length instead of storing its index.
+  const original = { auction: 4, radar: 6, plot: 4 }
+  for (const id of ["auction", "radar", "plot"] as const) {
+    if (state[id].prompt !== undefined) continue
+    state[id].prompt = state[id].round % original[id]
     changed = true
   }
   return changed

@@ -124,7 +124,7 @@ export function shop(s: Screen, d: Draft) {
 
 export function auction(s: Screen, d: Draft) {
   const game = s.view.auction
-  const items = perks[game.round % perks.length]
+  const items = perks[game.prompt]
   if (game.reveal) {
     const [mine, theirs] = game.reveal
     const rows = items
@@ -180,7 +180,7 @@ export function radar(s: Screen, d: Draft) {
   const game = s.view.radar
   const leader = first(game.round),
     rating = leader === s.seat
-  const [l, r, question] = dials[game.round % dials.length]
+  const [l, r, question] = dials[game.prompt]
   const bar = (who: string, value: number) =>
     `<div class="dialRead"><b>${who}</b><b>${value}%</b></div><div class="bar"><span style="left:${value}%"></span></div>`
   if (game.reveal) {
@@ -220,11 +220,10 @@ export function radar(s: Screen, d: Draft) {
 export function plot(s: Screen, d: Draft) {
   const game = s.view.plot
   const opener = first(game.round)
-  const index = game.round % episodes.length
-  const [title, opening, ending, starts, ends] = episodes[index]
+  const [title, opening, ending, starts, ends] = episodes[game.prompt]
   const start = s.seat === opener
   if (game.reveal) {
-    const story = safe(combineStory(index, game.reveal[opener], game.reveal[other(opener)]))
+    const story = safe(combineStory(game.prompt, game.reveal[opener], game.reveal[other(opener)]))
     return result(s, "plot", "That’s our story!", title, `<div class="quote">${story}</div>`, "Next scene")
   }
   if (game.locked)

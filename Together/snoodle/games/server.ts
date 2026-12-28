@@ -133,8 +133,7 @@ function archive(ctx: Mutation, key: string, shared: Creation, parts: Pair<Creat
 
 function writeStory(state: State, actor: Seat, action: Action, ctx: Mutation) {
   const s = state.plot
-  const index = s.round % episodes.length
-  const [title] = episodes[index]
+  const [title] = episodes[s.prompt]
   const key = "plot-" + s.round
   const part = (line: string): Creation => ({ kind: "story", title, text: line })
   const done = choices(s, actor, action, (value) => {
@@ -149,7 +148,7 @@ function writeStory(state: State, actor: Seat, action: Action, ctx: Mutation) {
   }
   const lines = s.values as Pair<string>
   const start = first(s.round)
-  const story = combineStory(index, lines[start], lines[other(start)])
+  const story = combineStory(s.prompt, lines[start], lines[other(start)])
   archive(ctx, key, part(story), [part(lines[0]), part(lines[1])])
   finish(state, "plot", ctx)
 }
