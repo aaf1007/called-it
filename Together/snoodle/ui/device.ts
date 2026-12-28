@@ -115,6 +115,7 @@ export class Device implements StoragePort {
     const local = location.hostname === "127.0.0.1" && location.protocol === "http:"
     if (!this.native && wifiPage()) {
       this.wifi = new WifiSeat()
+      if (this.wifi.error) return
       this.memory += ".wifi"
       this.access += ".wifi"
     }
@@ -144,6 +145,7 @@ export class Device implements StoragePort {
     const session=await this.wifi.claim()
     if (!session) return false
     this.browserStorage.setItem(this.access,session)
+    this.wifi.joined()
     this.signed=true
     return true
   }

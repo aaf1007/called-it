@@ -70,7 +70,7 @@ export const keepsakes:Mount = (root,ui,detail) => {
       const kept = selected.kept[s.seat]
       const changed = version !== selected.version
       const waiting = selected.kept[other(s.seat)] ? partner+" chose Keep." : partner+" hasn’t chosen Keep."
-      body=paper(selected,session)+title("Keep this version?",ui.device.wifi?"Demo keepsakes last until the Mac ends the session.":changed?"This memory changed. Review the new version before deciding.":
+      body=paper(selected,session)+title("Keep this version?",changed?"This memory changed. Review the new version before deciding.":ui.device.wifi?"Demo keepsakes last until the Mac ends the session.":
         waiting+" Only two Keep choices save a copy for each of you after unlinking.")+
         (changed ? primary("review","Review new version") : primary(kept?"undo":"keep",kept?"Undo Keep":"Keep"))+
         secondary("back","Back to keepsakes")

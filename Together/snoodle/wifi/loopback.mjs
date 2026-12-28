@@ -9,7 +9,7 @@ import sharp from "sharp"
 async function decode(image) {
   const {data, info} = await sharp(Buffer.from(image)).ensureAlpha().raw().toBuffer({resolveWithObject:true})
   const link = jsQR(new Uint8ClampedArray(data), info.width, info.height)?.data
-  if (!/^http:\/\/127\.0\.0\.1:\d+\/wifi#[\w-]{43}$/.test(link)) throw Error("Expected a loopback QR code.")
+  if (!/^http:\/\/127\.0\.0\.1:\d+\/wifi#(?:Mia|Sam)\.[\w-]{43}$/.test(link)) throw Error("Expected a loopback QR code.")
   return link
 }
 

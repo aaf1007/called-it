@@ -97,7 +97,7 @@ async function play({input, output, getNetwork, showPairing, duration = lifetime
       "Type yes to start, or press Return to cancel.\n> ")
     for await (const answer of lines) {
       if (db) break
-      if (answer.trim() !== "yes") {
+      if (answer.trim().toLowerCase() !== "yes") {
         output.write("Cancelled. No server started.\n")
         return
       }
@@ -115,7 +115,7 @@ async function play({input, output, getNetwork, showPairing, duration = lifetime
       if (lines.closed) break
       const url = origin(pairing) + "/"
       timer = setTimeout(stop, duration)
-      output.write("\nScan one code per phone. Reopen the codes on this Mac at " + url +
+      output.write("\nDemo " + phones.address().port + " · Scan one code per phone. Reopen the codes on this Mac at " + url +
         "\nKeep this Mac awake. Press Return here to stop and erase the demo.\n")
       showPairing(url)
     }

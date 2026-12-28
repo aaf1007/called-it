@@ -65,9 +65,9 @@ function cover() {
   else if(device.wifi && !device.signed) {
     const demo=device.wifi
     content=art("home","sn-stamp")+(demo.canJoin ?
-      title("Play on two phones","This Wi-Fi demo is unencrypted. Use made-up notes and drawings only. Keep this tab open while you play.")+
+      title("Play on two phones","Demo "+demo.demoId+" · Check that both phones show this number. This Wi-Fi demo is unencrypted. Use made-up notes and drawings only. Keep this tab open while you play.")+
         (demo.error?'<p role="alert">'+safe(demo.error)+'</p>':"")+
-        primary("joinDemo",moving?"Joining…":"Join the demo",moving):
+        primary("joinDemo",moving?"Joining…":"Join as "+demo.name,moving):
       title("Scan your own code",demo.error || "Scan a different QR code on each phone. Each code works once."))
   }
   else if(leavingOffline) {

@@ -23,6 +23,7 @@ export function pairingPage(origin, seats) {
   <header>
     <b>snoodle</b>
     <h1>Scan a different code on each phone</h1>
+    <p><strong>Demo ${new URL(origin).port}</strong> · Check that both phones show this number.</p>
     <p>Join the same private Wi-Fi as this Mac. Each code works once.</p>
   </header>
   <div class="phones">${cards.join("")}</div>

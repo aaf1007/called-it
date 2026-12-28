@@ -53,6 +53,7 @@ async function request(path, params, session) {
   const reply = await fetch("/v1/" + path, {
     method:"POST", headers, body:JSON.stringify(params), redirect:"error", signal:AbortSignal.timeout(8000),
   })
+  if (reply.status === 401 && path === "sync" && !params.command) return {}
   if (!reply.ok) throw Error("Local playtest unavailable")
   return reply.json()
 }
@@ -65,6 +66,11 @@ async function temporaryAccount() {
 const phoneKey = (id, demo) => "?phone=" + id + (demo ? "&demo=1" : "")
 const accountKey = id => "snoodle.session" + phoneKey(id, true)
 const hasPair = () => ["A","B"].every(id => sessionStorage.getItem(accountKey(id)))
+async function stillTogether() {
+  if (!hasPair()) return false
+  const [a,b] = await Promise.all(["A","B"].map(id => request("sync", {}, sessionStorage.getItem(accountKey(id)))))
+  return a.apartment?.id && a.apartment.id === b.apartment?.id
+}
 async function createPair() {
   const info = await request("info", {})
   if (!info.sandbox || info.origin !== location.origin) throw Error("Only for the local sandbox")
@@ -107,7 +113,7 @@ shortcut.onclick = async () => {
   const demo = sessionStorage.getItem("snoodle.demo") !== "true"
   shortcut.disabled = true
   try {
-    if (demo && !hasPair()) {
+    if (demo && !await stillTogether()) {
       shortcut.textContent = "Pairing…"
       await createPair()
     }

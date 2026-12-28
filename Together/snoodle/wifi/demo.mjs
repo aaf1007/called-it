@@ -7,7 +7,7 @@ import {token, validToken} from "../service/database.ts"
 // one-time tickets for an already paired home, never an account credential.
 export function demo(db) {
   const rooms = apartments(db, engine)
-  const seats = ["Mia", "Sam"].map(name => ({name, uid:token(), ticket:token()}))
+  const seats = ["Mia", "Sam"].map(name => ({name, uid:token(), ticket:name + "." + token()}))
   const [mia, sam] = seats
   const setup = {
     name:mia.name, character:0, sofa:"lilac", zone:Intl.DateTimeFormat().resolvedOptions().timeZone, pick:0,
@@ -24,13 +24,21 @@ export function demo(db) {
   check(guest.apartment)
 
   const sessions = new Map()
-  function claim({ticket}) {
-    const seat = validToken(ticket) && seats.find(person => person.ticket === ticket)
-    if (!seat) throw new Closed("This code is invalid or has already been used.")
-    delete seat.ticket
-    const session = token()
-    sessions.set(session, seat.uid)
-    return {session}
+  function claim({ticket, nonce}) {
+    check(validToken(nonce))
+    const seat = seats.find(person => person.ticket === ticket)
+    if (!seat) throw new Closed("This code is invalid. Scan a code from the current demo on the Mac.")
+    if (seat.claim && seat.claim.nonce !== nonce) {
+      const available = seats.find(person => !person.claim)
+      throw new Closed(available
+        ? seat.name + "’s code has already been used. Scan " + available.name + "’s code on the Mac, or return to the original tab."
+        : "Both seats are taken. Return to the original tabs or restart the demo on the Mac.")
+    }
+    if (!seat.claim) {
+      seat.claim = {nonce, session:token()}
+      sessions.set(seat.claim.session, seat.uid)
+    }
+    return {session:seat.claim.session}
   }
   function sync(uid, input) {
     if (input.command !== undefined) {
@@ -65,7 +73,7 @@ export async function api(game, req, res) {
   try {
     if (req.url === "/seat") {
       const input = await payload(req, 1024)
-      check(Object.keys(input).length === 1)
+      check(Object.keys(input).length === 2 && "ticket" in input)
       return res.end(JSON.stringify(game.claim(input)))
     }
     const session = req.headersDistinct.authorization?.length === 1 &&

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import {spawnSync} from "node:child_process"
-import {randomUUID} from "node:crypto"
+import {randomBytes, randomUUID} from "node:crypto"
 import {once} from "node:events"
 import {mkdir, mkdtemp, readFile, rm, writeFile} from "node:fs/promises"
 import {get} from "node:http"
@@ -45,7 +45,7 @@ test("the executable refuses pipes and ships without the production service or r
 })
 
 test("requires an explicit yes after the warning and fails closed without a private network", async () => {
-  for (const answer of ["", "y", "no", "yes!", "yes"]) {
+  for (const answer of ["", "y", "no", "yes!", "yes please", "yes", "Yes", " YES "]) {
     const trial = run({allows:null})
     assert.match(trial.transcript(), /trusted private Wi-Fi.*unencrypted HTTP/)
     assert.match(trial.transcript(), /no personal data/)
@@ -54,7 +54,7 @@ test("requires an explicit yes after the warning and fails closed without a priv
     trial.input.end(answer + "\n")
     await trial.done
     assert.deepEqual(trial.opened, [])
-    assert.match(trial.transcript(), answer === "yes" ? /No private network/ : /Cancelled/)
+    assert.match(trial.transcript(), ["yes", "Yes", " YES "].includes(answer) ? /No private network/ : /Cancelled/)
     assert.doesNotMatch(trial.transcript(), /http:\/\//)
   }
 })
@@ -66,11 +66,12 @@ const post = (origin, path, body = {}, session) => {
   return fetch(origin + path, {method:"POST", headers, body:JSON.stringify(body), signal:AbortSignal.timeout(4000)})
 }
 const ticket = url => new URL(url).hash.slice(1)
+const nonce = () => randomBytes(32).toString("base64url")
 async function launch(t, options) {
   const trial = await launchLoopback(folder, options)
   t.after(trial.stop)
   const {origin} = new URL(trial.mia)
-  const claim = url => post(origin, "/seat", {ticket:ticket(url)})
+  const claim = (url, attempt = nonce()) => post(origin, "/seat", {ticket:ticket(url), nonce:attempt})
   const sync = (session, body) => post(origin, "/v1/sync", body, session)
   return {...trial, origin, claim, sync}
 }
@@ -102,6 +103,10 @@ test("only the Mac shows codes, only phones serve the marked app, and neither su
   }
   assert.match(host.headers.get("content-security-policy"), /default-src 'none'/)
   const codes = await host.text()
+  const demoId = "Demo " + new URL(mia).port
+  assert.ok(codes.includes(demoId) && transcript().includes(demoId))
+  assert.match(ticket(mia), /^Mia\./)
+  assert.match(ticket(sam), /^Sam\./)
   assert.match(codes, /Scan to play as Mia.*Scan to play as Sam/s)
   assert.ok(!codes.includes(ticket(mia)) && !codes.includes(ticket(sam)))
   assert.equal((await getPage(hostURL + "wifi.css")).status, 200)
@@ -132,11 +137,12 @@ test("single-use tickets are separate from bearer sessions and cannot open accou
     assert.equal(response.status, 403)
   }
   assert.equal((await fetch(origin + "/seat", {method:"POST", headers:{origin}, body:"{}"})).status, 400)
-  for (const body of [null, [], {}, {ticket:ticket(mia), name:"Sam"}, {ticket:"x".repeat(1500)}]) {
+  for (const body of [null, [], {}, {ticket:ticket(mia)}, {ticket:ticket(mia), nonce:"bad"},
+    {ticket:ticket(mia), nonce:nonce(), name:"Sam"}, {ticket:"x".repeat(1500)}]) {
     assert.equal((await post(origin, "/seat", body)).status, 400)
   }
-  for (const value of ["bad", "x".repeat(43), ["x"]]) {
-    assert.equal((await post(origin, "/seat", {ticket:value})).status, 410)
+  for (const value of ["bad", "x".repeat(43), ["x"], ticket(mia).replace("Mia","Sam")]) {
+    assert.equal((await post(origin, "/seat", {ticket:value, nonce:nonce()})).status, 410)
   }
   const race = await Promise.all([claim(mia), claim(mia)])
   assert.deepEqual(race.map(r => r.status).sort(), [200, 410])
@@ -146,7 +152,7 @@ test("single-use tickets are separate from bearer sessions and cannot open accou
   assert.deepEqual(Object.keys(result), ["session"])
   const {session} = result
   assert.ok(/^[\w-]{43}$/.test(session) && !mia.includes(session) && !sam.includes(session))
-  assert.equal((await post(origin, "/seat", {ticket:session})).status, 410)
+  assert.equal((await post(origin, "/seat", {ticket:session, nonce:nonce()})).status, 410)
   for (const bad of [undefined, "bad", ticket(mia), ticket(sam), "x".repeat(43)]) {
     assert.equal((await sync(bad)).status, 401)
   }
@@ -161,10 +167,30 @@ test("single-use tickets are separate from bearer sessions and cannot open accou
   assert.equal((await sync(session, {padding:"x".repeat(256 * 1024)})).status, 400)
   assert.ok(!/[\w-]{43}/.test(transcript()))
   const fresh = await launch(t)
+  assert.notEqual(new URL(fresh.mia).port, new URL(mia).port)
   assert.equal((await fresh.sync(session)).status, 401)
   assert.equal((await fresh.claim(sam)).status, 410)
   assert.equal((await claim(sam)).status, 200)
   assert.equal((await claim(sam)).status, 410)
+})
+
+test("a lost seat reply can be retried only with the original ticket and tab nonce", async t => {
+  const {mia, sam, claim, sync} = await launch(t)
+  const attempt = nonce()
+  const lost = await claim(mia, attempt)
+  assert.equal(lost.status, 200)
+  const duplicate = await claim(mia)
+  assert.equal(duplicate.status, 410)
+  assert.match((await duplicate.json()).error, /Mia’s code has already been used. Scan Sam’s code/)
+  assert.equal((await sync(attempt)).status, 401)
+  const partner = await (await claim(sam)).json()
+  const full = await claim(sam, attempt)
+  assert.equal(full.status, 410)
+  assert.match((await full.json()).error, /Both seats are taken/)
+  const retry = await (await claim(mia, attempt)).json()
+  assert.deepEqual(retry, await lost.json())
+  assert.notEqual(retry.session, partner.session)
+  assert.equal((await (await sync(retry.session)).json()).apartment.screen.seat, 0)
 })
 
 function act(home, area, action) {
