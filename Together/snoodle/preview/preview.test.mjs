@@ -42,7 +42,11 @@ async function launch(t) {
 }
 
 test("standalone bundle limits framing and sign-in to the local sandbox", {timeout:15000}, async t => {
-  assert.deepEqual((await readdir(folder)).sort(), ["Play Snoodle.command", "Play on two phones.command", "Support"])
+  assert.deepEqual((await readdir(folder)).sort(), ["Play Snoodle.command", "Play on two phones.command", "Start here.txt", "Support"])
+  const guide = await readFile(join(folder, "Start here.txt"), "utf8")
+  assert.match(guide, /Play Snoodle\.command/)
+  assert.match(guide, /Play on two phones\.command/)
+  assert.match(guide, /unencrypted/)
   const code = await readFile(join(folder, "Support/server.mjs"), "utf8")
   assert.doesNotMatch(code, /nodemailer|appleid\.apple\.com|SMTP_HOST|SNOODLE_ORIGIN|node_modules/)
   const {get, post, origin, stop} = await launch(t)

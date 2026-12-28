@@ -33,7 +33,11 @@ Press Return in Terminal when done. This erases the in-memory database. Close th
 
 Choose **Play nearby** from the welcome screen or Play. Enter a nickname and choose **Create nearby room**. Keep the host app open and allow local network access if prompted. The second phone scans the QR code or opens the copied link in a browser, enters its own nickname and taps **Join room**. Compare both codes before tapping **Let them in**.
 
-Both people can choose a game and invite the other to it. After a guest refresh, choose **Rejoin room** in the original tab. Timed games keep counting down. The iPhone runs this temporary room, including the other player’s game state. Use a trusted network and partner. Keep both phones awake. The guest connection uses HTTP and WebSockets on the local network. Neither phone signs in. Temporary game rewards stay in the room.
+Both people can choose a game and invite the other to it. The iPhone runs the room, including both players’ game state. Keep both phones awake and use a trusted network and partner. The guest connection uses unencrypted HTTP and WebSockets. Neither phone signs in. Timed games keep counting down during interruptions. Hearts and stamps last until the room closes.
+
+If a connection drops, keep the host app open and use **Try again** in the guest tab. After a refresh, choose **Rejoin room** in that tab.
+
+If the guest closed the tab, wait for the host to show **Invite again**. **Keep waiting** leaves the old link active. **Create new code** replaces it and keeps the game in progress. Have the same partner scan the new QR code and compare the new codes before approving. The returning player can see that seat’s private turns and drafts. Start a new room to play with someone else.
 
 **Original date-night games** opens the earlier library, with its own one-phone and two-phone setup. Its [test guide](Together-testing.md) and [optional relay](../Together/server/README.md) are separate.
 

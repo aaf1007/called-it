@@ -33,6 +33,7 @@ for (const [name, file] of [["qrcode", "license"], ["dijkstrajs", "LICENSE.md"]]
   await copyFile(source("../../node_modules/" + name + "/" + file), join(support, name + "-license.txt"))
 }
 const launcher = "Play Snoodle.command"
+await copyFile(source("Start here.txt"), join(output, "Start here.txt"))
 await copyFile(source(launcher), join(output, launcher))
 await chmod(join(output, launcher), 0o755)
 await packageWifi(output)
