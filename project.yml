@@ -11,12 +11,32 @@ settings:
     GENERATE_INFOPLIST_FILE: YES
     MARKETING_VERSION: "0.1"
     CURRENT_PROJECT_VERSION: 1
+    SNOODLE_BUNDLE: ca.calledit.pilot
+    SNOODLE_DOMAIN: ""
+    SNOODLE_REQUIRE_ONLINE: "NO"
+    SNOODLE_GROUP: group.$(SNOODLE_BUNDLE).snoodle
+    SNOODLE_CAPABILITIES: Configuration/Local.entitlements
 targets:
   CalledIt:
     type: application
     platform: iOS
-    sources: [App]
+    sources:
+      - path: App
+        excludes: ["PrivacyInfo.xcprivacy"]
+      - SnoodleShared
     postBuildScripts:
+      - name: Prepare Snoodle
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/QA/configure-snoodle.mjs
+          - $(SRCROOT)/App/PrivacyInfo.xcprivacy
+          - $(SRCROOT)/$(SNOODLE_CAPABILITIES)
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/PrivacyInfo.xcprivacy
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Snoodle.html
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Nearby.html
+        script: |
+          "$SRCROOT/QA/build-snoodle.sh"
       - name: Verify embedded decks
         basedOnDependencyAnalysis: false
         inputFiles:
@@ -27,15 +47,32 @@ targets:
           "$SRCROOT/QA/verify-decks.sh" "$TARGET_BUILD_DIR/$WRAPPER_NAME"
     dependencies:
       - package: DateGame
+      - target: SnoodleWidgets
+        embed: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: ca.calledit.pilot
+        PRODUCT_BUNDLE_IDENTIFIER: $(SNOODLE_BUNDLE)
+        CODE_SIGN_ENTITLEMENTS: $(SNOODLE_CAPABILITIES)
+        INFOPLIST_FILE: Configuration/Snoodle.plist
         TARGETED_DEVICE_FAMILY: "1"
-        INFOPLIST_KEY_CFBundleDisplayName: Called It!
+        INFOPLIST_KEY_CFBundleDisplayName: Snoodle
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_APPICON_NAME: SnoodleIcon
+  SnoodleWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [SnoodleShared, SnoodleWidgets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(SNOODLE_BUNDLE).widget
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        CODE_SIGN_ENTITLEMENTS: Configuration/Local.entitlements
+        INFOPLIST_FILE: Configuration/Widgets.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Snoodle
   CalledItTests:
     type: bundle.unit-test
     platform: iOS
@@ -49,7 +86,7 @@ targets:
       - target: CalledIt
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: ca.calledit.pilot.tests
+        PRODUCT_BUNDLE_IDENTIFIER: $(SNOODLE_BUNDLE).tests
 schemes:
   CalledIt:
     build:

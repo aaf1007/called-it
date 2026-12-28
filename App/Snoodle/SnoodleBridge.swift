@@ -8,6 +8,7 @@ final class SnoodleBridge: NSObject, WKNavigationDelegate, WKScriptMessageHandle
     private let apple = SnoodleApple()
     private let files = SnoodleFiles()
     private let games: () -> Void
+    private let nearby: (Bool) -> Void
     private let failed: () -> Void
     private let consumed: (UUID) -> Void
     private let page = Bundle.main.url(forResource: "Snoodle", withExtension: "html")
@@ -20,8 +21,12 @@ final class SnoodleBridge: NSObject, WKNavigationDelegate, WKScriptMessageHandle
     private var reloads: [Date] = []
     private var terminated = false
 
-    init(games: @escaping () -> Void, failed: @escaping () -> Void, consumed: @escaping (UUID) -> Void) {
+    init(
+        games: @escaping () -> Void, nearby: @escaping (Bool) -> Void,
+        failed: @escaping () -> Void, consumed: @escaping (UUID) -> Void
+    ) {
         self.games = games
+        self.nearby = nearby
         self.failed = failed
         self.consumed = consumed
     }
@@ -170,6 +175,10 @@ final class SnoodleBridge: NSObject, WKNavigationDelegate, WKScriptMessageHandle
             }
         case "classics":
             if active { games() }
+        case "nearby":
+            guard active, let selection = args["game"] as? String, ["bloom", "all"].contains(selection)
+            else { throw SnoodleError.invalidRequest }
+            nearby(selection == "bloom")
         case "haptic":
             guard active else { return true }
             switch args["style"] as? String {

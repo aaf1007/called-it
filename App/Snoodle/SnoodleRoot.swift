@@ -6,12 +6,17 @@ struct SnoodleRoot: View {
     @Environment(\.scenePhase) private var phase
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showingGames = false
+    @State private var nearby: QuickRoom?
     @State private var failed = false
     @State private var pendingLink: Incoming?
 
     struct Incoming: Identifiable {
         let id = UUID()
         let url: URL
+    }
+    private struct QuickRoom: Identifiable {
+        let id = UUID()
+        let wordRace: Bool
     }
 
     var body: some View {
@@ -27,9 +32,10 @@ struct SnoodleRoot: View {
                 }
             } else {
                 SnoodlePhone(
-                    active: phase == .active && !showingGames,
+                    active: phase == .active && !showingGames && nearby == nil,
                     size: typeSize.isAccessibilitySize ? 23 : typeSize >= .xxLarge ? 19 : 16,
-                    link: $pendingLink, games: { showingGames = true }, failed: { failed = true }
+                    link: $pendingLink, games: { showingGames = true },
+                    nearby: { nearby = QuickRoom(wordRace: $0) }, failed: { failed = true }
                 )
                 .ignoresSafeArea(.container)
             }
@@ -40,6 +46,9 @@ struct SnoodleRoot: View {
         .onOpenURL { receive($0) }
         .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
             if let url = activity.webpageURL { receive(url) }
+        }
+        .fullScreenCover(item: $nearby) { room in
+            TogetherView(nearbyWordRace: room.wordRace)
         }
         .fullScreenCover(isPresented: $showingGames) {
             VStack(spacing: 0) {
@@ -78,10 +87,11 @@ private struct SnoodlePhone: UIViewRepresentable {
     let size: Int
     @Binding var link: SnoodleRoot.Incoming?
     let games: () -> Void
+    let nearby: (Bool) -> Void
     let failed: () -> Void
 
     func makeCoordinator() -> SnoodleBridge {
-        SnoodleBridge(games: games, failed: failed) { id in
+        SnoodleBridge(games: games, nearby: nearby, failed: failed) { id in
             if link?.id == id { link = nil }
         }
     }

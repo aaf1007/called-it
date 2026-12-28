@@ -56,6 +56,7 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
       (online ? row("createHome","home","Create an apartment","Decorate first, then invite your partner.")+
         row("paste","mail","I have a spare key","Open an invitation or recovery link.","note") : "")+
       (!data.local && !signed ? row("local","play","Share one phone","Play offline and take private turns.","game"):"")+
+      (device.native ? row("nearby","play","Play nearby","Two phones on the same Wi-Fi. No account needed.","question"):"")+
       history + (signed ? secondary("account","Account") : "") + '</div><footer class="sn-footer">'+
       (online ? secondary(signed?"logout":"restore",signed?"Sign out":"Already paired? Sign in") : "")+
       (device.native ? secondary("classics","Original date-night games"):"")+"</footer></section>"
@@ -184,6 +185,7 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
       case "renew": check(canRenew());local=false;return go("access")
       case "edit": local=false;return go("make")
       case "classics": return device.classics()
+      case "nearby": return device.nearby()
       case "paste": delete data.welcomeOwner;checkKey = "";return go("paste")
       case "look":
         data.key = keyFromLink(checkKey,device.origin)

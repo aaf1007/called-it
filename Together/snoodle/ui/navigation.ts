@@ -33,7 +33,7 @@ function activity<V>(name:Activity,mount:(root:HTMLElement,client:Client<V>)=>Mo
     const valid=()=>alive && id===session.home && seat===session.screen?.seat
     const read=():Snapshot<V>=>{
       const s=session.screen!
-      return {...s,view:s.features[name] as V}
+      return {...s,view:s.features[name] as V,nearby:device.native && session.local?"available":undefined}
     }
     // A controller may flush a private edit as it is destroyed. Give it its
     // last snapshot for cleanup but never let it write to a new pairing.
@@ -47,6 +47,7 @@ function activity<V>(name:Activity,mount:(root:HTMLElement,client:Client<V>)=>Mo
       handoff:()=>{if(valid())ui.handoff()},
       toast:text=>{if(valid())ui.toast(text)},
       haptic:style=>{if(valid())device.haptic(style)},
+      nearby:game=>{if(valid() && game==="bloom" && session.local)void device.nearby(game).catch(ui.warning)},
       async invite(game){
         if(!valid() || !await session.send("mail",{type:"invite",game}))return false
         client.toast("Invitation sent to "+last.names[other(seat)]+"!")

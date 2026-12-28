@@ -238,6 +238,10 @@ export class Device implements StoragePort {
     if (this.bridge) void this.bridge.postMessage({op:"classics"})
     else throw new Refusal("Open the iPhone app for the original game collection.")
   }
+  async nearby(game:"bloom"|"all"="all") {
+    check(this.bridge,"Open Snoodle on an iPhone to host a nearby game.")
+    await replyOf(this.bridge,{op:"nearby",game})
+  }
   haptic(style = "tap"): void {
     if (this.bridge) void this.bridge.postMessage({op:"haptic",style}).catch(() => {})
   }

@@ -35,14 +35,16 @@ function intro(s: Screen) {
   const rule = (picture: string, text: string) =>
     `<div class="duelRule">${singleIcon(picture)}<span>${text}</span></div>`
   const action = local
-    ? primary("all", "Choose another game")
+    ? s.nearby === "available" ? primary("nearby", "Play on two phones") : primary("all", "Choose another game")
     : counting
       ? '<b class="duelCount" aria-live="polite"></b>'
       : ready
         ? minor("ready", "Cancel ready")
         : primary("ready", "I’m ready")
   const help = local
-    ? "You’ll need two paired phones to race at the same time."
+    ? s.nearby === "available"
+      ? "Start a separate race on the same Wi-Fi. Your partner can join in a browser."
+      : "You’ll need two paired phones to race at the same time."
     : counting
       ? "Your board opens together."
       : ready

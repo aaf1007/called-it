@@ -32,6 +32,7 @@ export const play:Mount = (root,ui) => {
       '<div class="play-pair">'+button("doodle",sticker("sketch")+"<span>Doodle Together</span>","paint")+
       button("dates",jarArt+"<span>Date Match</span>","match")+'</div>'+
       row("quest",earned===4?"star":"pet","Clover’s carnival",earned===4?"Crown earned!":earned+" of 4 stamps this week","game")+
+      (ui.device.native?row("nearby","play","Play nearby","Open a temporary room on two phones over Wi-Fi.","question"):"")+
       (ui.device.native?row("classics","play","Date-night games","The original collection on one or two phones."):"")+
       row("apartment","home","Our apartment","Decorate or play with Clover.","note")+
       '</section>'
@@ -47,6 +48,7 @@ export const play:Mount = (root,ui) => {
       case "open":return ui.open("games",detail)
       case "doodle":case "dates":case "apartment":return ui.open(cmd)
       case "classics":return ui.device.classics()
+      case "nearby":return ui.device.nearby()
     }
   },ui.warning)
 }
