@@ -21,7 +21,8 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
   const inner = document.createElement("div")
   inner.className = "sn-entrance"
   root.replaceChildren(inner)
-  let stage:Stage = session.status?.invitation ? "sent" : data.key ? "paste" : "hello"
+  const canRenew = () => !!(data.welcomeOwner && data.welcomeOwner === session.status?.account && d.name)
+  let stage:Stage = session.status?.invitation ? "sent" : data.key ? "paste" : canRenew() ? "closed" : "hello"
   let local = false
   let incoming: Invitation | undefined
   let info: ServiceInfo | undefined
@@ -94,7 +95,10 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
     if (stage === "sent" && session.status?.invitation) {
       return keyPage(session.status.invitation,device.origin,device.native,device.preview)+secondary("account","Account")+secondary("logout","Sign out")
     }
-    return title("This key is closed","It may have expired or been canceled. An old link can’t open a new apartment.") +
+    if (canRenew() && !incoming) return title("Your spare key is closed",
+      "Your welcome is still here. Choose how your partner can join and share a fresh link.")+
+      primary("renew","Make a new key")+secondary("edit","Edit my welcome")+secondary("back","Back to Snoodle")
+    return title("This key is closed","It may have expired or been canceled. Ask your partner for a new link.") +
       primary("back","Back to Snoodle")+secondary("paste","Check a different key")
   }
   function draw() {
@@ -170,9 +174,10 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
       case "account":return ui.open("account")
       case "archive": await session.refresh(true); ui.open("keepsakes","archive"); return
       case "createHome": case "local": local = id === "local";return go("make")
-      case "edit": return go("make")
+      case "renew": check(canRenew());local=false;return go("access")
+      case "edit": local=false;return go("make")
       case "classics": return device.classics()
-      case "paste": checkKey = "";return go("paste")
+      case "paste": delete data.welcomeOwner;checkKey = "";return go("paste")
       case "look":
         data.key = keyFromLink(checkKey,device.origin)
         await device.save()
@@ -224,6 +229,7 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
         if (stage === "paste" && data.key && incoming) return go("accept")
         // fall through
       case "decline":
+        if (stage === "closed") delete data.welcomeOwner
         delete data.key
         incoming = undefined
         save()

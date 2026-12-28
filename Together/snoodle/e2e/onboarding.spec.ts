@@ -126,3 +126,57 @@ test("a temporarily busy invitation survives relaunch, cancellation really close
     await guest.close()
   }
 })
+
+test("the compact navigation keeps five readable, separate labels at the largest size",async({page})=>{
+  await page.setViewportSize({width:320,height:640})
+  await openApp(page)
+  await tap(page,"local")
+  await fill(page,"name","Bo")
+  await fill(page,"partner","Jo")
+  await tap(page,"next","skip","skip")
+  await expect(page.locator(".sn-nav")).toBeVisible()
+  await page.evaluate(async()=>{
+    document.documentElement.style.fontSize="23px"
+    await document.fonts.ready
+  })
+  const labels=await page.locator(".sn-nav button").evaluateAll(items=>items.map(button=>{
+    const range=document.createRange()
+    range.selectNodeContents(button.lastChild!)
+    const {left,right}=range.getBoundingClientRect()
+    return {left,right,height:button.clientHeight}
+  }))
+  expect(labels).toHaveLength(5)
+  for(const [idx,label] of labels.entries()) {
+    expect(label.height).toBeGreaterThanOrEqual(44)
+    if(idx>0)expect(label.left-labels[idx-1].right).toBeGreaterThanOrEqual(5)
+  }
+})
+
+test("a closed key can be replaced from a saved welcome even after a restart",async({page,browser,baseURL})=>{
+  const second=await browser.newPage({baseURL,hasTouch:true,isMobile:true})
+  const email=randomUUID()+"@example.test"
+  try {
+    await openApp(page)
+    await tap(page,"createHome")
+    await fill(page,"name","Ali")
+    await tap(page,"next")
+    await fill(page,"text","Whiskers on the couch")
+    await tap(page,"store","next","skip","instant","create")
+    await signIn(page,email)
+    await tap(page,"create")
+    const firstKey=await spareKey(page)
+    await openApp(second)
+    await tap(second,"restore")
+    await signIn(second,email)
+    await tap(second,"cancel")
+    await expect(second.locator(".sn-qr")).toHaveCount(0)
+    await page.reload()
+    await tap(page,"edit")
+    await expect(page.locator("[name=name]")).toHaveValue("Ali")
+    await tap(page,"next")
+    await expect(page.locator("[name=text]")).toHaveValue("Whiskers on the couch")
+    await page.reload()
+    await tap(page,"renew","create")
+    expect(await spareKey(page)).not.toBe(firstKey)
+  } finally {await second.close()}
+})

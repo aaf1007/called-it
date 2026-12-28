@@ -32,6 +32,7 @@ export interface Pending {
   command: object
 }
 export interface Preferences {
+  owner?: string
   preferred?: Moment
   note?: string
 }
@@ -41,6 +42,8 @@ export interface Saved {
   draft: Draft
   key?: string
   guestName?: string
+  welcomeOwner?: string
+  privateDrafts?: Record<string,{owner:string,text:string}>
   pending?: Pending
   preferences: Record<string,Preferences>
 }

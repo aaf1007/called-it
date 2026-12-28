@@ -59,7 +59,13 @@ export class Session {
   get prefs() {
     const seat = this.screen?.seat ?? 0
     check(this.home)
-    return this.storage.data.preferences[this.home + "/" + seat] ??= {}
+    const prefs=this.storage.data.preferences[this.home + "/" + seat] ??= {}
+    if (!this.local && this.status) prefs.owner=this.status.account
+    return prefs
+  }
+  archivedDraft(home:string) {
+    const draft=this.storage.data.privateDrafts?.[home]
+    return draft && draft.owner===this.status?.account ? draft.text : undefined
   }
   now() { return this.local ? Date.now() : Date.now()+this.skew }
 
@@ -124,8 +130,24 @@ export class Session {
     }
     const changed = prior?.account !== status.account || prior?.apartment?.id !== status.apartment?.id
     const previous = prior?.apartment?.id
-    if (previous && changed) {
-      for (const seat of [0,1]) delete data.preferences[previous+"/"+seat]
+    if (changed) {
+      // The other person may have left while this phone was asleep. A private
+      // draft follows only its writer, on this device, until they sign out.
+      for (const [key,prefs] of Object.entries(data.preferences)) {
+        const home=key.split("/")[0]
+        if (home===status.apartment?.id || home===data.local?.id) continue
+        if (!prefs.owner && previous!==home) continue
+        if (prefs.owner===status.account && prefs.note?.trim()) {
+          data.privateDrafts ??= {}
+          data.privateDrafts[home]={owner:status.account,text:prefs.note}
+        }
+        delete data.preferences[key]
+      }
+      if (status.apartment || data.welcomeOwner!==status.account) delete data.welcomeOwner
+    }
+    if (record(pending?.command)) {
+      if (pending.command.type==="create" && status.invitation?.side==="owner") data.welcomeOwner=status.account
+      if (pending.command.type==="cancel") delete data.welcomeOwner
     }
     if (prior?.account === status.account && status.archives === prior.archives) status.history ??= prior.history
     const update = changed || !!this.problem || !!status.apartment?.screen || history ||
@@ -300,6 +322,8 @@ export class Session {
     const {data} = this.storage
     delete data.key
     delete data.guestName
+    delete data.welcomeOwner
+    delete data.privateDrafts
     data.draft = fresh()
     delete data.pending
     data.preferences = Object.fromEntries(Object.entries(data.preferences).filter(([key]) =>

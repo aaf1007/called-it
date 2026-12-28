@@ -63,3 +63,24 @@ test("the original phone can stop recovery and the helper sees what disappears b
     expect(pair.help).toBeFalsy()
   } finally { await guest.close(); await replacement.close() }
 })
+
+test("a draft survives the partner leaving even while this phone is closed",async({page,browser,baseURL})=>{
+  const guest=await browser.newPage({baseURL,hasTouch:true,isMobile:true})
+  const note="I saved it for us, not for sending"
+  try {
+    await together(page,guest)
+    await tap(page,"notes","compose")
+    await fill(page,"letter",note)
+    await page.goto("about:blank")
+    await tap(guest,"settings","keepsakes","leave","unlink","archive")
+    await expect(guest.locator("#app")).not.toContainText(note)
+    await page.goto("/app")
+    await tap(page,"archive")
+    await expect(page.getByText("Only on this phone")).toBeVisible()
+    await page.locator('[data-sn^="item/"]').first().tap()
+    await expect(page.locator(".letter-paper")).toContainText(note)
+    await tap(page,"back","back","logout")
+    await expect(page.locator('[data-sn="restore"]')).toBeVisible()
+    expect(await page.evaluate(()=>localStorage.getItem("snoodle.v1"))).not.toContain(note)
+  } finally {await guest.close()}
+})

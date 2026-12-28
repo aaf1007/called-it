@@ -131,6 +131,14 @@ test("a more recent note draft survives sending and an interrupted read never er
   assert.equal(first.screen,undefined)
   assert.equal(first.home,undefined)
   assert.equal(phone.data.preferences[home+"/0"],undefined)
+  assert.equal(first.archivedDraft(home),"Next draft")
+  const reopened=new Session(phone,engine)
+  assert.equal(reopened.archivedDraft(home),undefined)
+  await reopened.refresh()
+  assert.equal(reopened.archivedDraft(home),"Next draft")
+  assert.doesNotMatch(JSON.stringify(api.request("b",{history:true},Date.now())),/Next draft/)
+  await reopened.exit()
+  assert.equal(phone.data.privateDrafts,undefined)
 })
 
 test("a phone merges unchanged lists, loads an older drawing and discards it on unlink", async t => {

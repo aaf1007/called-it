@@ -1,7 +1,7 @@
 .sn-nav {display:grid;grid-template-columns:repeat(5,1fr);border-top:2px solid #edf0f4;
   background:white;padding:8px 6px max(8px,var(--sab));gap:1px;flex:none}
 .sn-nav button {min-height:55px;min-width:0;display:flex;align-items:center;flex-direction:column;
-  font:875 .8rem/1.2 var(--body);color:#657489;letter-spacing:-.12px;gap:4px}
+  font:875 min(.8rem,4.4vw)/1.2 var(--body);color:#657489;letter-spacing:-.12px;gap:4px}
 .sn-nav span {height:37px;width:min(54px,95%);position:relative;display:grid;place-items:center;border-radius:14px}
 .sn-nav svg {width:34px;height:34px}
 .sn-nav [aria-current] {color:#0475b6}

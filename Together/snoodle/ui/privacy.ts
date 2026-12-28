@@ -7,7 +7,7 @@ import {input} from "./move.ts"
 import {dateLabel,itemIcon,paper} from "./paper.ts"
 import "./privacy.css"
 
-function archived(history:PrivateArchive[], inspect:string) {
+function archived(history:PrivateArchive[], inspect:string, draftOf:(home:string)=>string|undefined) {
   let selected:Creation|undefined
   const sections = history.map(({items,closed,home}) => {
     const entries = (heading:string,list:Creation[],type:string) => list.length ?
@@ -17,8 +17,10 @@ function archived(history:PrivateArchive[], inspect:string) {
         const preview = item.kind==="note" ? item.text?.slice(0,64) : undefined
         return row("item/"+key,itemIcon(item),item.title,preview || (item.drawing?"Drawing":"Read privately"),"note")
       }).join("") : ""
+    const draft=draftOf(home)
+    const unsent=draft ? entries("Only on this phone",[{kind:"note",title:"Unsent draft",text:draft}],"d") : ""
     return '<b class="sn-chip">'+dateLabel(closed)+'</b>'+
-      (entries("Yours",items.personal.map(p=>p.item),"p")+entries("Kept together",items.together,"t") ||
+      (unsent+entries("Yours",items.personal.map(p=>p.item),"p")+entries("Kept together",items.together,"t") ||
       "<p>No saved items from this apartment.</p>")
   }).join("")
   return selected ? paper(selected) : art("notes","sn-stamp")+
@@ -35,7 +37,7 @@ export const keepsakes:Mount = (root,ui,detail) => {
     const account = session.status
     const s = session.screen
     if (archive) {
-      paint(root,header("Archive")+'<div class="sn-body">'+archived(account?.history ?? [],inspect)+"</div>")
+      paint(root,header("Archive")+'<div class="sn-body">'+archived(account?.history ?? [],inspect,home=>session.archivedDraft(home))+"</div>")
       return
     }
     if (!s) return
@@ -58,6 +60,7 @@ export const keepsakes:Mount = (root,ui,detail) => {
       "Both of you lose access to this apartment, partner widgets, invites and recovery. You can’t undo this.")+
       '<section class="sn-paper sn-stack"><h2>If you leave now</h2><p>'+personal+" and "+together+
       " will go to your private archive.</p>"+
+      (session.prefs.note?.trim()?"<p>Your unsent draft stays private on this phone until you sign out.</p>":"")+
       entries("Your own work",account?.apartment?.review ?? [])+
       entries("Kept together",s.memories.filter(m=>m.kept.every(Boolean)))+
       entries("No shared copy",s.memories.filter(m=>!m.kept.every(Boolean)))+
