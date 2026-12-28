@@ -1,0 +1,154 @@
+import assert from "node:assert/strict"
+import {execFileSync} from "node:child_process"
+import {once} from "node:events"
+import {mkdtemp,readFile,rm} from "node:fs/promises"
+import {createServer} from "node:http"
+import {tmpdir} from "node:os"
+import {join} from "node:path"
+import {after,test} from "node:test"
+import {WebSocketServer} from "ws"
+import {chromium,webkit} from "@playwright/test"
+import {solve} from "../games/bloom.ts"
+
+const temp=await mkdtemp(join(tmpdir(),"nearby-"))
+after(()=>rm(temp,{recursive:true,force:true}))
+const html=join(temp,"Nearby.html")
+execFileSync(process.execPath,[join(import.meta.dirname,"../build.mjs"),html,join(import.meta.dirname,"main.ts")])
+const page=await readFile(html)
+
+// Exercise the two full documents, including the normal browser WebSocket.
+// Only the native message handler is replaced. Native framing is covered
+// separately by NearbyRoomTests and by the simulator-to-browser walkthrough.
+async function fixture(t,host){
+  const server=createServer((_,res)=>{
+    res.writeHead(200,{"content-type":"text/html; charset=utf-8","cache-control":"no-store"})
+    res.end(page)
+  })
+  const sockets=new WebSocketServer({host:"127.0.0.1",port:0,maxPayload:4096})
+  await once(sockets,"listening")
+  server.listen(0,"127.0.0.1")
+  await once(server,"listening")
+  const base="http://127.0.0.1:"+server.address().port+"/"
+  let id="",key="",link="",socket,allowed=false,dismissed=false
+  const code=()=>key.slice(-4).toUpperCase()
+  const emit=data=>host.evaluate(input=>window.receiveFromPhone(input),{id,...data})
+  t.after(()=>{
+    for(const client of sockets.clients)client.terminate()
+    sockets.close()
+    server.close()
+    server.closeAllConnections()
+  })
+  await host.exposeFunction("ios",async message=>{
+    switch(message.t){
+      case "nearby":
+        id=message.id
+        link=base+"#room="+id+"&ws="+sockets.address().port
+        return emit({t:"ready",link})
+      case "approve":
+        assert.equal(message.code,code())
+        allowed=true
+        return emit({t:"approved"})
+      case "data":
+        assert.ok(allowed)
+        assert.ok(Buffer.byteLength(JSON.stringify(message.data))<96*1024)
+        return socket?.send(JSON.stringify(message))
+      case "end":socket?.send(JSON.stringify({t:"ended"}));break
+      case "dismiss":dismissed=true
+    }
+  })
+  await host.addInitScript(()=>{
+    window.calledItLaunch={selected:"bloom",progress:{}}
+    const bridge={postMessage:value=>window.ios(value)}
+    window.webkit??={}
+    window.webkit.messageHandlers??={}
+    window.webkit.messageHandlers.together=bridge
+  })
+  sockets.on("connection",client=>{
+    client.on("message",raw=>{
+      const msg=JSON.parse(raw)
+      if(msg.role==="guest"){
+        assert.equal(msg.id,id)
+        if(key)assert.equal(msg.key,key)
+        socket=client
+        key=msg.key
+        client.send('{"t":"ready"}')
+        client.send(JSON.stringify({t:"peer",code:code()}))
+        void emit({t:"peer",code:code()})
+      }else if(msg.t==="ping")client.send('{"t":"pong"}')
+      else if(msg.t==="data" && allowed)void emit(msg)
+      else if(msg.t==="end")void emit({t:"guestLeft"})
+    })
+    client.on("close",()=>{
+      if(socket===client && !host.isClosed())void emit({t:"left"}).catch(()=>{})
+    })
+  })
+  return {base,invite:()=>link,left:()=>dismissed}
+}
+
+const click=async(page,...controls)=>{
+  for(const value of controls)await page.locator('[data-sn="'+value+'"]').tap()
+}
+const button=(page,name)=>page.getByRole("button",{name,exact:true})
+const tiles=phone=>phone.getByRole("button",{name:/^[A-Z], row \d, column \d$/})
+
+for(const engine of [webkit,chromium]){
+  test(engine.name()+" nearby · privacy, two word racers, a tab reload, an invitation and leaving",{timeout:60000},async t=>{
+    const browser=await engine.launch()
+    const errors=[]
+    const phone=async width=>{
+      const p=await browser.newPage({isMobile:true,hasTouch:true,viewport:{width,height:width===320?568:844}})
+      p.setDefaultTimeout(7500)
+      p.on("pageerror",e=>errors.push(e.message))
+      return p
+    }
+    const a=await phone(390)
+    const b=await phone(320)
+    const bridge=await fixture(t,a)
+    t.after(()=>browser.close())
+    await a.goto(bridge.base)
+    await a.locator("input").fill("Avery")
+    await click(a,"begin")
+    await a.locator(".sn-qr").waitFor()
+    await b.goto(bridge.invite())
+    assert.equal(new URL(b.url()).hash,"")
+    await b.locator("input").fill("Blair")
+    await click(b,"begin")
+    for(const p of [a,b]){
+      await p.locator(".near-code").waitFor()
+      assert.ok(!/Avery|Blair/.test(await p.locator("#cover").innerText()))
+    }
+    assert.equal(await a.locator(".near-code").innerText(),await b.locator(".near-code").innerText())
+    await click(a,"approve")
+    await button(a,"I’m ready").tap()
+    await b.getByText("Avery is ready!").waitFor()
+    await button(b,"I’m ready").tap()
+    for(const p of [a,b])await tiles(p).first().waitFor()
+    const letters=(await tiles(a).allTextContents()).join("")
+    assert.equal(letters.length,16)
+    assert.equal((await tiles(b).allTextContents()).join(""),letters)
+    const [word,path]=[...solve(letters).words].sort(([a],[b])=>b.length-a.length)[0]
+    for(const index of path)await tiles(b).nth(index).tap()
+    await b.locator(".mine").getByText(word,{exact:true}).waitFor()
+    assert.equal(await a.locator(".mine").getByText(word,{exact:true}).count(),0)
+    await b.reload()
+    await click(b,"begin")
+    await b.locator(".mine").getByText(word,{exact:true}).waitFor()
+    await a.evaluate(()=>window.receiveFromPhone({t:"active",active:false}))
+    await a.locator("#cover .sn-brand").waitFor()
+    await a.evaluate(()=>window.receiveFromPhone({t:"active",active:true}))
+    await click(a,"continue")
+    await button(a,"Finish early").tap()
+    await button(b,"End round").tap()
+    for(const p of [a,b])await p.getByText("Blair wins!",{exact:true}).waitFor()
+    await button(b,"Back to all games").tap()
+    await b.locator('[data-game-action="open:plot"]').tap()
+    await a.locator('[data-sn="accept"]').waitFor()
+    await click(a,"accept")
+    await a.locator(".arena.plot").waitFor()
+    await button(a,"Back to all games").tap()
+    await click(a,"ask","continue","ask","quit")
+    await b.getByText("Room closed",{exact:true}).waitFor()
+    assert.equal(bridge.left(),true)
+    assert.deepEqual(errors,[])
+  })
+}
