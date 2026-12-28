@@ -1,12 +1,13 @@
 import {build} from "esbuild"
 import {createHash} from "node:crypto"
-import {mkdir,readFile,writeFile} from "node:fs/promises"
+import {mkdir,readFile,realpath,writeFile} from "node:fs/promises"
 import {dirname,resolve} from "node:path"
 import {fileURLToPath} from "node:url"
 
-const base = fileURLToPath(new URL(".",import.meta.url))
+// Xcode can supply /tmp while Node resolves the same checkout under /private/tmp.
+const base = await realpath(fileURLToPath(new URL(".",import.meta.url)))
 const target = process.argv[2] || resolve(base,"../dist/Snoodle.html")
-const entry = process.argv[3] || resolve(base,"ui/main.ts")
+const entry = await realpath(resolve(base,process.argv[3] || "ui/main.ts"))
 const result = await build({
   entryPoints:[entry], absWorkingDir:base, bundle:true, format:"iife", platform:"browser",
   target:["safari17","chrome110"], loader:{".woff2":"dataurl"}, charset:"utf8",
@@ -17,7 +18,7 @@ const js = result.outputFiles.find(f=>f.path.endsWith(".js")).text.replaceAll("<
 const hash = createHash("sha256").update(js).digest("base64")
 // The guest room listens on a separate WebSocket port on the same phone.
 // The main application never needs browser access to another host.
-const connect = resolve(entry) === resolve(base,"nearby/main.ts") ? "ws:" : "'self'"
+const connect = entry === resolve(base,"nearby/main.ts") ? "ws:" : "'self'"
 const policy = `default-src 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src ${connect}; base-uri 'none'; form-action 'none'; object-src 'none'`
 const licenses = await Promise.all(["fredoka","nunito"].map(name =>
   readFile(resolve(base,"../../Design/Snoodle/Web/Fonts/" + name + "-LICENSE.txt"),"utf8")))
