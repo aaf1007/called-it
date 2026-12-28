@@ -11,7 +11,7 @@ targets:
     platform: iOS
     sources:
       - path: ../App
-        excludes: ["CalledItApp.swift"]
+        excludes: ["CalledItApp.swift", "Snoodle"]
       - PreviewApp.swift
       - PreviewClient.swift
     dependencies:

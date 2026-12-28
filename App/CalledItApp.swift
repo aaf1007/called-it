@@ -19,6 +19,6 @@ private struct LivePilot: View {
     @State private var pilot = Pilot()
 
     var body: some View {
-        PilotWindow(pilot: pilot)
+        SnoodleRoot(pilot: pilot)
     }
 }
