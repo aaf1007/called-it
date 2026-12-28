@@ -37,3 +37,17 @@
  .move-choice {padding:6px 3px;font-size:15px}
  .move-choice svg {height:44px}
 }
+/* The keyboard shrinks the phone window. Keep the controls in view and
+   reserve the illustrated hiding spots for the next step. */
+@media(max-height:610px) {
+ .sn-entrance:has(.move-inputs,.move-tabs+textarea) .sn-scene {
+   height:calc(var(--sat) + 56px);padding:var(--sat) 14px 4px
+ }
+ .sn-entrance:has(.move-inputs,.move-tabs+textarea) .scene-top {position:static}
+ .sn-entrance:has(.move-inputs,.move-tabs+textarea) .roomArt {display:none}
+ .sn-entrance:has(.move-inputs,.move-tabs+textarea) .sn-body {
+   margin-top:0;gap:8px;border-radius:20px 20px 0 0;padding:12px 16px
+ }
+ .sn-entrance .sn-body:has(.move-tabs+textarea) h1 {font-size:1.38rem}
+ .sn-entrance .move-tabs+textarea {min-height:90px;height:6rem}
+}

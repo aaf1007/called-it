@@ -48,6 +48,8 @@ h1,h2,h3,p { margin:0 }
   width:100%;background:white;min-height:calc(48px + var(--sat))}
 .sn-header>strong {font:615 1.26rem/1.1 var(--round);text-align:center;overflow-wrap:anywhere;letter-spacing:-.25px}
 .sn-header>:is(i,button) {min-width:44px}
+.sn-scroll:has(>.sn-header+.sn-body) {display:flex;flex-direction:column}
+.sn-scroll>.sn-header+.sn-body {min-height:0;flex:1 0 auto}
 .sn-row {box-shadow:0 3px #e8ebef;display:flex;gap:12px;align-items:center;text-align:left;
   width:100%;padding:10px 12px;min-height:76px;background:white;border:2px solid #e8ebef;border-radius:21px;
   font:var(--sn-font-row);letter-spacing:var(--sn-tracking-row)}
