@@ -44,6 +44,11 @@ export interface Inbox {
 
 export const postbox = (): Post => ({counter:0, letters:[], hugs:[null,null], invites:[null,null]})
 
+export function dailyLetter({inbox,seat,day}:{inbox:Inbox,seat:Seat,day:string}):Envelope|undefined {
+  return inbox.letters.find(m => m.from !== seat && !m.item) ??
+    inbox.letters.find(m => m.from !== seat && m.day === day)
+}
+
 export function deliver(
   post: Post, from: Seat, item: Creation, now: number, day: string, reveal: Reveal = {method:"instant"},
 ): string {

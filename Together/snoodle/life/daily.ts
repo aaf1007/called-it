@@ -61,6 +61,7 @@ export interface Daily {
   active: string[]
   done: Moment[]
   opened: boolean
+  reward?: "daisy" | "hearts"
   wardrobe: number[]
   looks: Pair<number>
 }
@@ -93,6 +94,7 @@ export function newDay(d: Daily, day: string): void {
   }
   d.day = day
   d.opened = false
+  delete d.reward
   d.done = []
 }
 export function today({answers,picks,...d}: Daily, seat: Seat): Today {
@@ -150,7 +152,8 @@ export function playDaily(d: Daily, balance: Shelf, seat: Seat, names: Pair<stri
     check(d.done.length === 3, "Finish all three moments first.")
     if (d.opened) return
     d.opened = true
-    if (d.wardrobe.includes(1)) reward(balance,"chest/" + d.day,5)
+    d.reward = d.wardrobe.includes(1) ? "hearts" : "daisy"
+    if (d.reward === "hearts") reward(balance,"chest/" + d.day,5)
     else d.wardrobe.push(1)
     return
   }

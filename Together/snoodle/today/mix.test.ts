@@ -48,6 +48,7 @@ test("mail stays private and opening an envelope alone never checks off the mome
   send(1, "mail", {type:"open", id:"mail-1"})
   assert.deepEqual(note(0), sent)
   assert.equal(note(1).done, false)
+  assert.equal(note(1).action,"Reply or send a heart")
   assert.doesNotMatch(JSON.stringify(note(1)), /Just between us/)
   send(1, "mail", {type:"heart", id:"mail-1"})
   assert.equal(note(0).done, true)

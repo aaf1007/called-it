@@ -6,17 +6,17 @@ import {button, pressed, primary, secondary, title, type Mount} from "../ui/desi
 import {labels, moments} from "./mix.ts"
 import {animalLooks, back, checkmark, sheet, show} from "./shared.ts"
 
-function reward(s: Screen, first: boolean | undefined): string {
+function reward(s: Screen): string {
   const {plan} = s
   if (plan.opened) {
-    const message = first === undefined ? "Today’s reward is yours to share." :
-      first ? "You unlocked Daisy for both of you." : "You earned 5 extra hearts to share."
+    const message = plan.reward === "daisy" ? "You unlocked Daisy for both of you." :
+      plan.reward === "hearts" ? "You earned 5 extra hearts to share." : "Today’s reward is yours to share."
     return sheet(s, "opened", "open", title("Chest opened!", message) +
-      primary(first ? "daisy" : "closet", "Visit closet") + secondary("back", "Done"))
+      primary(plan.reward === "daisy" ? "daisy" : "closet", "Visit closet") + secondary("back", "Done"))
   }
   const prize = plan.wardrobe.includes(1) ? "5 bonus hearts" : "Daisy for both of you"
   if (plan.done.length === moments.length) {
-    return sheet(s, "ready", "chest", title("You did it!", "Open today’s chest for " + prize + ".") +
+    return sheet(s, "ready", "chest", title("You did it!", "Inside today’s chest you’ll find " + prize + ".") +
       '<div data-kind="note">' + primary("claim", "Open chest") + '</div>')
   }
   const tasks = moments.map(id => {
@@ -97,16 +97,14 @@ function prompt(s: Screen, game: boolean, first: number | null, choice: number |
     (guessing ? secondary("change", "Change my pick") : "") + '<footer>' + next + '</footer></section>'
 }
 
-export const daily: Mount = (root, ui, detail) => show(root, ui, initial => {
+export const daily: Mount = (root, ui, detail) => show(root, ui, () => {
   const game = detail === "quick"
   const chest = detail === "chest"
-  // Once opened, the projection only records ownership, not which chest gave it.
-  const firstChest = initial.plan.opened ? undefined : !initial.plan.wardrobe.includes(1)
   let first: number | null = null
   let choice: number | null = null
   return {
     render(s) {
-      if (chest) return reward(s, firstChest)
+      if (chest) return reward(s)
       const mine = game ? s.plan.pick : s.plan.answer?.[0] ?? null
       if (mine === null) return prompt(s, game, first, choice)
       first = choice = null

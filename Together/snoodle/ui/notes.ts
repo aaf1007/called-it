@@ -1,7 +1,7 @@
 import {art} from "../art.ts"
 import {check, other, safe, type Memory} from "../core.ts"
 import {promises} from "../life/setup.ts"
-import type {Envelope} from "../life/mail.ts"
+import {dailyLetter, type Envelope} from "../life/mail.ts"
 import type {Screen} from "../life/home.ts"
 import type {View as Room} from "../apartment/server.ts"
 import {button,header,icon,mounted,paint,places,primary,row,scene,secondary,title,type Mount} from "./design.ts"
@@ -29,9 +29,22 @@ function file(i:number,n:number) {
 }
 
 function currentMoment(s:Screen):string {
-  const incoming = s.inbox.letters.find(m => m.from !== s.seat && !m.item) ??
-    s.inbox.letters.find(m => m.from !== s.seat && m.day === s.day)
+  const incoming = dailyLetter(s)
   return incoming ? "letter/"+incoming.id : "compose"
+}
+
+function noteStatus(s:Screen,letter:Envelope):string {
+  const mine = letter.from === s.seat
+  if (letter.loved) return mine ? "They sent a heart!" : "Heart sent!"
+  if (!s.plan.done.includes("note") && s.day === letter.day) {
+    return mine ? "Reading is private. A reply or heart from " + safe(s.names[other(s.seat)]) + " finishes today’s note." :
+      "Reading is private. Send a heart or write back to finish today’s note."
+  }
+  return mine ? "Only a heart tells you they’ve seen it." : "Only tapping the heart sends a reaction."
+}
+
+function readyChest(s:Screen):string {
+  return s.plan.done.length === 3 && !s.plan.opened ? primary("chest","Open daily chest") : ""
 }
 
 function memoryList(s:Screen,folder:number) {
@@ -82,11 +95,9 @@ export const notes:Mount = (root,ui,detail) => {
         title(hide ? partner+" hid something" : "A note from "+partner, clue||"Opening it is private. A heart is up to you.")+
         tip + (hide && !method.hint ? secondary("help","Give me a hint") : "")+primary("open",hide?"Just open it":"Open envelope")+"</section></div>"
     }
-    const heart = fromYou ? (letter.loved ? "They sent a heart!" : "Only a heart tells you they’ve seen it.") :
-      (letter.loved ? "Heart sent!" : "Only tapping the heart sends a reaction.")
     return header("Envelope") + '<section class="sn-body sn-center" data-kind="note">'+
       '<div class="sn-chip">'+(fromYou?"For ":"From ")+safe(partner)+" · "+dateLabel(letter.at)+"</div>"+
-      paper(letter.item,session)+"<p>"+heart+"</p><footer class=\"sn-footer\">"+
+      paper(letter.item,session)+"<p>"+noteStatus(s,letter)+"</p><footer class=\"sn-footer\">"+readyChest(s)+
       (!fromYou && !letter.loved ? button("heart",art("heart")+"Send a heart","sn-primary heart-back"):"")+
       secondary(fromYou?"back":"compose",fromYou?"Done":"Write back")+"</footer></section>"
   }
@@ -129,7 +140,9 @@ export const notes:Mount = (root,ui,detail) => {
         "</div>"+(method==="clue" && spot>=0 ? input("hint","Your clue",clues[spot],'maxlength="80"') : "")+
         primary("hide","Hide it here",spot<0)
     } else if (page==="sent") {
-      body = art("heart","sn-stamp")+title(sent,"You can find it in Notes.")+
+      const tip = s.plan.done.includes("note") ? "You can find it in Notes." :
+        "A heart or note back from "+partner+" will finish today’s note."
+      body = art("heart","sn-stamp")+title(sent,tip)+readyChest(s)+
         (s.mode==="local"?primary("swap","Pass to "+partner):primary("home","Back home"))+secondary("notes","View notes")
     }
     paint(root,header("Notes")+'<div class="sn-body notes-body" data-kind="note">'+body+"</div>")
@@ -154,6 +167,7 @@ export const notes:Mount = (root,ui,detail) => {
         return ui.back()
       case "inbox":return ui.open("inbox")
       case "question":return ui.open("daily","question")
+      case "chest":return ui.open("daily","chest")
       case "games":return ui.open("games")
       case "home":return ui.open("home")
       case "swap":ui.open("home");return ui.handoff()

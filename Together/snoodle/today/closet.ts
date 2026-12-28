@@ -16,7 +16,7 @@ function fitting(s: Screen, who: Seat, hat: number): string {
     need > 0 ? "Collect hearts by playing together." : "Yours to share."
   const portrait = svg(E(0, 4, 47, "#4137571c", 8) + animal(s.characters[who], "wink", hat), "-80 -133 160 154")
   return '<div class="closet-preview" style="background:' + color + '">' + portrait +
-    '<div aria-live="polite"><small>For ' + safe(s.names[who]) + '</small><h2>' + safe(name) +
+    '<div aria-live="polite"><small>' + (wearing ? "For " : "Preview for ") + safe(s.names[who]) + '</small><h2>' + safe(name) +
     '</h2><p>' + help + '</p></div></div>'
 }
 

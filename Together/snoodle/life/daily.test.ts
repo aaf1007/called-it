@@ -51,6 +51,7 @@ test("all three moments unlock Daisy and clothing purchases charge exactly once"
   }
   play(1,"chest")
   play(0,"chest")
+  assert.equal(today(d,0).reward,"daisy")
   assert.equal(s.hearts,35)
   assert.deepEqual(d.wardrobe,[0,1])
   play(1,"wear",{who:1,hat:1})
@@ -58,6 +59,20 @@ test("all three moments unlock Daisy and clothing purchases charge exactly once"
   for (const who of [0,1]) play(1,"wear",{who,hat:3,cost:25})
   assert.deepEqual(d.looks,[3,3])
   assert.equal(s.hearts,10)
+})
+
+test("an opened chest remembers its prize through a reload and forgets it at midnight", () => {
+  const {d,s,play} = setup()
+  d.done = ["note","quick","question"]
+  play(0,"chest")
+  assert.equal(today(structuredClone(d),1).reward,"daisy")
+  newDay(d,"2026-12-28")
+  assert.equal(today(d,0).reward,undefined)
+  d.done = ["note","quick","question"]
+  play(1,"chest")
+  play(0,"chest")
+  assert.equal(today(structuredClone(d),0).reward,"hearts")
+  assert.equal(s.hearts,25)
 })
 
 test("reading never earns a reward, and repeating yesterday’s heart cannot earn twice", () => {

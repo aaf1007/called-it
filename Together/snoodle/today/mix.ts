@@ -1,5 +1,6 @@
 import {other} from "../core.ts"
 import {questions, quick, type Moment} from "../life/daily.ts"
+import {dailyLetter} from "../life/mail.ts"
 import type {Screen} from "../life/home.ts"
 
 export const moments: Moment[] = ["question", "note", "quick"]
@@ -12,7 +13,8 @@ export const labels = {
 export function mix(s: Screen, preferred: Moment = "question") {
   const {seat, plan, inbox} = s
   const partner = s.names[other(seat)]
-  const incoming = inbox.letters.some(m => m.from !== seat && (!m.item || m.day === s.day))
+  const incoming = dailyLetter(s)
+  const opened = !!incoming?.item && !plan.done.includes("note")
   const sent = inbox.letters.some(m => m.from === seat && m.day === s.day)
   const question = questions[plan.index][0]
   const note = incoming ? "A note from " + partner : sent ? "A note for " + partner : "Leave a note"
@@ -24,8 +26,9 @@ export function mix(s: Screen, preferred: Moment = "question") {
     },
     note: {
       prompt:note, label:note, submitted:sent && !incoming,
-      status:incoming ? "A little surprise" : "Make " + partner + " smile",
-      action:incoming ? "Read note" : sent ? "Write another" : "Write a note", finished:"Saved in Notes",
+      status:opened ? "Your turn" : incoming ? "A little surprise" : "Make " + partner + " smile",
+      action:opened ? "Reply or send a heart" : incoming ? "Read note" : sent ? "Write another" : "Write a note",
+      finished:"Saved in Notes",
     },
     quick: {
       prompt:quick[plan.game], label:labels.quick.tip, submitted:plan.pick !== null,
