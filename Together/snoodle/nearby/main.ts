@@ -3,6 +3,7 @@ import {other,Refusal,type Client,type GameId,type Mounted} from "../core.ts"
 import {catalog} from "../games/catalog.ts"
 import type {View} from "../games/server.ts"
 import {mount} from "../games/view.ts"
+import {refreshControls} from "../games/controls.ts"
 import {nickname} from "../life/setup.ts"
 import {primary,secondary,title} from "../ui/design.ts"
 import {frames,Reader} from "./frames.ts"
@@ -21,6 +22,8 @@ let banner=document.createElement("div")
 let player:Player|undefined, link:Link|undefined
 let board:Board|undefined, game:Mounted|undefined
 let detail="", proposed:GameId|""=""
+type Offer={type:"offer",game:GameId,number:number}
+let pending:Offer|undefined, early:Offer|undefined, offerNumber=0
 let hiding=false, covered=false, asking=false
 let connecting=false, offline=false, approved=false
 let unreachable=false,confirming=false
@@ -97,9 +100,23 @@ function send(payload:object){
 }
 function offer(id:GameId) {
   if(!link || !approved || offline)return false
-  send({type:"offer",game:id})
-  toast("Invitation sent to "+board!.names[other(board!.seat)])
+  // A socket can go silent several seconds before the OS reports a drop.
+  // Resend only the most recent invitation until the other phone has it.
+  pending={type:"offer",game:id,number:++offerNumber}
+  send(pending)
   return true
+}
+
+function receiveOffer(message:Offer){
+  if(!board){
+    early=message
+    return
+  }
+  if(message.game!==detail){
+    proposed=message.game
+    showBanner()
+  }else toast(board.names[other(board.seat)]+" is here for "+catalog[message.game].title+"!")
+  send({type:"received",number:message.number,game:message.game})
 }
 
 function showBanner(){
@@ -108,7 +125,7 @@ function showBanner(){
   const playing=isGame(detail)
   banner.className=playing?"near-banner":""
   banner.hidden=detail==="bloom" && !["ready","over"].includes(board.view.bloom.phase)
-  banner.innerHTML=playing?(proposed?proposal(proposed,names[other(seat)]):""):partners(seat,names,proposed)
+  refreshControls(banner,playing?(proposed?proposal(proposed,names[other(seat)]):""):partners(seat,names,proposed))
 }
 
 function open(target:string,inviting=false){
@@ -145,6 +162,10 @@ function render(next:Board) {
     clearTimeout(watch)
     const entry=player instanceof Guest?(rejoin ?? player.start):first
     open(entry || "all")
+    if(early){
+      receiveOffer(early)
+      early=undefined
+    }
   }else {
     if(detail==="bloom")banner.hidden=!["ready","over"].includes(board.view.bloom.phase)
     game?.update()
@@ -155,6 +176,7 @@ function reset(){
   clearTimeout(watch)
   connecting=approved=asking=covered=offline=unreachable=confirming=false
   code=url=proposed=""
+  pending=early=undefined
   const previous=link
   link=undefined
   previous?.close()
@@ -190,15 +212,17 @@ function packet(input:Record<string,unknown>){
   if(!isHost && input.type==="ready"){
     approved=true
     offline=false
+    if(pending)send(pending)
     showCover()
   }
   if(!approved)return
   if(input.type==="badName" && !isHost)return finish("Choose a different nickname and scan the new code.")
-  if(input.type==="offer" && isGame(input.game) && board){
-    if(input.game!==detail){
-      proposed=input.game
-      showBanner()
-    }else toast(board.names[other(board.seat)]+" is here for "+catalog[input.game].title+"!")
+  if(input.type==="offer" && isGame(input.game)){
+    return receiveOffer({type:"offer",game:input.game,number:typeof input.number==="number"?input.number:0})
+  }
+  if(input.type==="received" && pending && pending.number===input.number && pending.game===input.game){
+    pending=undefined
+    if(board)toast("Invitation sent to "+board.names[other(board.seat)])
     return
   }
   try{player?.receive(input)}
@@ -209,6 +233,7 @@ function ready(){
   offline=confirming=false
   if(board)connecting=false
   send({type:"ready"})
+  if(pending)send(pending)
   showCover()
 }
 

@@ -130,6 +130,40 @@ async function playing(t,engine){
 }
 
 for(const engine of [webkit,chromium]){
+  test(engine.name()+" nearby · an invite sent during a silent drop arrives once after rejoin",{timeout:22000},async t=>{
+    const {a,b,bridge}=await playing(t,engine)
+    bridge.setNetwork("muted")
+    await button(a,"Back to all games").tap()
+    await a.locator('[data-game-action="open:plot"]').tap()
+    await a.locator(".arena.plot").waitFor()
+    assert.equal(await b.locator(".near-invite").count(),0)
+    await b.reload()
+    await button(a,"Invite again").waitFor()
+    bridge.setNetwork("up")
+    await click(b,"begin")
+    await b.locator(".near-invite").waitFor()
+    const back=button(b,"Back to all games")
+    const invitation=await b.locator(".near-invite").boundingBox()
+    assert.ok(invitation.y+invitation.height <= (await back.boundingBox()).y)
+    await click(b,"decline")
+    await b.reload()
+    await click(b,"begin")
+    await button(b,"I’m ready").waitFor()
+    assert.equal(await b.locator(".near-invite").count(),0)
+  })
+
+  test(engine.name()+" nearby · a partner invitation cannot cancel a press on Leave",{timeout:15000},async t=>{
+    const {a,b}=await playing(t,engine)
+    for(const p of [a,b])await button(p,"Back to all games").tap()
+    const leave=await button(a,"Leave").boundingBox()
+    await a.mouse.move(leave.x+leave.width/2,leave.y+leave.height/2)
+    await a.mouse.down()
+    await b.locator('[data-game-action="open:plot"]').tap()
+    await a.locator(".near-invite").waitFor()
+    await a.mouse.up()
+    await button(a,"Close for both").waitFor()
+  })
+
   test(engine.name()+" nearby · only a new host-approved code can restore a lost tab",{timeout:25000},async t=>{
     const {a,b,bridge,phone}=await playing(t,engine)
     const old=bridge.invite()

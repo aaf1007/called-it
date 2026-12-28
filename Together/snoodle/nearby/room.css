@@ -26,7 +26,8 @@
 .near-join>svg:first-child {width:44px}
 .near-join small {color:#6642be}
 .near-invite+.sn-scroll {padding-top:0}
-.near-banner {position:absolute;top:var(--sat);left:0;right:0;z-index:4;filter:drop-shadow(0 6px 8px #172e451a)}
+.near-banner:not(:empty) {flex:none;padding-top:var(--sat)}
+.near-banner:not(:empty):not([hidden])+.sn-match {margin-top:0}
 .near-panel>p[role=alert] {color:#a32629}
 @media (max-height:560px) {
   .near-hero {display:none}
