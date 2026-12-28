@@ -1,4 +1,27 @@
-# Called It
+# Snoodle
+
+Build a little apartment together. Leave a note under a cushion, answer the daily question and see how well you know each other. When you both finish the day's three moments, open a shared chest. Take care of Clover, collect outfits and hang a drawing on the fridge.
+
+<p>
+  <img src="Screenshots/Snoodle/home.png" width="30%" alt="The shared apartment and today's three activities">
+  <img src="Screenshots/Snoodle/play.png" width="30%" alt="Bunny Rescue, Doodle Together and Date Match in Play">
+  <img src="Screenshots/Snoodle/result.png" width="30%" alt="A Word Bloom result with the word both partners found crossed out">
+</p>
+
+### Start playing
+
+* **Two phones, no install.** On a Mac with Node 24.2 or newer, open **Play on two phones.command**, confirm the temporary demo, then scan one code per person. Use a trusted Wi-Fi network and made-up details. The connection is unencrypted.
+* **One Mac.** Open **Play Snoodle.command**, paste the printed address in a private window and choose **Try Mia & Sam**. To build both launchers from source, run `cd Together && npm ci && npm run setup:snoodle && npm run package:playtest`. They appear in `Together/dist/Snoodle`.
+* **On iPhone.** Choose **Share one phone** for covered turns or **Play nearby** for a temporary game with a browser guest. The app keeps a shared-phone apartment locally. It can be lost if the app is removed. Closing a nearby room ends that session.
+* **For a persistent apartment on two phones**, use a configured online build. Sign in separately, create a spare key and invite your partner. The server stores your shared progress and each account's private records. Widget previews leave sealed notes and drawings in the app.
+
+Open **Play → All 13 games → Word Bloom** for a head-to-head round. Trace or tap adjacent letters. Every valid word saves as you go. You can keep tracing to find longer ones. After 90 seconds, matching words cancel and the longest unique word can earn a bonus.
+
+[Playtest and setup](docs/Snoodle-testing.md) · [Apartment service](Together/snoodle/service/README.md) · [iPhone screenshots](Screenshots/Snoodle) · [Design system](Design/Snoodle/README.md)
+
+## Called It · the original library
+
+Choose **Original date-night games** on the welcome screen or **Play → Date-night games** from the apartment. The library below has its own saves and invitations.
 
 One iPhone, two players, six guesses. Pick an answer in secret, pass the phone and find out whether your partner called it. Quick Show and Snack Run work offline without an account.
 
