@@ -124,7 +124,8 @@ export const notes:Mount = (root,ui,detail) => {
     } else if (page==="compose") {
       body = art("mail","sn-stamp")+title("A note for "+partner,"What would make them smile today?")+
         '<textarea name="letter" aria-label="Your note" rows="6" maxlength="500" placeholder="I was just thinking…">'+
-        safe(session.prefs.note ?? "")+'</textarea>'+primary("send","Send note")+secondary("gift","Hide a surprise instead")
+        safe(session.prefs.note ?? "")+'</textarea>'+primary("send","Send note",!session.prefs.note?.trim())+
+        secondary("gift","Hide a surprise instead")
     } else if (page==="gift") {
       body = title("A surprise for "+partner)+promises.map(([name,text],i) =>
         row("present/"+i,["tea","movie","heart"][i],name,text,"note")).join("")
@@ -151,6 +152,8 @@ export const notes:Mount = (root,ui,detail) => {
     if(e.target instanceof HTMLInputElement && e.target.name==="hint") clues[spot]=e.target.value
     if (e.target instanceof HTMLTextAreaElement) {
       session.prefs.note=e.target.value
+      const send=root.querySelector<HTMLButtonElement>("[data-sn=send]")
+      if (send) send.disabled=!e.target.value.trim()
       void device.save().catch(ui.warning)
     }
   }

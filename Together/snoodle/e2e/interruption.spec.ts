@@ -13,8 +13,13 @@ test("interrupted private work resumes in place, a lost Send reply delivers one 
   try {
     await together(page,other)
     await tap(page,"notes","compose")
+    const send=page.locator("[data-sn=send]")
+    await expect(send).toBeDisabled()
+    await fill(page,"letter"," \n ")
+    await expect(send).toBeDisabled()
     const body="Corner table at five?"
     await fill(page,"letter",body)
+    await expect(send).toBeEnabled()
     await interruptPoll(page)
     await expect(page.locator("[name=letter]")).toHaveValue(body)
     let dropped=false
@@ -31,6 +36,7 @@ test("interrupted private work resumes in place, a lost Send reply delivers one 
     expect(dropped).toBeTruthy()
     await tap(page,"compose")
     await expect(page.locator("[name=letter]")).toHaveValue("")
+    await expect(send).toBeDisabled()
     await page.reload()
     const inbox=(await read(other)).apartment!.screen!.inbox
     expect(inbox.letters).toHaveLength(1)
