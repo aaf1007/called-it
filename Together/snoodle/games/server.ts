@@ -478,6 +478,11 @@ function race(state: State, actor: Seat, action: Action, ctx: Mutation) {
 // actual find or a guide arrow legal on the immediately preceding square.
 // Neither may clear a newer hint, append a second find or award a stamp.
 function overtaken(state: State, actor: Seat, action: Action) {
+  if (action.game === "claw" && action.type === "next" && action.phase === "swap") {
+    const { attempts, phase } = state.claw
+    // Both players can request the same handoff. Only the first one changes the controls.
+    return attempts > 0 && attempts === action.attempts && phase !== "swap"
+  }
   if (action.game === "beach" && action.type === "spot") {
     return state.beach.found.includes(integer(action.index, 5))
   }

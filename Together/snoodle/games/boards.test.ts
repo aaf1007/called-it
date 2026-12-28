@@ -223,6 +223,7 @@ test("Double Claw derives catches from time, swaps controls and rejects stale pr
     const { phase, since, attempts } = read(0).view.claw
     return { phase, since, attempts, at: now() }
   }
+  reject(0, id, "next", { phase: "swap", attempts: 0 })
   for (const attempts of [0, 1, 2]) {
     const aim = read(0).view.claw.aim
     assert.equal(aim, attempts % 2)
@@ -236,7 +237,14 @@ test("Double Claw derives catches from time, swaps controls and rejects stale pr
     advance(460)
     send(other(aim), id, "stop", stop())
     assert.equal(read(aim).view.claw.caught, true)
-    if (attempts < 2) send(aim, id, "next", { phase: "swap", attempts: attempts + 1 })
+    if (attempts < 2) {
+      const swap = { phase: "swap", attempts: attempts + 1 }
+      send(aim, id, "next", swap)
+      const swapped = read(aim).view.claw
+      send(other(aim), id, "next", swap)
+      assert.deepEqual(read(aim).view.claw, swapped)
+      reject(aim, id, "next", { ...swap, attempts })
+    }
   }
   assert.deepEqual(read(1).view.claw.prizes, [0, 2, 4])
   replay(id)
