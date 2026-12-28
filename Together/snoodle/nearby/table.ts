@@ -1,9 +1,20 @@
-import { check, record, type Seat, type Snapshot } from "../core.ts"
+import { check, record, type Context, type Seat, type Snapshot } from "../core.ts"
+import { dials, episodes, perks } from "../games/prompts.ts"
 import { feature as games, type View } from "../games/server.ts"
 import { homes, workingCopy, type Home } from "../life/home.ts"
 import { nickname } from "../life/setup.ts"
 
-const rules = homes({ games }, { calendar: "session" })
+// A temporary room has no previous session to advance its decks. The iPhone
+// picks an opener once and both projections then follow the same rotation.
+function deal(context: Context) {
+  const state = games.initial(context)
+  state.auction.prompt = Math.floor(Math.random() * perks.length)
+  state.plot.prompt = Math.floor(Math.random() * episodes.length)
+  state.radar.prompt = Math.floor(Math.random() * dials.length)
+  return state
+}
+
+const rules = homes({ games: { ...games, initial: deal } }, { calendar: "session" })
 
 // The host owns one table for the lifetime of a nearby session.
 export class Table {

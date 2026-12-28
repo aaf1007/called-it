@@ -117,11 +117,14 @@ export function makeHeist(heist = 1, scores: Pair<number> = [0, 0]): Heist {
 }
 
 const cards = [0, 1, 2, 3, 4, 5]
+function nextPrompt(deck: readonly unknown[], previous?: { prompt: number }) {
+  return previous ? (previous.prompt + 1) % deck.length : 0
+}
 const make: { [K in GameId]: (round: number, previous?: Games[K]) => Games[K] } = {
   shop: () => choices(),
-  auction: round => ({ ...choices<Bids>(), prompt: round % perks.length }),
-  radar: round => ({ ...choices<number>(), prompt: round % dials.length }),
-  plot: round => ({ ...choices<string>(), prompt: round % episodes.length }),
+  auction: (_, previous) => ({ ...choices<Bids>(), prompt: nextPrompt(perks, previous) }),
+  radar: (_, previous) => ({ ...choices<number>(), prompt: nextPrompt(dials, previous) }),
+  plot: (_, previous) => ({ ...choices<string>(), prompt: nextPrompt(episodes, previous) }),
   cookies: () => makeHeist(),
   claw: (round) => ({
     aim: first(round),

@@ -26,14 +26,18 @@ test("every pair of suggested clauses makes a complete story", () => {
 
 for (const [id, cards] of [["plot",episodes],["radar",dials],["auction",perks]] as const) {
   test(id + " rotates all prompts before repeating and the returning lead alternates", () => {
-    const leads = new Set<string>()
-    let game = fresh(id)
-    for (let i=0; i<cards.length*2; i++) {
-      assert.equal(game.prompt, i%cards.length)
-      leads.add(game.prompt+"/"+first(game.round))
-      game=fresh(id,game)
+    for (const opener of cards.keys()) {
+      const leads = new Set<string>()
+      let game = fresh(id)
+      assert.equal(game.prompt,0)
+      game.prompt = opener
+      for (let i=0; i<cards.length*2; i++) {
+        assert.equal(game.prompt, (opener+i)%cards.length)
+        leads.add(game.prompt+"/"+first(game.round))
+        game=fresh(id,game)
+      }
+      assert.equal(leads.size,cards.length*2)
     }
-    assert.equal(leads.size,cards.length*2)
   })
 }
 
