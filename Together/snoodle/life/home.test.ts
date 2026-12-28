@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import {check, Refusal, type Feature, type Seat} from "../core.ts"
-import {homes} from "./home.ts"
+import {homes, workingCopy} from "./home.ts"
 import {welcome} from "./setup.ts"
 import {archive} from "./shelf.ts"
 
@@ -66,4 +66,29 @@ test("clock advances without taps, and a new week allows a fresh stamp", () => {
   assert.deepEqual(h.shelf.stamps,[])
   engine.apply(h,1,{area:"example",action:"picture"},now+2001)
   assert.equal(h.shelf.hearts,32)
+})
+test("an older save initializes a new activity just once and a newer schema stays untouched", () => {
+  const h = homes({}).create(draft,"S","local",now)
+  delete h.schema
+  assert.equal(engine.tick(h,now),true)
+  assert.equal(engine.project(h,0,now).features.example,false)
+  assert.equal(engine.tick(h,now+2),false)
+  assert.equal(h.post.letters[0].item.text,"Us at dawn")
+  h.schema = 99
+  const before = structuredClone(h)
+  assert.throws(() => engine.apply(h,0,{area:"example",action:"picture"},now+1001),/Update Snoodle/)
+  assert.deepEqual(h,before)
+})
+test("working copies share immutable ink and isolate changes to mail, keepsakes and turns", () => {
+  const {h,send} = setup()
+  send(0,"example","picture")
+  const saved = structuredClone(h)
+  const next = workingCopy(h)
+  assert.equal(next.post.letters[1].item,h.post.letters[1].item)
+  const {id,version} = next.shelf.memories[0]
+  engine.apply(next,1,{area:"keep",action:{id,version,value:true}},now)
+  engine.apply(next,1,{area:"mail",action:{type:"look",id:"mail-1",spot:1}},now)
+  engine.apply(next,0,{area:"example",action:"picture"},now+1200)
+  assert.deepEqual(next.shelf.memories[0].kept,[false,true])
+  assert.deepEqual(h,saved)
 })

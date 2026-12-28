@@ -1,6 +1,6 @@
 import {check, record, Refusal, other} from "../core.ts"
 import type {Status, Invitation} from "../life/api.ts"
-import type {Homes,Screen} from "../life/home.ts"
+import {workingCopy, type Homes, type Screen} from "../life/home.ts"
 import {welcome} from "../life/setup.ts"
 import {nonce, Offline, SignInNeeded, type StoragePort, type Pending} from "./device.ts"
 
@@ -46,7 +46,7 @@ export class Session {
     const current = this.local
     check(current)
     const now = Date.now()
-    const next = structuredClone(current)
+    const next = {...current,home:workingCopy(current.home)}
     const advanced = this.engine.tick(next.home,now)
     if (command) this.engine.apply(next.home,next.seat,command,now)
     if (switchUser) next.seat = other(next.seat)

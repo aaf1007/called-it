@@ -5,6 +5,7 @@ import {dayAt, monday, nickname, type Sofa, type Welcome} from "./setup.ts"
 import {finishGame, keep, own, remember, reward, shelf, spend, type Shelf} from "./shelf.ts"
 
 export interface Home {
+  schema?: number
   startedAt: number
   mode: Context["mode"]
   zone: string
@@ -14,6 +15,26 @@ export interface Home {
   post: Post
   shelf: Shelf
   features: Record<string,unknown>
+}
+
+const schema = 1
+
+// Preserve immutable pages and ink between local turns. Only their envelopes,
+// Keep choices, and the active game data can change during a turn.
+export function workingCopy(home: Home): Home {
+  const {shelf, post, ...live} = home
+  return {
+    ...structuredClone(live),
+    post:{
+      ...structuredClone({...post, letters:[]}),
+      letters:post.letters.map(letter => ({...letter, tried:letter.tried?.slice()})),
+    },
+    shelf:{
+      ...shelf, credits:[...shelf.credits], stamps:[...shelf.stamps],
+      memories:shelf.memories.map(memory => ({...memory,kept:[...memory.kept]})),
+      personal:[shelf.personal[0].slice(),shelf.personal[1].slice()],
+    },
+  }
 }
 
 export interface Screen extends Context {
@@ -69,7 +90,7 @@ export function homes(library: Library, furnishing: Furnish = {}) {
   function create(setup: Welcome, partner: string, mode: Home["mode"], now: number): Home {
     const day = dayAt(now,setup.zone)
     const home: Home = {
-      startedAt:now, mode, zone:setup.zone, names:[setup.name,nickname(partner)],
+      schema, startedAt:now, mode, zone:setup.zone, names:[setup.name,nickname(partner)],
       characters:[setup.character,other(setup.character)], plan:daily(day,setup.pick),
       post:postbox(), shelf:shelf(monday(day)), features:{},
     }
@@ -102,7 +123,9 @@ export function homes(library: Library, furnishing: Furnish = {}) {
   }
 
   function tick(h: Home, now: number): boolean {
-    let changed = false
+    check(h.schema === undefined || h.schema <= schema,"Update Snoodle to open this apartment.")
+    let changed = h.schema !== schema
+    h.schema = schema
     const day = dayAt(now,h.zone)
     if (day > h.plan.day) {
       newDay(h.plan,day)
@@ -114,6 +137,10 @@ export function homes(library: Library, furnishing: Furnish = {}) {
       changed = true
     }
     for (const [key,feature] of features) {
+      if (!Object.hasOwn(h.features,key)) {
+        h.features[key] = feature.initial(context(h,now))
+        changed = true
+      }
       if (feature.tick?.(h.features[key],mutation(h,now,key))) changed = true
     }
     return changed
