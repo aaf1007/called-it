@@ -22,6 +22,8 @@ export interface Creation {
   title: string
   text?: string
   drawing?: Stroke[]
+  // An authorized page can load its ink on demand in a paired apartment.
+  picture?: string
 }
 export interface Memory extends Creation {
   id: string

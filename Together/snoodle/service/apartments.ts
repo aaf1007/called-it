@@ -38,7 +38,7 @@ export function apartments(db: Database, engine: Homes) {
     }
     if (type === "act") {
       const member = db.require(uid,home)
-      const book = db.load(member.home)
+      const book = db.load(member.home,"turn")
       engine.apply(book.state,member.seat,cmd.command,now)
       db.save(member.home,book)
       return
@@ -89,7 +89,7 @@ export function apartments(db: Database, engine: Homes) {
   function widget(uid: string, home: unknown): WidgetState | null {
     const member = db.member(uid)
     if (!member || member.home !== home) return null
-    const {state} = db.load(member.home)
+    const {state} = db.load(member.home,"catalog")
     const {seat} = member
     const mail = state.post.letters.find(note => note.from !== seat && !note.open)
     const challenge = state.post.invites[seat]

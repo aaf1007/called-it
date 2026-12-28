@@ -1,6 +1,6 @@
 import {DatabaseSync, type SQLInputValue} from "node:sqlite"
 import {createHash, randomBytes} from "node:crypto"
-import {check, type Seat} from "../core.ts"
+import {check, type Creation, type Seat, type Stroke} from "../core.ts"
 import type {Home} from "../life/home.ts"
 import type {Archive} from "../life/shelf.ts"
 
@@ -29,8 +29,13 @@ export class Database {
       PRAGMA synchronous = FULL;
       PRAGMA busy_timeout = 5000;
       PRAGMA foreign_keys = ON;
+      PRAGMA secure_delete = ON;
       CREATE TABLE IF NOT EXISTS apartments (
         id TEXT PRIMARY KEY, revision INTEGER NOT NULL DEFAULT 1, body TEXT NOT NULL
+      ) STRICT;
+      CREATE TABLE IF NOT EXISTS pictures (
+        home TEXT NOT NULL REFERENCES apartments(id) ON DELETE CASCADE,
+        id TEXT NOT NULL, ink TEXT NOT NULL, PRIMARY KEY(home,id)
       ) STRICT;
       CREATE TABLE IF NOT EXISTS members (
         uid TEXT PRIMARY KEY, home TEXT NOT NULL REFERENCES apartments(id) ON DELETE CASCADE,
@@ -107,19 +112,73 @@ export class Database {
   open(state: Home, first: string, second: string): string {
     check(first !== second && !this.member(first) && !this.member(second), "One person is already paired.")
     const id = token()
-    this.run("INSERT INTO apartments(id,body) VALUES (?,?)",id,JSON.stringify(state))
+    this.run("INSERT INTO apartments(id,body) VALUES (?,'{}')",id)
+    this.run("UPDATE apartments SET body=? WHERE id=?",this.encode(id,state),id)
     this.run("INSERT INTO members(uid,home,seat) VALUES(?,?,0),(?,?,1)",first,id,second,id)
     this.run("DELETE FROM invites WHERE owner IN (?,?) OR guest IN (?,?)", first,second,first,second)
     return id
   }
-  load(home: string): Book {
+  // Completed strokes can occur in a memory, two letters and both archives.
+  // Store one copy per home. Active paper and unsent work stay editable in place.
+  private encode(home: string, state: Home): string {
+    const refs = new Set<string>()
+    let inserted = false
+    const store = (item: Creation) => {
+      if (item.picture) {
+        refs.add(item.picture)
+        return item
+      }
+      if (!item.drawing) return item
+      const {drawing,...page} = item
+      const ink = JSON.stringify(drawing)
+      const picture = digest(home + "/" + ink)
+      this.run("INSERT OR IGNORE INTO pictures VALUES(?,?,?)",home,picture,ink)
+      refs.add(picture)
+      inserted = true
+      return {...page,picture}
+    }
+    const {post,shelf} = state
+    const letters = post.letters.map(letter => ({...letter,item:store(letter.item)}))
+    const memories = shelf.memories.map(store)
+    const personal = shelf.personal.map(list => list.map(p =>
+      p.id.startsWith("piece/") || p.id.startsWith("mail-") ? {...p,item:store(p.item)} : p))
+    if (inserted) {
+      this.run("DELETE FROM pictures WHERE home=? AND id NOT IN (SELECT value FROM json_each(?))",
+        home,JSON.stringify([...refs]))
+    }
+    return JSON.stringify({...state,post:{...post,letters},shelf:{...shelf,memories,personal}})
+  }
+  picture(home: string, id: string): Stroke[] {
+    const row = this.get<{ink:string}>("SELECT ink FROM pictures WHERE home=? AND id=?",home,id)
+    check(row,"This drawing is no longer available.")
+    return JSON.parse(row.ink)
+  }
+  load(home: string, images: "all" | "catalog" | "turn" = "all"): Book {
     const row = this.get<{revision:number,body:string}>("SELECT revision,body FROM apartments WHERE id=?",home)
     check(row, "This home has closed.")
-    return {state: JSON.parse(row.body),revision:row.revision}
+    const state: Home = JSON.parse(row.body)
+    if (images === "all") {
+      const restore = (item: Creation) => {
+        if (!item.picture) return
+        item.drawing = this.picture(home,item.picture)
+        delete item.picture
+      }
+      for (const {item} of state.post.letters) restore(item)
+      for (const memory of state.shelf.memories) restore(memory)
+      for (const pages of state.shelf.personal) for (const {item} of pages) restore(item)
+    } else if (images === "turn") {
+      // Only a revision of the same drawing needs its previous strokes for
+      // version comparison. Neither spreading a page nor saving reads them.
+      for (const page of state.shelf.memories) {
+        const id = page.picture
+        if (id) Object.defineProperty(page,"drawing",{get:() => this.picture(home,id)})
+      }
+    }
+    return {state,revision:row.revision}
   }
   save(home: string, book: Book): void {
     const result = this.run("UPDATE apartments SET revision=revision+1, body=? WHERE id=? AND revision=?",
-      JSON.stringify(book.state),home,book.revision)
+      this.encode(home,book.state),home,book.revision)
     check(result.changes === 1, "Your apartment changed. Please try again.")
     book.revision++
   }
