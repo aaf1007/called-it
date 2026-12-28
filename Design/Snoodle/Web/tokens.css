@@ -1,0 +1,192 @@
+/* Edit tokens.json and run node build.mjs to refresh this file. */
+@font-face {
+  font-family: "Snoodle Fredoka";
+  src: url("Fonts/fredoka.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Snoodle Nunito";
+  src: url("Fonts/nunito.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+}
+.sn {
+  --sn-paper: #ffffff;
+  --sn-ink: #293243;
+  --sn-secondary: #70798a;
+  --sn-line: #e8ebef;
+  --sn-wordmark: #eb5a34;
+  --sn-sky: #189ef6;
+  --sn-deep: #1382d1;
+  --sn-streak: #bc560d;
+  --sn-heart: #ff526d;
+  --sn-heart-text: #ce315a;
+  --sn-wall: #ffefcf;
+  --sn-strong-streak: #914006;
+  --sn-strong-heart: #ac1d45;
+  --sn-track: #e9edf1;
+  --sn-progress: #57cc79;
+  --sn-progress-edge: #20b278;
+  --sn-disabled-edge: #dbe0e6;
+  --sn-disabled-text: #8191a0;
+  --sn-pick: #e1f4ff;
+  --sn-pick-edge: #54bdfa;
+  --sn-pick-text: #097ec0;
+  --sn-active-tab: #e3f5ff;
+  --sn-active-edge: #b6e8ff;
+  --sn-active-text: #117cbb;
+  --sn-strong-text: #475467;
+  --sn-strong-edge: #536781;
+  --sn-focus: #154a86;
+  --sn-page-width: 390px;
+  --sn-page-height: 844px;
+  --sn-scene-height: 320px;
+  --sn-sheet-top: 292px;
+  --sn-gutter: 20px;
+  --sn-bar-height: 92px;
+  --sn-target: 44px;
+  --sn-stroke: 2px;
+  --sn-sheet-radius: 30px;
+  --sn-card-radius: 23px;
+  --sn-row-radius: 21px;
+  --sn-tile-radius: 16px;
+  --sn-button-radius: 15px;
+  --sn-button-height: 50px;
+  --sn-short-button: 46px;
+  --sn-button-lip: 5px;
+  --sn-press: 4px;
+  --sn-card-lip: 3px;
+  --sn-card-min: 171px;
+  --sn-card-inset: 16px;
+  --sn-prompt-min: 75px;
+  --sn-hero-icon: 69px;
+  --sn-row-min: 77px;
+  --sn-tile: 50px;
+  --sn-row-icon: 37px;
+  --sn-nav-icon: 32px;
+  --sn-track-height: 11px;
+  --sn-track-gap: 4px;
+  --sn-choice-min: 135px;
+  --sn-choice-radius: 22px;
+  --sn-space-tiny: 4px;
+  --sn-space-small: 8px;
+  --sn-space-compact: 12px;
+  --sn-space-regular: 16px;
+  --sn-space-page: 20px;
+  --sn-space-section: 24px;
+  --sn-space-large: 32px;
+  --sn-time-press: 100ms;
+  --sn-time-row-press: 120ms;
+  --sn-time-toast: 180ms;
+  --sn-time-pulse: 360ms;
+  --sn-time-rise: 370ms;
+  --sn-time-burst: 440ms;
+  --sn-time-float: 1500ms;
+  --sn-time-bob: 2400ms;
+  --sn-time-blink: 4200ms;
+  --sn-time-cloud: 18000ms;
+  --sn-font-wordmark: 656 2.1875rem/1 "Snoodle Fredoka", ui-rounded, system-ui, sans-serif;
+  --sn-tracking-wordmark: -0.071875rem;
+  --sn-font-title: 630 1.75rem/1.1 "Snoodle Fredoka", ui-rounded, system-ui, sans-serif;
+  --sn-tracking-title: -0.0375rem;
+  --sn-font-prompt: 920 1.40625rem/1.1 "Snoodle Nunito", ui-rounded, system-ui, sans-serif;
+  --sn-tracking-prompt: -0.0425rem;
+  --sn-font-row: 920 1.125rem/1.23 "Snoodle Nunito", ui-rounded, system-ui, sans-serif;
+  --sn-tracking-row: -0.021875rem;
+  --sn-font-body: 800 1.0625rem/1.23 "Snoodle Nunito", ui-rounded, system-ui, sans-serif;
+  --sn-tracking-body: -0.015625rem;
+  --sn-font-detail: 750 0.90625rem/1.23 "Snoodle Nunito", ui-rounded, system-ui, sans-serif;
+  --sn-tracking-detail: -0.01rem;
+  --sn-font-caption: 900 0.875rem/1.23 "Snoodle Nunito", ui-rounded, system-ui, sans-serif;
+  --sn-tracking-caption: 0rem;
+  --sn-font-action: 955 1rem/1.23 "Snoodle Nunito", ui-rounded, system-ui, sans-serif;
+  --sn-tracking-action: 0.04875rem;
+  --sn-font-tab: 825 0.75rem/1.23 "Snoodle Nunito", ui-rounded, system-ui, sans-serif;
+  --sn-tracking-tab: -0.00625rem;
+}
+.sn, .sn [data-kind="question"], .sn[data-kind="question"] {
+  --sn-surface: #e2f4ff;
+  --sn-edge: #c4e7ff;
+  --sn-action: #149ff3;
+  --sn-lip: #0d7bca;
+  --sn-caption: #187db9;
+  --sn-strong-action: #08679d;
+  --sn-strong-lip: #064571;
+  --sn-strong-caption: #095684;
+}
+.sn [data-kind="note"], .sn[data-kind="note"] {
+  --sn-surface: #fff1d6;
+  --sn-edge: #ffdfac;
+  --sn-action: #ff9042;
+  --sn-lip: #e56a26;
+  --sn-caption: #ad531c;
+  --sn-strong-action: #a3440e;
+  --sn-strong-lip: #7a2f0b;
+  --sn-strong-caption: #863608;
+}
+.sn [data-kind="game"], .sn[data-kind="game"] {
+  --sn-surface: #eee9ff;
+  --sn-edge: #dfd6ff;
+  --sn-action: #8f70f6;
+  --sn-lip: #6a49ce;
+  --sn-caption: #7852c7;
+  --sn-strong-action: #6642be;
+  --sn-strong-lip: #48269a;
+  --sn-strong-caption: #53359b;
+}
+.sn [data-kind="done"], .sn[data-kind="done"] {
+  --sn-surface: #e0f8e9;
+  --sn-edge: #c5edd8;
+  --sn-action: #28ba79;
+  --sn-lip: #17975a;
+  --sn-caption: #1b8954;
+  --sn-strong-action: #10734b;
+  --sn-strong-lip: #085235;
+  --sn-strong-caption: #0a5d3b;
+}
+.sn .sn-wordmark { font: var(--sn-font-wordmark); letter-spacing: var(--sn-tracking-wordmark); }
+.sn .sn-title { font: var(--sn-font-title); letter-spacing: var(--sn-tracking-title); }
+.sn .sn-prompt { font: var(--sn-font-prompt); letter-spacing: var(--sn-tracking-prompt); }
+.sn .sn-row { font: var(--sn-font-row); letter-spacing: var(--sn-tracking-row); }
+.sn .sn-body { font: var(--sn-font-body); letter-spacing: var(--sn-tracking-body); }
+.sn .sn-detail { font: var(--sn-font-detail); letter-spacing: var(--sn-tracking-detail); }
+.sn .sn-caption { font: var(--sn-font-caption); letter-spacing: var(--sn-tracking-caption); }
+.sn .sn-action { font: var(--sn-font-action); letter-spacing: var(--sn-tracking-action); }
+.sn .sn-tab { font: var(--sn-font-tab); letter-spacing: var(--sn-tracking-tab); }
+.sn.sn-contrast {
+  --sn-secondary: var(--sn-strong-text);
+  --sn-disabled-text: var(--sn-strong-text);
+  --sn-active-text: var(--sn-focus);
+  --sn-pick-text: var(--sn-focus);
+  --sn-pick-edge: var(--sn-focus);
+  --sn-line: var(--sn-strong-edge);
+  --sn-progress: #10734b;
+  --sn-progress-edge: #085235;
+  --sn-heart-text: var(--sn-strong-heart);
+  --sn-streak: var(--sn-strong-streak);
+}
+.sn.sn-contrast, .sn.sn-contrast [data-kind] {
+  --sn-action: var(--sn-strong-action);
+  --sn-lip: var(--sn-strong-lip);
+  --sn-caption: var(--sn-strong-caption);
+}
+@media (prefers-contrast: more) {
+.sn:not(.sn-original) {
+  --sn-secondary: var(--sn-strong-text);
+  --sn-disabled-text: var(--sn-strong-text);
+  --sn-active-text: var(--sn-focus);
+  --sn-pick-text: var(--sn-focus);
+  --sn-pick-edge: var(--sn-focus);
+  --sn-line: var(--sn-strong-edge);
+  --sn-progress: #10734b;
+  --sn-progress-edge: #085235;
+  --sn-heart-text: var(--sn-strong-heart);
+  --sn-streak: var(--sn-strong-streak);
+}
+.sn:not(.sn-original), .sn:not(.sn-original) [data-kind] {
+  --sn-action: var(--sn-strong-action);
+  --sn-lip: var(--sn-strong-lip);
+  --sn-caption: var(--sn-strong-caption);
+}
+}

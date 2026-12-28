@@ -17,11 +17,16 @@ xcuserdata/
 *.sqlite-wal
 *.sqlite-journal
 /data/
+Together/node_modules/
+Together/dist/
+Together/test-results/
+Together/playwright-report/
 
 # Earlier screenshot sets and local exports
 Screenshots/*.png
 Screenshots/Updated/
 Exports/
+/Design/Snoodle/References/Inspiration/
 
 # Generated only for the simulator checkout preview
 QA/PilotPreview.xcodeproj/
