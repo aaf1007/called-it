@@ -1,0 +1,36 @@
+@import "../ui/base.css";
+@import "../ui/navigation.css";
+.near-welcome {width:100%;display:flex;flex-direction:column;background:#ffefcf;min-height:100%}
+.near-welcome header {display:flex;gap:12px;align-items:center;padding:calc(10px + var(--sat)) 14px 2px}
+.near-welcome .sn-body {gap:16px;flex:1;min-height:0;border-radius:30px 30px 0 0;padding-top:24px}
+.near-welcome .sn-footer {gap:13px;text-align:center}
+.near-welcome .sn-paper {font:var(--sn-font-detail);color:#504479}
+.near-hero {display:flex;justify-content:center;margin:18px 0 23px;position:relative}
+.near-hero svg {width:min(61%,32dvh,226px)}
+.near-welcome input::placeholder {opacity:1;color:#657285}
+.near-welcome small {color:#5a6179}
+.sn .near-panel {align-items:center;text-align:center;max-height:100%;overflow:auto;padding-top:calc(var(--sat) + 22px);
+  padding-bottom:calc(var(--sab) + 25px);min-height:0}
+.near-panel>svg {width:min(56%,190px);margin-inline:auto}
+.near-panel>svg.sn-qr {width:min(91%,300px)}
+.near-panel>.sn-brand {margin-bottom:10px}
+.near-code {border-radius:24px;padding:18px 14px 18px 28px;color:#5937ae;font:635 2.35rem var(--round);
+ letter-spacing:14px;background:var(--sn-surface);margin:8px 0 16px}
+.near-team,.near-invite,.near-join {display:flex;align-items:center;gap:10px}
+.near-team {border-bottom:2px solid #f0f2f6;padding:calc(var(--sat) + 5px) 16px 6px}
+.near-team>svg {width:41px}
+.near-team>strong,.near-join>span {flex:1;min-width:0;overflow-wrap:anywhere;text-align:left;line-height:1.1;font-weight:940}
+.near-team small,.near-join small {display:block;font-size:.84rem;margin-top:3px;color:#56637b}
+.near-invite {margin:8px 14px 5px;border-radius:20px;background:#eee9ff;padding:4px 6px 4px 12px;color:#5533a7}
+.near-join {flex:1;min-width:0;min-height:58px}
+.near-join>svg:first-child {width:44px}
+.near-join small {color:#6642be}
+.near-invite+.sn-scroll {padding-top:0}
+.near-banner {position:absolute;top:var(--sat);left:0;right:0;z-index:4;filter:drop-shadow(0 6px 8px #172e451a)}
+.near-panel>p[role=alert] {color:#a32629}
+@media (max-height:560px) {
+  .near-hero {display:none}
+  .near-welcome .sn-body{padding-top:15px}
+  .near-panel>svg:not(.sn-qr){display:none}
+  .near-welcome header {padding-bottom:8px}
+}

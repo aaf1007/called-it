@@ -84,6 +84,7 @@ export function safe(value: unknown): string {
 export interface Snapshot<V> extends Context {
   seat: Seat
   view: V
+  nearby?: "available" | "playing"
 }
 export interface Client<V> {
   readonly current: Snapshot<V> // fresh before each update
@@ -94,6 +95,7 @@ export interface Client<V> {
   back(): void
   handoff(): void // local play only, covers private content
   invite(game: GameId): Promise<boolean> // send game invitation to inbox
+  nearby?(game: GameId): void // launch a separate, temporary Wi-Fi room
   hug(): Promise<boolean>
   toast(message: string): void
   haptic(style?: "tap" | "win" | "error"): void

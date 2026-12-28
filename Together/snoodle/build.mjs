@@ -15,7 +15,10 @@ const result = await build({
 const css = result.outputFiles.find(f=>f.path.endsWith(".css")).text
 const js = result.outputFiles.find(f=>f.path.endsWith(".js")).text.replaceAll("</script","<\\/script")
 const hash = createHash("sha256").update(js).digest("base64")
-const policy = `default-src 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'`
+// The guest room listens on a separate WebSocket port on the same phone.
+// The main application never needs browser access to another host.
+const connect = resolve(entry) === resolve(base,"nearby/main.ts") ? "ws:" : "'self'"
+const policy = `default-src 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src ${connect}; base-uri 'none'; form-action 'none'; object-src 'none'`
 const licenses = await Promise.all(["fredoka","nunito"].map(name =>
   readFile(resolve(base,"../../Design/Snoodle/Web/Fonts/" + name + "-LICENSE.txt"),"utf8")))
 const html = `<!doctype html><html lang="en"><head><meta charset="UTF-8">

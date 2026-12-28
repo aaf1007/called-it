@@ -38,14 +38,16 @@ const story: [string, string][] = [
 
 function quest(s: Screen) {
   const n = progress(s)
+  const nearby = s.nearby === "playing"
+  const scene = nearby && !n ? ["Find the tickets", "Finish four different games in this room to earn Clover’s crown."] as const : story[n]
   return `<section class="journey">${header(s, "quest")}${carnival(n)}
     <section class="questPanel" data-kind="game">
-      <div class="eyebrow">This week · ${n} of 4 stamps</div>${heading(...story[n])}
+      <div class="eyebrow">${nearby ? "This room" : "This week"} · ${n} of 4 stamps</div>${heading(scene[0], scene[1])}
       <div class="trophy">${svg(G(32, 35, crown, 1.35))}
         <span>Carnival crown<small>${n === 4 ? "Unlocked for Clover" : "Finish 4 different games"}</small></span>
       </div>
       <p>Each game earns 5 shared hearts the first time you finish it this week. Stamps reset on Monday.</p>
-      ${n === 4 ? primary("visit", "Visit Clover") : primary("all", "Choose a game")}
+      ${n === 4 && !nearby ? primary("visit", "Visit Clover") : primary("all", "Choose a game")}
     </section>
   </section>`
 }

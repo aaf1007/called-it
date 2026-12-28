@@ -61,9 +61,9 @@ interface Boot {
 interface Bridge {
   postMessage(body: object): Promise<unknown>
 }
+type SnoodleWindow = Window & {webkit?: {messageHandlers?: {snoodle?: Bridge}}}
 declare global {
   interface Window {
-    webkit?: {messageHandlers?: {snoodle?: Bridge}}
     snoodleLink?: (url:string) => void
     snoodleActive?: (active:boolean) => void
   }
@@ -95,7 +95,7 @@ export interface StoragePort {
 }
 
 export class Device implements StoragePort {
-  private bridge = window.webkit?.messageHandlers?.snoodle
+  private bridge = (window as SnoodleWindow).webkit?.messageHandlers?.snoodle
   private saving: Promise<void> = Promise.resolve()
   private memory = "snoodle.v1"
   private access = "snoodle.session"
