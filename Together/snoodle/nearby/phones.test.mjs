@@ -30,6 +30,7 @@ async function fixture(t,host){
   await once(server,"listening")
   const base="http://127.0.0.1:"+server.address().port+"/"
   let id="",key="",link="",socket,allowed=false,dismissed=false
+  let network="up",departures=0
   const code=()=>key.slice(-4).toUpperCase()
   const emit=data=>host.evaluate(input=>window.receiveFromPhone(input),{id,...data})
   t.after(()=>{
@@ -41,6 +42,9 @@ async function fixture(t,host){
   await host.exposeFunction("ios",async message=>{
     switch(message.t){
       case "nearby":
+        key=""
+        allowed=false
+        socket=undefined
         id=message.id
         link=base+"#room="+id+"&ws="+sockets.address().port
         return emit({t:"ready",link})
@@ -51,7 +55,8 @@ async function fixture(t,host){
       case "data":
         assert.ok(allowed)
         assert.ok(Buffer.byteLength(JSON.stringify(message.data))<96*1024)
-        return socket?.send(JSON.stringify(message))
+        if(network!=="muted")return socket?.send(JSON.stringify(message))
+        break
       case "end":socket?.send(JSON.stringify({t:"ended"}));break
       case "dismiss":dismissed=true
     }
@@ -64,17 +69,21 @@ async function fixture(t,host){
     window.webkit.messageHandlers.together=bridge
   })
   sockets.on("connection",client=>{
+    if(network==="down")return client.terminate()
     client.on("message",raw=>{
       const msg=JSON.parse(raw)
+      if(msg.t==="end")departures++
+      if(network==="stalled")return
       if(msg.role==="guest"){
-        assert.equal(msg.id,id)
-        if(key)assert.equal(msg.key,key)
+        if(msg.id!==id)return client.send('{"t":"ended"}')
+        if(key && msg.key!==key)return client.send('{"t":"ended","reason":"full"}')
         socket=client
         key=msg.key
         client.send('{"t":"ready"}')
         client.send(JSON.stringify({t:"peer",code:code()}))
         void emit({t:"peer",code:code()})
-      }else if(msg.t==="ping")client.send('{"t":"pong"}')
+      }else if(client!==socket)return
+      else if(msg.t==="ping")client.send('{"t":"pong"}')
       else if(msg.t==="data" && allowed)void emit(msg)
       else if(msg.t==="end")void emit({t:"guestLeft"})
     })
@@ -82,7 +91,8 @@ async function fixture(t,host){
       if(socket===client && !host.isClosed())void emit({t:"left"}).catch(()=>{})
     })
   })
-  return {base,invite:()=>link,left:()=>dismissed}
+  return {base,invite:()=>link,left:()=>dismissed,departures:()=>departures,
+    setNetwork:mode=>{network=mode;if(mode==="down")socket?.terminate()}}
 }
 
 const click=async(page,...controls)=>{
@@ -91,7 +101,56 @@ const click=async(page,...controls)=>{
 const button=(page,name)=>page.getByRole("button",{name,exact:true})
 const tiles=phone=>phone.getByRole("button",{name:/^[A-Z], row \d, column \d$/})
 
+async function playing(t,engine){
+  const browser=await engine.launch()
+  const phone=async()=>{
+    const p=await browser.newPage({isMobile:true,hasTouch:true,viewport:{width:375,height:700}})
+    p.setDefaultTimeout(5000)
+    return p
+  }
+  const a=await phone(),b=await phone()
+  const bridge=await fixture(t,a)
+  t.after(()=>browser.close())
+  await a.goto(bridge.base)
+  await click(a,"begin")
+  await a.locator(".sn-qr").waitFor()
+  await b.goto(bridge.invite())
+  await b.locator("input").fill("Blair")
+  await click(b,"begin")
+  await click(a,"approve")
+  for(const p of [a,b])await button(p,"I’m ready").waitFor()
+  return {a,b,bridge,phone}
+}
+
 for(const engine of [webkit,chromium]){
+  test(engine.name()+" nearby · refused connections keep the tab's approved seat for retries",{timeout:35000},async t=>{
+    const {a,b,bridge}=await playing(t,engine)
+    await b.reload()
+    bridge.setNetwork("down")
+    await click(b,"begin")
+    await button(b,"Try again").waitFor({timeout:14000})
+    await a.getByText("Waiting for your partner",{exact:true}).waitFor()
+    await b.reload()
+    await button(b,"Rejoin room").tap()
+    await button(b,"Try again").waitFor({timeout:14000})
+    bridge.setNetwork("up")
+    await button(b,"Try again").tap()
+    for(const p of [a,b])await button(p,"I’m ready").waitFor()
+    assert.equal(bridge.departures(),0)
+  })
+
+  test(engine.name()+" nearby · a stalled hello does not send an end packet",{timeout:32000},async t=>{
+    const {a,b,bridge}=await playing(t,engine)
+    await b.reload()
+    bridge.setNetwork("stalled")
+    await click(b,"begin")
+    await button(b,"Try again").waitFor({timeout:21500})
+    bridge.setNetwork("up")
+    await button(b,"Try again").tap()
+    for(const p of [a,b])await button(p,"I’m ready").waitFor()
+    assert.equal(bridge.departures(),0)
+  })
+
   test(engine.name()+" nearby · privacy, two word racers, a tab reload, an invitation and leaving",{timeout:60000},async t=>{
     const browser=await engine.launch()
     const errors=[]

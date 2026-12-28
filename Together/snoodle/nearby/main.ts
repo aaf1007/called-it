@@ -23,6 +23,7 @@ let board:Board|undefined, game:Mounted|undefined
 let detail="", proposed:GameId|""=""
 let hiding=false, covered=false, asking=false
 let connecting=false, offline=false, approved=false
+let unreachable=false
 let url="", code="", ended=""
 let noticeTimer=0, watch=0
 
@@ -64,6 +65,8 @@ function showCover(){
   if(hiding)content='<span class="sn-brand">snoodle</span>'
   else if(ended)content=title("Room closed",ended)+(isHost?primary("retry","New room")+secondary("quit","Back to Snoodle"):"")
   else if(asking)content=leaving(isHost)
+  else if(unreachable)content=title("Can’t reach the room","Keep this tab open. Check that both phones are on the same Wi-Fi and the host still has Snoodle open.")+
+    primary("reconnect","Try again")+secondary("ask","Leave room")
   else if(offline)content=title("Waiting for your partner","Keep both phones on the same Wi-Fi and reopen the original tab. The clock keeps running.")+
     secondary("ask","Leave room")
   else if(covered)content=title("Welcome back","Your turn is covered. Timed games keep running.")+
@@ -131,7 +134,6 @@ function open(target:string,inviting=false){
 function render(next:Board) {
   const initial=!board
   board={...next,nearby:"playing"}
-  offline=false
   if(initial){
     connecting=false
     clearTimeout(watch)
@@ -145,7 +147,7 @@ function render(next:Board) {
 }
 function reset(){
   clearTimeout(watch)
-  connecting=approved=asking=covered=offline=false
+  connecting=approved=asking=covered=offline=unreachable=false
   code=url=proposed=""
   const previous=link
   link=undefined
@@ -181,6 +183,7 @@ function intro(){
 function packet(input:Record<string,unknown>){
   if(!isHost && input.type==="ready"){
     approved=true
+    offline=false
     showCover()
   }
   if(!approved)return
@@ -226,9 +229,32 @@ function handleEvent(event:LinkEvent){
       offline=approved || !isHost
       break
     case "guestLeft":return finish("Your partner left. Your saved apartment hasn’t changed.")
-    case "ended":return finish(event.reason)
+    case "ended":
+      if(!isHost && event.retryable)return pauseGuest()
+      return finish(event.reason)
   }
   showCover()
+}
+
+// A network timeout is local. Keep the tab's seat, editor and move queue
+// intact. Sending an explicit departure here would end the host's game too.
+function pauseGuest() {
+  clearTimeout(watch)
+  link?.close({rejoining:true})
+  link=undefined
+  reader.reset()
+  player?.disconnect()
+  code=""
+  offline=unreachable=true
+  showCover()
+}
+function connectGuest(){
+  if(!invitation)return
+  unreachable=false
+  offline=!!board
+  showCover()
+  watch=window.setTimeout(pauseGuest,18_000)
+  link=joinSocket(invitation,handleEvent)
 }
 
 function begin(){
@@ -240,8 +266,9 @@ function begin(){
   player=isHost?new Host(options,first):new Guest(options)
   connecting=true
   showCover()
+  if(!isHost)return connectGuest()
   watch=window.setTimeout(()=>finish("Check Wi-Fi and allow Snoodle to use your local network."),18_000)
-  link=isHost?hostNearby(handleEvent):joinSocket(invitation!,handleEvent)
+  link=hostNearby(handleEvent)
 }
 
 function click(e:MouseEvent){
@@ -253,6 +280,7 @@ function click(e:MouseEvent){
     case "approve":if(code && isHost)link?.approve(code);break
     case "replace":reset();begin();break
     case "retry":intro();break
+    case "reconnect":if(unreachable)connectGuest();break
     case "ask":asking=true;showCover();break
     case "continue":asking=covered=false;showCover();break
     case "quit":
