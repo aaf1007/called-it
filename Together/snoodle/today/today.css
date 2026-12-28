@@ -1,5 +1,6 @@
 @import "./turn.css";
 @import "./collection.css";
+@import "./overnight.css";
 
 .sn-today {
   container-type:inline-size;
@@ -104,11 +105,11 @@
   border-radius:var(--sn-sheet-radius) var(--sn-sheet-radius) 0 0;
   background:var(--sn-paper);
 }
-.sn-today .mix-progress { display:flex;align-items:center;gap:3px }
+.sn-today .mix-progress { position:relative;display:flex;align-items:center;gap:3px }
 .sn-today .mix-progress h1 { min-width:0;font-size:min(1.75rem,9cqi) }
 .sn-today .mix-progress button { flex:none;color:#68758a }
 .sn-today .mix-progress b { margin:0 55px 0 auto;color:var(--today-muted);font-weight:930;white-space:nowrap }
-.sn-today .mix-chest { position:absolute;right:calc(var(--today-gutter) - 5px);top:20px;width:54px;transform:rotate(5deg) }
+.sn-today .mix-chest { position:absolute;right:-5px;top:5px;width:54px;transform:rotate(5deg) }
 .sn-today .mix-chest svg { width:100% }
 .sn-today .mix-track { display:flex;gap:var(--sn-track-gap);margin:4px 39px 18px 0 }
 .sn-today .mix-track i { height:var(--sn-track-height);flex:1;border-radius:9px;background:var(--sn-track) }
@@ -143,7 +144,7 @@
 @media (max-height:870px) {
   .sn-today .mix-deck { padding-top:12px }
   .sn-today .mix-track { margin-top:0;margin-bottom:14px }
-  .sn-today .mix-chest { top:14px }
+  .sn-today .mix-chest { top:2px }
   .sn-today .mix-feature { padding-block:13px;min-height:166px;margin-bottom:13px }
   .sn-today .mix-deck .sn-row { min-height:75px }
   .sn-today .mix-deck .sn-row+.sn-row { margin-top:10px }

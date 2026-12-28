@@ -34,7 +34,7 @@ export function sheet(s: Screen, step: string, image: string, content: string): 
     '<section class="today-sheet">' + back() + art(image, "today-stamp") + content + '</section></div>'
 }
 
-interface Page {
+export interface Page {
   render(screen: Screen): string
   activate?(id: string, screen: Screen): void | Promise<unknown>
 }
@@ -92,7 +92,7 @@ export function show(root: HTMLElement, ui: UI, page: (initial: Screen) => Page)
     switch (id) {
       case "apartment": case "settings": case "inbox": case "journey": case "closet": case "streak":
         return ui.open(id)
-      case "quick": case "question": case "chest":
+      case "quick": case "question": case "chest": case "overnight":
         return ui.open("daily", id)
       case "note": return ui.open("notes", "today")
       case "back": return ui.back()

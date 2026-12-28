@@ -6,6 +6,7 @@ import {shift} from "../life/setup.ts"
 import {button, icon, pressed, primary, title, type Mount} from "../ui/design.ts"
 import {badges} from "../ui/notes.ts"
 import {labels, mix, moments} from "./mix.ts"
+import {overnightLink} from "./overnight.ts"
 import {animalLooks, checkmark, room, sheet, show, top} from "./shared.ts"
 
 function apartment(s: Screen): string {
@@ -71,7 +72,7 @@ export const home: Mount = (root, ui) => show(root, ui, () => {
   return {
     render(s) {
       const preferred = ui.session.prefs.preferred ?? "question"
-      return apartment(s) + '<section class="mix-deck">' + progress(s, choosing) +
+      return apartment(s) + '<section class="mix-deck">' + overnightLink(s) + progress(s, choosing) +
         (choosing ? preferences(preferred) : activities(s, preferred)) + '</section>'
     },
     async activate(id) {

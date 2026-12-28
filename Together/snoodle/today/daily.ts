@@ -1,10 +1,12 @@
-import {art, duoSVG, faceSVG, festiveBg, G, many, R, shine, svg, tutorArt} from "../art.ts"
+import {art, faceSVG, tutorArt} from "../art.ts"
 import {other, safe} from "../core.ts"
 import {questions, quick} from "../life/daily.ts"
 import type {Screen} from "../life/home.ts"
-import {button, pressed, primary, secondary, title, type Mount} from "../ui/design.ts"
+import {button, pressed, primary, secondary, title, type Mount, type UI} from "../ui/design.ts"
 import {labels, moments} from "./mix.ts"
-import {animalLooks, back, checkmark, sheet, show} from "./shared.ts"
+import {chestLabel, overnightPage} from "./overnight.ts"
+import {reveal} from "./reveal.ts"
+import {animalLooks, back, checkmark, sheet, show, type Page} from "./shared.ts"
 
 function reward(s: Screen): string {
   const {plan} = s
@@ -14,7 +16,7 @@ function reward(s: Screen): string {
     return sheet(s, "opened", "open", title("Chest opened!", message) +
       primary(plan.reward === "daisy" ? "daisy" : "closet", "Visit closet") + secondary("back", "Done"))
   }
-  const prize = plan.wardrobe.includes(1) ? "5 bonus hearts" : "Daisy for both of you"
+  const prize = chestLabel(s)
   if (plan.done.length === moments.length) {
     return sheet(s, "ready", "chest", title("You did it!", "Inside today’s chest you’ll find " + prize + ".") +
       '<div data-kind="note">' + primary("claim", "Open chest") + '</div>')
@@ -36,36 +38,6 @@ function waiting(s: Screen): string {
     primary("back", "Done")
   return sheet(s, "waiting", "mail", title("Waiting for " + partner,
     "Your pick stays private until you both finish.") + done)
-}
-
-const confetti = svg(many(16, (i: number) => G(i % 2 ? 25 + i * 3 : 286 - i * 3, 20 + (i * 43) % 125,
-  i % 3 ? R(-3, -6, 6, 12, 2, ["#ff7c7b", "#aa8ef7", "#39ce9a", "#ffce43"][i % 4]) :
-    shine(0, 0, .85, "#ffbc37"), 1, i * 37)), "0 0 330 158")
-
-function reveal(s: Screen, game: boolean, mine: number, theirs: number): string {
-  const {plan, seat, names} = s
-  const partner = names[other(seat)]
-  const [, ...options] = questions[plan.index]
-  const same = mine === theirs
-  const right = plan.answer?.[1] === theirs
-  const heading = game ? (same ? "You agree!" : "Split decision!") :
-    right ? "You called it!" : same ? "Same pick!" : "A surprise!"
-  const text = game ? quick[plan.game] : right ? "You guessed " + partner + "’s pick." :
-    "You guessed “" + options[plan.answer![1]][0] + "” for " + partner + "."
-  const picks = names.map((name, i) => {
-    const choice = i === seat ? mine : theirs
-    const label = game ? names[choice] : options[choice][0]
-    const picture = game ? faceSVG(s.characters[choice], "wink", s.looks[choice]) : art(options[choice][1])
-    return '<div class="turn-answer">' + picture + '<div><small>' + safe(name) + ' picked</small><b>' +
-      safe(label) + '</b></div></div>'
-  }).join("")
-  const next = plan.done.length === moments.length && !plan.opened ?
-    primary("chest", "Open the chest") : primary("back", "Done")
-  return '<section class="today-turn turn-reveal" data-step="reveal" data-kind="done">' +
-    '<div class="turn-sky">' + festiveBg + back() + '<div>' + confetti + duoSVG(animalLooks(s), "happy") +
-    '</div></div>' + title(heading, text) + '<div class="turn-grid">' + picks + '</div>' +
-    '<div class="turn-reward">' + art("heart") + '+5 shared hearts</div>' +
-    '<footer>' + next + '</footer></section>'
 }
 
 function prompt(s: Screen, game: boolean, first: number | null, choice: number | null): string {
@@ -97,9 +69,26 @@ function prompt(s: Screen, game: boolean, first: number | null, choice: number |
     (guessing ? secondary("change", "Change my pick") : "") + '<footer>' + next + '</footer></section>'
 }
 
-export const daily: Mount = (root, ui, detail) => show(root, ui, () => {
+export const daily: Mount = (root, ui, detail) => {
+  // A phone left on a sealed turn or earned chest should wake up on that
+  // result even if the first update it receives is after midnight.
+  let day = ui.session.screen?.day
+  return show(root, ui, s => {
+    if (detail === "overnight" || detail === "saved-chest") {
+      const chest = s.plan.previous.find(item => item.kind === "chest" && !item.reward)
+      return overnightPage(ui,s,detail === "saved-chest" ? chest : undefined)
+    }
+    const finished = s.plan.previous?.find(item => item.kind === detail && item.day === day)
+    if (finished) return overnightPage(ui,s,finished)
+    day = s.day
+    return liveTurn(ui,detail)
+  })
+}
+
+function liveTurn(ui: UI, detail: string): Page {
   const game = detail === "quick"
   const chest = detail === "chest"
+  const kind = game ? "quick" : "question"
   let first: number | null = null
   let choice: number | null = null
   return {
@@ -109,7 +98,11 @@ export const daily: Mount = (root, ui, detail) => show(root, ui, () => {
       if (mine === null) return prompt(s, game, first, choice)
       first = choice = null
       const theirs = game ? s.plan.theirPick : s.plan.theirAnswer
-      return theirs === null ? waiting(s) : reveal(s, game, mine, theirs)
+      if (theirs === null) return waiting(s)
+      const {plan,day} = s
+      const ready = plan.done.length === moments.length && !plan.opened
+      return reveal(s,{day,kind,index:game ? plan.game : plan.index,mine,theirs,guess:game ? undefined : plan.answer?.[1]},
+        primary(ready ? "finish-chest" : "finish", ready ? "Open the chest" : "Done"))
     },
     async activate(id, s) {
       const {day, plan} = s
@@ -117,6 +110,13 @@ export const daily: Mount = (root, ui, detail) => show(root, ui, () => {
       if (id === "claim" && !plan.opened && plan.done.length === moments.length) {
         if (await ui.session.send("daily", {type:"chest", day})) ui.device.haptic("win")
         return
+      }
+      if ((id === "finish" || id === "finish-chest") && plan.done.includes(kind)) {
+        const home = ui.session.home
+        if (plan.seen && !plan.seen.includes(kind) && !await ui.session.send("daily",{type:"seen",day,kind})) return
+        if (ui.session.home !== home || ui.session.screen?.seat !== s.seat) return
+        if (id === "finish-chest" && ui.session.screen.day === day) return ui.open("daily","chest")
+        return ui.back()
       }
       if (chest || (game ? plan.pick !== null : !!plan.answer)) return
       if (id.startsWith("pick/")) {
@@ -140,4 +140,4 @@ export const daily: Mount = (root, ui, detail) => show(root, ui, () => {
       if (await ui.session.send("daily", action)) ui.device.haptic("win")
     },
   }
-})
+}

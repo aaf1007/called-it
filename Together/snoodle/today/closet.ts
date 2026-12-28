@@ -6,12 +6,15 @@ import {button, icon, pressed, primary, type Mount} from "../ui/design.ts"
 import {moments} from "./mix.ts"
 import {show, top} from "./shared.ts"
 
+const savedChest = (s: Screen) => s.plan.previous?.some(item => item.kind === "chest" && !item.reward)
+
 function fitting(s: Screen, who: Seat, hat: number): string {
   const [name,, color] = outfits[hat]
   const wearing = s.looks[who] === hat
   const owned = s.plan.wardrobe.includes(hat)
   const need = prices[hat] - s.hearts
-  const daisy = s.plan.done.length === moments.length ? "Ready in your daily chest." : "Finish all 3 moments together."
+  const daisy = savedChest(s) ? "Ready in a saved chest." :
+    s.plan.done.length === moments.length ? "Ready in your daily chest." : "Finish all 3 moments together."
   const help = wearing ? "Currently wearing" : owned ? "Ready to wear" : hat === 1 ? daisy :
     need > 0 ? "Collect hearts by playing together." : "Yours to share."
   const portrait = svg(E(0, 4, 47, "#4137571c", 8) + animal(s.characters[who], "wink", hat), "-80 -133 160 154")
@@ -35,7 +38,7 @@ function collection(s: Screen, who: Seat, preview: number): string {
 function action(s: Screen, who: Seat, hat: number): string {
   if (s.looks[who] === hat) return button("wear", icon("yes") + "Wearing", "sn-primary", "", "disabled")
   if (s.plan.wardrobe.includes(hat)) return primary("wear", "Wear " + outfits[hat][0])
-  if (hat === 1) return primary("chest", "View daily chest")
+  if (hat === 1) return savedChest(s) ? primary("saved-chest", "View saved chest") : primary("chest", "View daily chest")
   const need = prices[hat] - s.hearts
   if (need > 0) return primary("wear", "Earn " + need + " more " + (need === 1 ? "heart" : "hearts"), true)
   return primary("wear", "Get for " + prices[hat] + " hearts")
@@ -54,6 +57,7 @@ export const closet: Mount = (root, ui, detail) => show(root, ui, initial => {
         action(s, who, hat) + '</div>'
     },
     async activate(id, s) {
+      if (id === "saved-chest") return ui.open("daily","saved-chest")
       if (id === "dress/0" || id === "dress/1") {
         who = id === "dress/0" ? 0 : 1
         preview = null
