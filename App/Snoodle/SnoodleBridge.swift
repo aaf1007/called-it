@@ -17,6 +17,8 @@ final class SnoodleBridge: NSObject, WKNavigationDelegate, WKScriptMessageHandle
     private var size = 0
     private var link: SnoodleRoot.Incoming?
     private var dispatched: UUID?
+    private var reloads: [Date] = []
+    private var terminated = false
 
     init(games: @escaping () -> Void, failed: @escaping () -> Void, consumed: @escaping (UUID) -> Void) {
         self.games = games
@@ -44,6 +46,7 @@ final class SnoodleBridge: NSObject, WKNavigationDelegate, WKScriptMessageHandle
         self.active = active
         self.size = size
         self.link = link
+        reopen()
         if changed { appearance() }
         sendLink()
     }
@@ -61,7 +64,7 @@ final class SnoodleBridge: NSObject, WKNavigationDelegate, WKScriptMessageHandle
         web.callAsyncJavaScript(
             "window.snoodleLink?.(url)", arguments: ["url": link.url.absoluteString], in: nil, in: .page
         ) { [weak self] result in
-            if case .success = result { self?.consumed(link.id) }
+            if case .success = result { self?.consumed(link.id) } else { self?.dispatched = nil }
         }
     }
 
@@ -82,7 +85,23 @@ final class SnoodleBridge: NSObject, WKNavigationDelegate, WKScriptMessageHandle
         sendLink()
     }
 
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { failed() }
+    // iOS ends a background page to free memory. Load it again when the phone is
+    // back in use and its protected files can be read. Stop if it keeps failing.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        loaded = false
+        dispatched = nil
+        apple.cancel()
+        let now = Date()
+        reloads = reloads.filter { now.timeIntervalSince($0) < 60 } + [now]
+        guard reloads.count < 3 else { return failed() }
+        terminated = true
+        reopen()
+    }
+    private func reopen() {
+        guard terminated, active, let web else { return }
+        terminated = false
+        load(web)
+    }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { failed() }
     func webView(
         _ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error
@@ -127,7 +146,12 @@ final class SnoodleBridge: NSObject, WKNavigationDelegate, WKScriptMessageHandle
             guard let window = web?.window, let key = args["key"] as? String, active,
                 site.origin?.scheme == "https"
             else { throw SnoodleError.invalidRequest }
-            return try await apple.proof(challenge: key, window: window)
+            let credential = try await apple.proof(challenge: key, window: window)
+            if args["deleting"] as? Bool == true {
+                guard let code = credential.authorizationCode else { throw SnoodleError.unavailable }
+                return ["proof": credential.identity, "authorizationCode": code]
+            }
+            return credential.identity
         case "copy", "share":
             guard let key = args["key"] as? String, active else { throw SnoodleError.invalidRequest }
             let url = try site.invitation(key)

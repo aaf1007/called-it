@@ -47,6 +47,7 @@ final class SnoodleService {
             throw SnoodleError.invalidRequest
         }
         var request = URLRequest(url: endpoint)
+        if path == "logout" { request.timeoutInterval = 3 }
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if let session { request.setValue("Bearer " + session, forHTTPHeaderField: "Authorization") }
@@ -60,13 +61,22 @@ final class SnoodleService {
     }
 
     func request(path: String, params: [String: Any]) async throws -> [String: Any] {
-        guard ["info", "begin", "verify", "peek", "sync", "logout"].contains(path) else {
+        guard ["info", "begin", "verify", "peek", "sync", "logout", "account"].contains(path) else {
             throw SnoodleError.invalidRequest
         }
         let previous = bearer
+        if path == "logout" {
+            // Signing out must work without a connection. If this phone can't remove
+            // its session, report that instead of appearing signed out.
+            try credential?.remove()
+            bearer = nil
+            clearWidgets()
+            _ = try? await post(path, params, session: previous)
+            return ["status": 200, "body": [String: Any]()]
+        }
         var (status, body) = try await post(path, params, session: previous)
         guard previous == bearer else { throw SnoodleError.cancelled }
-        if status == 401 || (status == 200 && path == "logout") {
+        if status == 401 || (status == 200 && path == "account" && body["deleted"] as? Bool == true) {
             bearer = nil
             clearWidgets()
             try credential?.remove()

@@ -6,9 +6,13 @@ final class SnoodleApple: NSObject, ASAuthorizationControllerDelegate,
 {
     private var anchor: UIWindow?
     private var controller: ASAuthorizationController?
-    private var pending: CheckedContinuation<String, Error>?
+    struct Proof {
+        let identity: String
+        let authorizationCode: String?
+    }
+    private var pending: CheckedContinuation<Proof, Error>?
 
-    func proof(challenge: String, window: UIWindow) async throws -> String {
+    func proof(challenge: String, window: UIWindow) async throws -> Proof {
         guard pending == nil, SnoodleSite.isToken(challenge) else { throw SnoodleError.invalidRequest }
         let request = ASAuthorizationAppleIDProvider().createRequest()
         request.nonce = challenge
@@ -33,7 +37,8 @@ final class SnoodleApple: NSObject, ASAuthorizationControllerDelegate,
         guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
             let data = credential.identityToken, let token = String(data: data, encoding: .utf8)
         else { return cancel() }
-        finish(.success(token))
+        let code = credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) }
+        finish(.success(Proof(identity: token, authorizationCode: code)))
     }
 
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
@@ -44,7 +49,7 @@ final class SnoodleApple: NSObject, ASAuthorizationControllerDelegate,
         finish(.failure(SnoodleError.cancelled))
     }
 
-    private func finish(_ result: Result<String, Error>) {
+    private func finish(_ result: Result<Proof, Error>) {
         let next = pending
         pending = nil
         controller?.delegate = nil

@@ -178,7 +178,10 @@ enum SnoodleWidgetStore {
             do {
                 if current != previous {
                     let data = try JSONEncoder().encode(current)
-                    try data.write(to: file, options: [.atomic, .completeFileProtection])
+                    // WidgetKit refreshes while locked. Only widget labels, opaque IDs
+                    // and the limited hug grant stay readable after the first unlock.
+                    try data.write(
+                        to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
                 }
                 result = current
             } catch {

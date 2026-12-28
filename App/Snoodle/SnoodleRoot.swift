@@ -37,9 +37,9 @@ struct SnoodleRoot: View {
         .preferredColorScheme(.light)
         .background { PrivacyCover() }
         .background(Color(red: 1, green: 0.94, blue: 0.81).ignoresSafeArea())
-        .onOpenURL { pendingLink = Incoming(url: $0) }
+        .onOpenURL { receive($0) }
         .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
-            if let url = activity.webpageURL { pendingLink = Incoming(url: url) }
+            if let url = activity.webpageURL { receive(url) }
         }
         .fullScreenCover(isPresented: $showingGames) {
             VStack(spacing: 0) {
@@ -63,6 +63,13 @@ struct SnoodleRoot: View {
             .background(Color.paper.ignoresSafeArea())
             .interactiveDismissDisabled()
         }
+    }
+
+    // A widget or invitation leads somewhere in Snoodle. Leave the original
+    // collection's menu for it. A game in progress keeps the link until it closes.
+    private func receive(_ url: URL) {
+        pendingLink = Incoming(url: url)
+        if pilot.page == .home { showingGames = false }
     }
 }
 
