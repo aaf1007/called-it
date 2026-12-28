@@ -1,5 +1,5 @@
 import {check, other, record, type Context, type Feature, type Mutation, type Pair, type Seat} from "../core.ts"
-import {countNotes, daily, newDay, playDaily, today, type Daily, type Today} from "./daily.ts"
+import {countNotes, currentCredits, daily, migrateDaily, newDay, playDaily, today, type Daily, type Today} from "./daily.ts"
 import {deliver, inbox, mailAction, postbox, type Inbox, type Post} from "./mail.ts"
 import {dayAt, monday, nickname, type Sofa, type Welcome} from "./setup.ts"
 import {finishGame, keep, own, remember, reward, shelf, spend, type Shelf} from "./shelf.ts"
@@ -18,7 +18,7 @@ export interface Home {
   features: Record<string,unknown>
 }
 
-const schema = 1
+const schema = 2
 
 // Preserve immutable pages and ink between local turns. Only their envelopes,
 // Keep choices, and the active game data can change during a turn.
@@ -115,11 +115,10 @@ export function homes(library: Library, furnishing: Furnish = {}) {
     h.startedAt = old.startedAt
     h.startedOn = old.startedOn ?? dayAt(old.startedAt,old.zone)
     h.shelf.hearts = old.shelf.hearts
-    h.shelf.credits = [...old.shelf.credits]
+    h.shelf.credits = currentCredits(old.shelf,h.plan.day)
     if (h.shelf.week === old.shelf.week) h.shelf.stamps = [...old.shelf.stamps]
     h.plan.wardrobe = [...old.plan.wardrobe]
     h.plan.looks = [...old.plan.looks]
-    h.plan.active = [...old.plan.active]
     furnishing.preserve?.(old.features.apartment,h.features.apartment)
     return h
   }
@@ -139,11 +138,13 @@ export function homes(library: Library, furnishing: Furnish = {}) {
   function tick(h: Home, now: number): boolean {
     check(h.schema === undefined || h.schema <= schema,"Update Snoodle to open this apartment.")
     let changed = h.schema !== schema || !h.startedOn
+    if (h.schema !== schema) migrateDaily(h.plan,h.shelf)
     h.schema = schema
     h.startedOn ??= dayAt(h.startedAt,h.zone)
     const day = dayAt(now,h.zone)
     if (day > h.plan.day) {
       newDay(h.plan,day)
+      h.shelf.credits = currentCredits(h.shelf,day)
       const week = monday(day)
       if (h.shelf.week !== week) {
         h.shelf.week = week
