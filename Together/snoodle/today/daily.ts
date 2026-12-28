@@ -28,7 +28,8 @@ function reward(s: Screen): string {
       "", title + (done ? ", complete" : ""), 'data-kind="' + kind + '"')
   }).join("")
   return sheet(s, "locked", "chest",
-    title("Daily chest", "Finish all three moments together to unlock " + prize + ".") +
+    title("Daily chest", "Finish all three moments together to unlock " + prize +
+      ". Both of you answer and play. For the note, send a heart back or write a reply.") +
     '<div class="today-summary chest-tasks">' + tasks + '</div>' + primary("journey", "See journey"))
 }
 

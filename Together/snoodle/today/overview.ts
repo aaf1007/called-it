@@ -26,9 +26,14 @@ function apartment(s: Screen): string {
     '</div>' + room(s) + '</div>'
 }
 
-function progress({plan}: Screen, choosing: boolean): string {
+type Cards = ReturnType<typeof mix>
+
+function progress({plan}: Screen, cards: Cards, choosing: boolean): string {
   const n = plan.done.length
+  const saved = cards.filter(card => card.waiting).length
   const ready = n === moments.length && !plan.opened
+  const hint = saved && !choosing ? '<p class="mix-saved">' +
+    (saved === 1 ? "1 turn saved." : saved + " turns saved.") + ' Finish each moment together.</p>' : ""
   return '<div class="mix-progress"><h1>Today’s mix</h1>' +
     button("personalize", icon(choosing ? "close" : "options"), "sn-circle",
       choosing ? "Close preferences" : "Personalize today’s mix", 'aria-expanded="' + choosing + '"') +
@@ -36,7 +41,8 @@ function progress({plan}: Screen, choosing: boolean): string {
     button("chest", art(plan.opened ? "open" : "chest"), "mix-chest" + (ready ? " mix-ready" : ""),
       "Daily chest, " + (plan.opened ? "opened" : ready ? "ready" : "complete all three moments to unlock")) +
     '</div><div class="mix-track" aria-hidden="true">' +
-    moments.map((_, i) => i < n ? '<i class="filled"></i>' : '<i></i>').join("") + '</div>'
+    moments.map((_, i) => i < n ? '<i class="filled"></i>' :
+      i < n + saved ? '<i class="started"></i>' : '<i></i>').join("") + '</div>' + hint
 }
 
 function mixRow(id: string, moment: Moment, label: string, status: string, checked: boolean, preference = false) {
@@ -53,18 +59,21 @@ function preferences(preferred: Moment): string {
     '</section>'
 }
 
-function activities(s: Screen, preferred: Moment): string {
-  const cards = mix(s, preferred)
+function activities(s: Screen, cards: Cards): string {
   const done = s.plan.done.length === moments.length
+  const handoff = s.mode === "local" && cards[0].waiting
   const feature = done ? {
     id:s.plan.opened ? "journey" : "chest", prompt:"You two did it!", status:"All 3 complete",
     action:s.plan.opened ? "See your journey" : "Open your chest", image:"star", kind:"done",
+  } : handoff ? {
+    id:"handoff", prompt:"Your part is done!", status:"Ready to switch",
+    action:"Pass to " + s.names[other(s.seat)], image:"mail", kind:"note",
   } : cards[0]
   return '<section class="mix-feature" data-kind="' + feature.kind + '">' +
     '<div><div><div class="sn-caption">' + safe(feature.status) + '</div><h2 class="sn-prompt">' +
     safe(feature.prompt) + '</h2></div>' + art(feature.image) + '</div>' +
     primary(feature.id, feature.action) + '</section>' +
-    cards.slice(done ? 0 : 1).map(card =>
+    cards.slice(done || handoff ? 0 : 1).map(card =>
       mixRow(card.id, card.id, card.label, card.status, card.done)).join("")
 }
 
@@ -73,8 +82,9 @@ export const home: Mount = (root, ui) => show(root, ui, () => {
   return {
     render(s) {
       const preferred = ui.session.prefs.preferred ?? "question"
-      return apartment(s) + '<section class="mix-deck">' + overnightLink(s) + progress(s, choosing) +
-        (choosing ? preferences(preferred) : activities(s, preferred) + waitingList(waiting(s), 2)) + '</section>'
+      const cards = mix(s, preferred)
+      return apartment(s) + '<section class="mix-deck">' + overnightLink(s) + progress(s, cards, choosing) +
+        (choosing ? preferences(preferred) : activities(s, cards) + waitingList(waiting(s), 2)) + '</section>'
     },
     async activate(id) {
       if (id.startsWith("reply/")) return respond(ui, id)

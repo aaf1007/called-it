@@ -44,7 +44,7 @@ export function mix(s: Screen, preferred: Moment = "question") {
     const done = plan.done.includes(id)
     const waiting = !done && option.submitted
     return {
-      ...labels[id], id, done, prompt:option.prompt,
+      ...labels[id], id, done, waiting, prompt:option.prompt,
       label:done || waiting ? labels[id].title : option.label,
       status:done ? option.finished : waiting ? "Waiting for " + partner : option.status,
       action:waiting && id !== "note" ? "See my turn" : option.action,
