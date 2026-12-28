@@ -18,8 +18,10 @@
       <path d="M24 30c-3-2-10-7-10-12a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-7 10-10 12Z" fill="#ff5574" stroke="white"/>
     </svg>
     <div><h1>Snoodle playtest</h1><p>Local only · No email is sent</p></div>
+    <button id="demo">Try Mia &amp; Sam</button>
     <button id="help" aria-haspopup="dialog">How to pair</button>
   </header>
+  <p id="problem" role="alert" hidden></p>
   <div id="invite" hidden>
     <strong role="status"></strong>
     <button id="send"></button>
@@ -32,16 +34,17 @@
   <div class="desk">
     <section id="A" aria-label="Phone A">
       <h2>Phone A <span>a@example.test</span></h2>
-      <iframe title="Phone A" src="/app?phone=A"></iframe>
+      <iframe title="Phone A"></iframe>
     </section>
     <section id="B" aria-label="Phone B">
       <h2>Phone B <span>b@example.test</span></h2>
-      <iframe title="Phone B" src="/app?phone=B"></iframe>
+      <iframe title="Phone B"></iframe>
     </section>
   </div>
 </main>
 <dialog aria-labelledby="steps">
   <h2 id="steps">Pair the phones</h2>
+  <p>Try Mia &amp; Sam opens a separate apartment with a hidden note for Sam. Choose My phones to return to your own setup.</p>
   <ol>
     <li>On either phone, choose <b>Create an apartment</b>. Set up your welcome and create an invite.</li>
     <li>Sign in with the test address above that phone. Enter the code shown on screen, then finish creating the invite.</li>

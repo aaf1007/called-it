@@ -104,10 +104,14 @@ export class Device implements StoragePort {
   signed = false
   data: Saved = {draft:fresh(),preferences:{}}
 
+  private get browserStorage(): Storage {
+    return this.preview ? sessionStorage : localStorage
+  }
+
   async launch(): Promise<string | undefined> {
     const local = location.hostname === "127.0.0.1" && location.protocol === "http:"
     if (!this.native && local && window.parent !== window && location.pathname === "/app" &&
-        /^\?phone=[AB]$/.test(location.search)) {
+        /^\?phone=[AB](?:&demo=1)?$/.test(location.search)) {
       this.preview = true
       this.memory += location.search
       this.access += location.search
@@ -115,7 +119,7 @@ export class Device implements StoragePort {
     const info: Boot = this.bridge
       ? await replyOf(this.bridge,{op:"load"}) as Boot
       : {origin:local ? location.origin : "", apple:false,
-        signed:local && !!localStorage.getItem(this.access),saved:localStorage.getItem(this.memory) ?? undefined}
+        signed:local && !!this.browserStorage.getItem(this.access),saved:this.browserStorage.getItem(this.memory) ?? undefined}
     this.origin = info.origin
     this.signed = info.signed
     this.apple = info.apple
@@ -131,7 +135,7 @@ export class Device implements StoragePort {
     const value = JSON.stringify(this.data)
     const write = async () => {
       if (this.bridge) await replyOf(this.bridge,{op:"save",value})
-      else localStorage.setItem(this.memory,value)
+      else this.browserStorage.setItem(this.memory,value)
     }
     this.saving = this.saving.catch(() => {}).then(write)
     return this.saving
@@ -149,20 +153,20 @@ export class Device implements StoragePort {
         // The browser harness runs only on the local test service. iPhones
         // keep the account session in Keychain, outside the document.
         const headers = new Headers({"content-type":"application/json"})
-        const session = localStorage.getItem(this.access)
+        const session = this.browserStorage.getItem(this.access)
         if (session) headers.set("authorization","Bearer " + session)
         const response = await fetch(this.origin + "/v1/" + path, {
           method:"POST",headers,body:JSON.stringify(params),signal:AbortSignal.timeout(path==="logout"?3000:12000),redirect:"error",
         })
         reply = {status:response.status,body:await response.json()}
         if (response.ok && path === "verify" && record(reply.body)) {
-          localStorage.setItem(this.access,String(reply.body.session))
+          this.browserStorage.setItem(this.access,String(reply.body.session))
           reply.body = {}
         }
       }
     } catch {
       if (!this.native && path === "logout") {
-        localStorage.removeItem(this.access)
+        this.browserStorage.removeItem(this.access)
         this.signed = false
         return {} as T
       }
@@ -171,7 +175,7 @@ export class Device implements StoragePort {
     const deleted = path === "account" && record(reply.body) && reply.body.deleted === true
     if (reply.status === 401 || ((path === "logout" || deleted) && reply.status === 200)) {
       this.signed = false
-      if (!this.native) localStorage.removeItem(this.access)
+      if (!this.native) this.browserStorage.removeItem(this.access)
     }
     if (reply.status === 401) throw new SignInNeeded("Sign in again to continue.")
     if (reply.status >= 500) throw new Offline("Snoodle is unavailable right now.")

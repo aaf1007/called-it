@@ -13,8 +13,10 @@ const files = new Map([
   ["/play.js", ["text/javascript", read("play.js")]],
   ["/app?phone=A", ["text/html", app]],
   ["/app?phone=B", ["text/html", app]],
+  ["/app?phone=A&demo=1", ["text/html", app]],
+  ["/app?phone=B&demo=1", ["text/html", app]],
 ])
-const policy = "default-src 'none'; style-src 'self'; script-src 'self'; frame-src 'self'; " +
+const policy = "default-src 'none'; style-src 'self'; script-src 'self'; frame-src 'self'; connect-src 'self'; " +
   "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
 // Bind once to a free loopback port. Only the outer server listens for connections.
@@ -58,7 +60,7 @@ server.listen(0, "127.0.0.1", () => {
     "\nSnoodle · Two-phone playtest",
     "Open this address in a private browser window on this Mac.\n",
     "    " + origin + "/play\n",
-    "Use the @example.test addresses above the phones. Codes appear on screen.",
+    "Click Try Mia & Sam to play now, or pair your own two test accounts.",
     "No email is sent. Close the private window to clear browser data.",
     "Press Return here to stop Snoodle and erase the test database.\n",
   ].join("\n"))

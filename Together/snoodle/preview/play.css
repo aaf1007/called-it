@@ -12,7 +12,9 @@ button { min-height:44px; padding:0 15px; font:700 14px ui-rounded,system-ui,san
 button:hover { filter:brightness(.96) }
 button:active { transform:translateY(1px) }
 :focus-visible { outline:3px solid #1766c3; outline-offset:2px }
-#help, span, #send { margin-left:auto }
+#demo, span, #send { margin-left:auto }
+#demo { background:#d32957; border-color:#b71e49; color:white }
+#problem { color:#97203f; margin-top:8px; font-weight:650 }
 nav { display:none }
 [hidden] { display:none !important }
 .desk { flex:1; min-height:370px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px }
@@ -45,6 +47,11 @@ dialog button { margin-top:20px; width:100%; min-height:44px }
   .desk { grid-template-columns:minmax(0,1fr) }
   section h2 { padding:0 12px; height:42px }
   [data-phone=A] #B, [data-phone=B] #A { display:none }
+}
+@media(max-width:430px) {
+  header { flex-wrap:wrap }
+  header div { flex:1 0 calc(100% - 46px) }
+  #demo, #help { flex:1; margin:0 }
 }
 @media(max-width:360px) {
   header svg { display:none }
