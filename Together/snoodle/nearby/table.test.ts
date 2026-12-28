@@ -56,6 +56,35 @@ test("each seat gets a detached games-only snapshot with the same controls over 
   }
 })
 
+test("each of the 13 games accepts an opening move and renders the next turn for both seats", () => {
+  const table = new Table("Ari", "Tess", now)
+  const { stars } = table.snapshot(0, now).view
+  const edit = { revision: null, change: "first" }
+  const moves: Record<GameId, Record<string, unknown>> = {
+    shop: { ...edit, type: "lock", value: [0, 2] },
+    beach: { type: "hint" },
+    stars: { type: "rotations", moves: [{ tile: 0, turn: stars.turns[0] }] },
+    cookies: { type: "hide", heist: 1, cup: 2, double: false },
+    claw: { type: "speed", attempts: 0, phase: "aim", since: 0, slow: true },
+    bunny: { type: "guide", moves: 0, direction: 1 },
+    signals: { ...edit, type: "send", clues: [0, 1, 2], value: "The balcony" },
+    pairs: { type: "flip", tries: 0, index: 2 },
+    auction: { ...edit, type: "lock", value: [2, 1, 2] },
+    sketch: { ...edit, type: "send", drawing: [{ color: palette[0], width: penWidth, points: [[0, 1]] }] },
+    radar: { ...edit, type: "lock", value: 0 },
+    plot: { ...edit, type: "lock", value: "And then it rained" },
+    bloom: { type: "ready", ready: true, at: now },
+  }
+  for (const game of gameIds) table.apply(0, wire({ game, round: 0, ...moves[game] }), now)
+  for (const seat of seats) {
+    const screen = table.snapshot(seat, now)
+    for (const game of gameIds) {
+      assert.equal(screen.view[game].started, true, game)
+      assert.doesNotMatch(page(screen, game), /undefined|NaN|\[object Object\]/)
+    }
+  }
+})
+
 test("invalid seats, non-game requests and malformed moves leave both seats and revision intact", () => {
   const table = new Table("Ari", "Tess", now)
   const before = seats.map((seat) => table.snapshot(seat, now))
