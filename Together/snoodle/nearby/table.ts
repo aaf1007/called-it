@@ -3,7 +3,7 @@ import { feature as games, type View } from "../games/server.ts"
 import { homes, workingCopy, type Home } from "../life/home.ts"
 import { nickname } from "../life/setup.ts"
 
-const rules = homes({ games })
+const rules = homes({ games }, { calendar: "session" })
 
 // The host owns one table for the lifetime of a nearby session.
 export class Table {

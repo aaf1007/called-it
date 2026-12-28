@@ -45,7 +45,8 @@ export interface Screen extends Context {
   features: Record<string,unknown>
 }
 export type Library = Record<string,Feature<unknown,unknown>>
-interface Furnish {
+interface HomeOptions {
+  calendar?: "daily" | "session"
   arrange?: (state: unknown, sofa: Sofa) => void
   preserve?: (from: unknown, to: unknown) => void
 }
@@ -85,8 +86,12 @@ function mutation(h: Home, now: number, module: string): Mutation {
 
 // One rulebook for two independently signed-in phones and pass-and-play.
 // The database and local client both run mutations on an isolated working copy.
-export function homes(library: Library, furnishing: Furnish = {}) {
+export function homes(library: Library, options: HomeOptions = {}) {
   const features = Object.entries(library)
+  // A temporary game table has one set of stamps until it closes. Its
+  // gameplay deadlines still use the real time supplied to each tick.
+  const rollsOver = (day:string, zone:string, now:number) =>
+    options.calendar !== "session" && dayAt(now,zone) > day
 
   function create(setup: Welcome, partner: string, mode: Home["mode"], now: number): Home {
     const day = dayAt(now,setup.zone)
@@ -101,7 +106,7 @@ export function homes(library: Library, furnishing: Furnish = {}) {
       own(home.shelf,0,id,item,now)
     }
     for (const [id, feature] of features) home.features[id] = feature.initial(context(home,now))
-    furnishing.arrange?.(home.features.apartment,setup.sofa)
+    options.arrange?.(home.features.apartment,setup.sofa)
     return home
   }
 
@@ -119,7 +124,7 @@ export function homes(library: Library, furnishing: Furnish = {}) {
     if (h.shelf.week === old.shelf.week) h.shelf.stamps = [...old.shelf.stamps]
     h.plan.wardrobe = [...old.plan.wardrobe]
     h.plan.looks = [...old.plan.looks]
-    furnishing.preserve?.(old.features.apartment,h.features.apartment)
+    options.preserve?.(old.features.apartment,h.features.apartment)
     return h
   }
 
@@ -132,7 +137,7 @@ export function homes(library: Library, furnishing: Furnish = {}) {
     return {next,day:h.plan.day,zone:h.zone}
   }
   function due({next,day,zone}:ReturnType<typeof schedule>, now:number):boolean {
-    return !(now < next) || dayAt(now,zone) > day
+    return !(now < next) || rollsOver(day,zone,now)
   }
 
   function tick(h: Home, now: number): boolean {
@@ -141,8 +146,8 @@ export function homes(library: Library, furnishing: Furnish = {}) {
     if (h.schema !== schema) migrateDaily(h.plan,h.shelf)
     h.schema = schema
     h.startedOn ??= dayAt(h.startedAt,h.zone)
-    const day = dayAt(now,h.zone)
-    if (day > h.plan.day) {
+    if (rollsOver(h.plan.day,h.zone,now)) {
+      const day = dayAt(now,h.zone)
       newDay(h.plan,day)
       h.shelf.credits = currentCredits(h.shelf,day)
       const week = monday(day)

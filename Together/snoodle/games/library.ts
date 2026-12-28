@@ -46,7 +46,7 @@ function quest(s: Screen) {
       <div class="trophy">${svg(G(32, 35, crown, 1.35))}
         <span>Carnival crown<small>${n === 4 ? "Unlocked for Clover" : "Finish 4 different games"}</small></span>
       </div>
-      <p>Each game earns 5 shared hearts the first time you finish it this week. Stamps reset on Monday.</p>
+      <p>Each game earns 5 shared hearts the first time you finish it ${nearby ? "in this room." : "this week. Stamps reset on Monday."}</p>
       ${n === 4 && !nearby ? primary("visit", "Visit Clover") : primary("all", "Choose a game")}
     </section>
   </section>`

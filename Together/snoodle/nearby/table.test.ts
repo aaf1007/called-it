@@ -27,6 +27,25 @@ function page(screen: Snapshot<View>, id: GameId) {
   return html
 }
 
+test("room rewards survive Monday midnight without freezing game deadlines or paying twice", () => {
+  const sunday = Date.parse("2026-12-27T23:59:50Z")
+  const monday = sunday + 31_000
+  const table = new Table("Ari", "Tess", sunday)
+  const finish = (round: number, at: number) => {
+    for (const seat of seats) table.apply(seat, {
+      game: "plot", round, type: "lock", revision: null, change: "one", value: "A line from " + seat,
+    }, at)
+  }
+  finish(0, sunday)
+  for (const seat of seats) table.apply(seat, { game: "plot", round: 0, type: "replay", want: true }, sunday)
+  table.apply(0, { ...ready, at: sunday }, sunday)
+  const next = table.snapshot(1, monday)
+  assert.deepEqual(next.view.bloom.ready, [false, false])
+  assert.deepEqual(next.stamps, ["plot"])
+  finish(1, monday)
+  assert.equal(table.snapshot(0, monday).hearts, 25)
+})
+
 test("each seat gets a detached games-only snapshot with the same controls over JSON", () => {
   for (const bad of [" ", "x".repeat(25), "A\u202eB"]) {
     assert.throws(() => new Table(bad, "Tess", now), Refusal)
