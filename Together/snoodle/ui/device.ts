@@ -1,4 +1,4 @@
-import {check, record, Refusal, type Seat, type Stroke} from "../core.ts"
+import {Busy, check, Closed, record, Refusal, type Seat, type Stroke} from "../core.ts"
 import type {Home} from "../life/home.ts"
 import type {Access, Sofa} from "../life/setup.ts"
 import type {Moment} from "../life/daily.ts"
@@ -148,7 +148,8 @@ export class Device implements StoragePort {
     if (reply.status >= 500) throw new Offline("Snoodle is unavailable right now.")
     if (reply.status !== 200) {
       const message = record(reply.body) && reply.body.error
-      throw new Refusal(typeof message === "string" ? message : "That didn’t work. Try again.")
+      const Kind = reply.status === 410 ? Closed : reply.status === 429 ? Busy : Refusal
+      throw new Kind(typeof message === "string" ? message : "That didn’t work. Try again.")
     }
     if (path === "verify") this.signed = true
     return reply.body as T

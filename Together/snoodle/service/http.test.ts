@@ -4,7 +4,7 @@ import {request} from "node:http"
 import {once} from "node:events"
 import {engine} from "../library.ts"
 import {token,Database} from "./database.ts"
-import {service} from "./http.ts"
+import {caller, service} from "./http.ts"
 import type {Status} from "../life/api.ts"
 import type {View as Room} from "../apartment/server.ts"
 
@@ -49,7 +49,7 @@ test("three network clients race one key, enter the real apartment and lose acce
   const users = await Promise.all([login("b"),login("c")])
   const race = await Promise.all(users.map(({session}) => http("/v1/sync",
     {id:token(),command:{type:"request",key,name:"Guest"}},session)))
-  assert.deepEqual(race.map(r=>r.status).sort(),[200,400])
+  assert.deepEqual(race.map(r=>r.status).sort(),[200,410])
   const partner = users[race.findIndex(r=>r.status===200)]
   const home = (await owner.sync()).apartment!.id
   const view = (await partner.sync()).apartment!.screen!
@@ -78,4 +78,36 @@ test("only an isolated loopback service may return sandbox codes and internal te
     assert.throws(() => service(db,engine,{}, {origin:"https://example.org",preview:async () => ""}))
     assert.throws(() => service(db,engine,{}, {origin:"http://example.org"}))
   } finally { db.close() }
+})
+
+test("only a local proxy can supply the last verified client address",()=>{
+  assert.equal(caller("198.51.100.4","203.0.113.6"),"198.51.100.4")
+  assert.equal(caller("127.0.0.1","203.0.113.5, 198.51.100.14"),"198.51.100.14")
+  assert.equal(caller("::1","203.0.113.5, not an address"),"0:0:0:0")
+  assert.equal(caller("::1","::ffff:192.0.2.1"),"192.0.2.1")
+  assert.equal(caller("::1","2001:db8::1"),caller("::1","2001:0db8::ffff:3:b"))
+  assert.notEqual(caller("::1","2001:db8::1"),caller("::1","2001:db8:1::1"))
+})
+
+test("checking a busy key cannot block sign-ins or another visitor behind the proxy",async t=>{
+  const db = new Database(":memory:")
+  const server = service(db,engine,{send:async()=>{}},{origin:"https://demo.example.test"})
+  server.listen(0,"127.0.0.1")
+  await once(server,"listening")
+  t.after(async () => {server.close(); await once(server,"close"); db.close()})
+  const addr = server.address()
+  if (!addr || typeof addr === "string") throw Error()
+  const {port}=addr
+  async function status(path:string,ip="192.0.2.1") {
+    const req = request({hostname:"127.0.0.1",port,path:"/v1/"+path,method:"POST",
+      headers:{"host":"demo.example.test","content-type":"application/json","x-forwarded-for":ip}})
+    req.end(JSON.stringify(path==="peek" ? {key:token()} : {method:"email",email:"test@example.test"}))
+    const [res] = await once(req,"response")
+    res.resume()
+    return res.statusCode
+  }
+  for (let i=0;i<180;i++) assert.equal(await status("peek"),410)
+  assert.equal(await status("peek"),429)
+  assert.equal(await status("peek","192.0.2.2"),410)
+  assert.equal(await status("begin"),200)
 })

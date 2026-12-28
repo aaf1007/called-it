@@ -1,5 +1,6 @@
 import {createServer,type IncomingMessage} from "node:http"
-import {check,record,Refusal,safe} from "../core.ts"
+import {isIP} from "node:net"
+import {Busy,check,Closed,record,Refusal,safe} from "../core.ts"
 import type {Homes} from "../life/home.ts"
 import {apartments} from "./apartments.ts"
 import {Database} from "./database.ts"
@@ -27,6 +28,29 @@ async function payload(req: IncomingMessage): Promise<Record<string,unknown>> {
     if (record(value)) return value
   } catch {}
   throw new Refusal("Check your request and try again.")
+}
+
+// start.ts listens on loopback only, so in production the socket is always the
+// TLS proxy. Its last X-Forwarded-For entry is the caller; trust nobody else's.
+export function caller(peer: string, forwarded?: string): string {
+  const proxy = ["127.0.0.1","::1","::ffff:127.0.0.1"].includes(peer)
+  const last = forwarded?.split(",").at(-1)?.trim()
+  const ip = proxy && last && isIP(last) ? last : peer
+  if (isIP(ip) !== 6) return ip
+  const canonical = new URL("http://[" + ip.split("%")[0] + "]/").hostname.slice(1,-1)
+  // Map IPv4 peers the same way on both socket families. Group rotating IPv6
+  // addresses by the network prefix, without saving the source in plain text.
+  if (canonical.startsWith("::ffff:")) {
+    const octets = canonical.slice(7).split(":").flatMap(hex => {
+      const word = parseInt(hex,16)
+      return [word >>> 8,word & 255]
+    })
+    if (octets.length === 4) return octets.join(".")
+  }
+  const [left,right] = canonical.split("::")
+  const prefix = left ? left.split(":") : []
+  const suffix = right ? right.split(":") : []
+  return [...prefix,...Array(8-prefix.length-suffix.length).fill("0"),...suffix].slice(0,4).join(":")
 }
 
 function landing(install?: string) {
@@ -60,11 +84,13 @@ export function service(db: Database, engine: Homes, providers: Providers, site:
 
   async function api(req: IncomingMessage, path: string) {
     const input = await payload(req)
-    const ip = req.socket.remoteAddress ?? ""
     const session = req.headers.authorization?.match(/^Bearer ([\w-]{43})$/)?.[1] ?? ""
     if (path === "info") return info
     if (path === "begin" || path === "verify" || path === "peek") {
-      auth.throttle("entry/" + ip,providers.sandbox ? 3000 : 180,60_000)
+      const forwarded = req.headers["x-forwarded-for"]
+      const ip = caller(req.socket.remoteAddress ?? "",
+        !providers.sandbox && typeof forwarded === "string" ? forwarded : undefined)
+      auth.throttle((path === "peek" ? "peek/" : "entry/") + ip,providers.sandbox ? 3000 : 180,60_000)
       if (path === "begin") return auth.start(input)
       if (path === "verify") return auth.verify(input)
       return rooms.peek(input.key,Date.now(),session ? auth.authorized(session) : undefined)
@@ -109,7 +135,7 @@ export function service(db: Database, engine: Homes, providers: Providers, site:
       res.end(JSON.stringify(result))
     } catch (error) {
       const known = error instanceof Refusal || error instanceof SignedOut
-      res.statusCode = error instanceof SignedOut ? 401 : known ? 400 : 500
+      res.statusCode = error instanceof SignedOut ? 401 : error instanceof Closed ? 410 : error instanceof Busy ? 429 : known ? 400 : 500
       if (!known) console.error("Snoodle request failed",error instanceof Error ? error.name : "Error")
       res.end(JSON.stringify({error:known ? error.message : "Couldn’t reach the apartment. Try again."}))
     }

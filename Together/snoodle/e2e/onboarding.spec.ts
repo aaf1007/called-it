@@ -75,3 +75,34 @@ test("a shared phone covers handoffs and keeps daily progress on reload",async({
   await tap(page,"resume")
   await expect(page.getByText("1/3",{exact:true})).toBeVisible()
 })
+
+test("a temporarily busy invitation survives relaunch, cancellation really closes it",async({page,browser,baseURL})=>{
+  const guest=await browser.newPage({baseURL,isMobile:true,hasTouch:true})
+  try {
+    await openApp(page)
+    await tap(page,"createHome")
+    await fill(page,"name","Jo")
+    await tap(page,"next","skip","skip","create")
+    await signIn(page)
+    await tap(page,"create")
+    const key=await spareKey(page)
+    await openApp(guest)
+    await tap(guest,"paste")
+    await fill(guest,"link",key)
+    await guest.route("**/v1/peek",route=>route.fulfill({
+      status:429,json:{error:"Please wait before trying again."}
+    }),{times:1})
+    await tap(guest,"look")
+    await expect(guest.getByText(/Please wait before/)).toBeVisible()
+    await guest.reload()
+    await expect(guest.locator("[name=guestName]")).toBeVisible()
+    await tap(page,"cancel")
+    await expect(page.getByText("Edit my welcome")).toBeVisible()
+    await guest.reload()
+    await expect(guest.getByText("This key is closed")).toBeVisible()
+    await guest.reload()
+    await expect(guest.locator('[data-sn="createHome"]')).toBeVisible()
+  } finally {
+    await guest.close()
+  }
+})

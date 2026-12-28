@@ -62,3 +62,20 @@ test("Apple sessions require a verified token for this bundle and this one-time 
   const attempts = await Promise.allSettled([auth.verify({key,proof}),auth.verify({key,proof})])
   assert.equal(attempts.filter(item => item.status === "fulfilled").length,1)
 })
+
+test("each address has its own daily code limit across many short windows",async t=>{
+  const db = new Database(":memory:")
+  t.after(()=>db.close())
+  let now=0
+  const auth=identity(db,{sandbox:true},()=>now)
+  const request=()=>auth.start({method:"email",email:"rain@example.test"})
+  for(let i=0;i<20;i++){
+    const result=await request()
+    assert.match(result.testCode!,/^\d{8}$/)
+    now+=601_000
+  }
+  await assert.rejects(request(),/wait/)
+  await auth.start({method:"email",email:"sun@example.test"})
+  now+=86_400_000
+  assert.ok((await request()).testCode)
+})

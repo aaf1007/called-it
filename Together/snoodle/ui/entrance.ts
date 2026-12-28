@@ -1,5 +1,5 @@
 import {art} from "../art.ts"
-import {check, Refusal, safe, type Mounted} from "../core.ts"
+import {Busy, check, Closed, safe, type Mounted} from "../core.ts"
 import type {Invitation,ServiceInfo} from "../life/api.ts"
 import {nickname} from "../life/setup.ts"
 import {button,header,mounted,primary,row,scene,secondary,title,type UI} from "./design.ts"
@@ -60,9 +60,9 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
 
   function sign() {
     if (stage === "code" && code) return title("Check your email",code.testCode ?
-      "Use this local test code. No email was sent." : "Enter the six-digit code we sent to " + email + ".")+
+      "Use this local test code. No email was sent." : "Enter the eight-digit code we sent to " + email + ".")+
       (code.testCode ? '<div class="test-code">Test code · '+safe(code.testCode)+'</div>' : "")+
-      input("otp","One-time code",otp,'inputmode="numeric" autocomplete="one-time-code" maxlength="6"')+
+      input("otp","One-time code",otp,'inputmode="numeric" autocomplete="one-time-code" maxlength="8"')+
       primary("verify","Sign in")+secondary("email","Send another code")+secondary("methods","Change sign-in method")
     const sandbox = info?.sandbox
     return title("Sign in to Snoodle",purpose === "join" ? "Signing in won’t accept the invitation." :
@@ -124,7 +124,7 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
       if (continueToAccept) go("accept")
     } catch (err) {
       if (disposed || data.key !== key) return
-      if (err instanceof Refusal) {
+      if (err instanceof Closed) {
         delete data.key
         incoming = undefined
         save()
@@ -244,9 +244,9 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
   const checkInvite = () => {
     if (!data.key || session.status?.invitation || document.hidden) return
     if (stage === "accept" || (purpose === "join" && (stage === "code" || stage === "sign")))
-      void look(data.key,false).catch(e => {if (!(e instanceof Offline)) ui.warning(e)})
+      void look(data.key,false).catch(e => {if (!(e instanceof Offline || e instanceof Busy)) ui.warning(e)})
   }
-  const timer = window.setInterval(checkInvite,1800)
+  const timer = window.setInterval(checkInvite,10_000)
   if (data.key && stage === "paste") {
     checkKey = data.key
     void look(data.key,true).catch(ui.warning)

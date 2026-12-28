@@ -61,6 +61,9 @@ export interface Feature<S, V> {
 export class Refusal extends Error {
   override name = "Refusal"
 }
+// The invitation itself is over. Anything else (busy door, rate limit) may pass.
+export class Closed extends Refusal {}
+export class Busy extends Refusal {}
 export function check(condition: unknown, message = "That action is no longer available."): asserts condition {
   if (!condition) throw new Refusal(message)
 }

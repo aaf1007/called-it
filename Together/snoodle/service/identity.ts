@@ -1,7 +1,7 @@
 import {randomInt, timingSafeEqual} from "node:crypto"
 import {createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey} from "jose"
 import nodemailer from "nodemailer"
-import {check, record, Refusal} from "../core.ts"
+import {Busy, check, record, Refusal} from "../core.ts"
 import {Database, digest, token, validToken} from "./database.ts"
 
 type SendCode = (email:string,code:string) => Promise<void>
@@ -57,7 +57,7 @@ export function identity(db: Database, providers: Providers, clock = Date.now) {
     db.run("DELETE FROM limits WHERE until<=?",now)
     const row = db.get<{count:number}>(`INSERT INTO limits VALUES(?,1,?)
       ON CONFLICT(key) DO UPDATE SET count = count + 1 RETURNING count`,digest(bucket),now+interval)
-    check(row && row.count <= max,"Please wait before trying again.")
+    if (!row || row.count > max) throw new Busy("Please wait before trying again.")
   }
 
   async function start(body: unknown) {
@@ -79,7 +79,9 @@ export function identity(db: Database, providers: Providers, clock = Date.now) {
     if (providers.sandbox) check(email.endsWith("@example.test"),"Use an @example.test address on this test server.")
     const address = digest("email/" + email)
     throttle(address,6,timeout)
-    const code = String(randomInt(1_000_000)).padStart(6,"0")
+    throttle(address + "/day",20,86_400_000)
+    if (!providers.sandbox) throttle("outgoing-email",300,60_000)
+    const code = String(randomInt(100_000_000)).padStart(8,"0")
     db.run("INSERT INTO challenges VALUES(?,?,?,?,0)",digest(key),address,digest(key + code),now+timeout)
     if (providers.sandbox) return {key, testCode:code}
     try {
@@ -105,7 +107,7 @@ export function identity(db: Database, providers: Providers, clock = Date.now) {
         throw new Refusal("Apple sign-in couldn’t be verified. Try signing in again.")
       }
     } else {
-      check(/^\d{6}$/.test(proof) &&
+      check(/^\d{8}$/.test(proof) &&
         timingSafeEqual(Buffer.from(challenge.proof),Buffer.from(digest(key+proof))),invalid)
       uid = challenge.address
     }

@@ -1,5 +1,5 @@
 import {randomInt} from "node:crypto"
-import {check, other, type Pair} from "../core.ts"
+import {Busy, check, Closed, other, type Pair} from "../core.ts"
 import {stickers, type Invitation} from "../life/api.ts"
 import {nickname, welcome, type Access, type Welcome} from "../life/setup.ts"
 import {Database, digest, token, validToken, type Member} from "./database.ts"
@@ -46,14 +46,13 @@ export function invitations(db: Database) {
       t.id,t.owner,t.guest,t.expires,JSON.stringify(t))
   }
   function find(key: unknown, now: number): Ticket {
-    check(validToken(key),closed)
-    const t = get("id=?",digest(key),now)
-    check(t,closed)
+    const t = validToken(key) && get("id=?",digest(key),now)
+    if (!t) throw new Closed(closed)
     return t
   }
   function peek(key: unknown, now: number, uid?: string): Invitation {
     const t = find(key,now)
-    check(!t.guest || t.owner === uid || t.guest === uid, "Someone is already waiting at this door.")
+    if (t.guest && t.owner !== uid && t.guest !== uid) throw new Busy("Someone is already waiting at this door.")
     return summarize(t,uid)
   }
   function pending(uid: string, now: number): Invitation | undefined {
