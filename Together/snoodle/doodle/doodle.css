@@ -60,7 +60,7 @@
 .sn-doodle .studio .minor+.minor {margin-top:0}
 .sn-doodle .tip {font:var(--sn-font-detail);text-align:center;color:#596980;margin-top:23px}
 .sn-doodle .kitchen {position:relative;background:var(--sn-wall);overflow:hidden}
-.sn-doodle .kitchen>svg {width:100%;margin-top:-10%}
+.sn-doodle .kitchen>svg {width:100%;max-height:66dvh;margin-top:-10%}
 .sn-doodle .kitchen header {position:absolute;left:22px;right:22px;top:12px}
 .sn-doodle .sn-wordmark {color:var(--sn-wordmark)}
 .sn-doodle .tag {display:flex;align-items:center;gap:6px;background:white;border-radius:20px;padding:7px 13px;box-shadow:0 3px #e8a25e38;color:#97511d;font:var(--sn-font-caption)}
@@ -99,6 +99,7 @@
   .sn-doodle .tray {padding-inline:16px}
 }
 @media (max-height:730px) {
+  .sn-doodle .kitchen>svg {max-height:55dvh}
   .sn-doodle .desk {padding-top:7px;padding-bottom:53px}
   .sn-doodle .prompt {min-height:51px;margin:3px 0 20px}
   .sn-doodle .studio {padding-top:13px}

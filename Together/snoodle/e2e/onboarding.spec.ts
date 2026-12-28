@@ -89,11 +89,26 @@ test("compact names clear the keyboard and passing the phone never requests live
   await page.setViewportSize({width:390,height:844})
   await tap(page,"next","skip","skip","handoff","take","play","doodle")
   await expect(page.getByText("Lou goes first")).toBeVisible()
-  await expect(page.getByRole("button",{name:"Invite Lou to draw live"})).toBeVisible()
-  await page.getByRole("button",{name:"Pass to Lou"}).tap()
+  await expect(page.locator("[data-doodle-action=invite]")).toHaveCount(0)
+  const pass = page.getByRole("button",{name:"Pass to Lou"})
+  for (const [width,height] of [[440,956],[390,844],[320,640]]) {
+    await page.setViewportSize({width,height})
+    await expect(pass).toBeInViewport({ratio:1})
+  }
+  await pass.tap()
   await tap(page,"take")
   await expect(page.getByText("Your turn, Lou!")).toBeVisible()
   await expect(page.locator(".invitation")).toHaveCount(0)
+  const share = page.getByRole("button",{name:"Share paper"})
+  await share.tap()
+  await page.getByRole("button",{name:"Keep it private"}).tap()
+  await expect(page.locator(".invitation")).toHaveCount(0)
+  await share.tap()
+  await page.getByRole("button",{name:"Ask Rae"}).tap()
+  await tap(page,"take")
+  await expect(page.getByText("Lou wants to draw!")).toBeVisible()
+  await share.tap()
+  await expect(page.getByText("Drawing together")).toBeVisible()
 })
 
 test("a temporarily busy invitation survives relaunch, cancellation really closes it",async({page,browser,baseURL})=>{

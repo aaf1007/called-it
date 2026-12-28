@@ -22,22 +22,26 @@ export function invitation(s: Screen, confirm: boolean): string {
   const { seat, view, mode } = s
   const name = safe(s.names[other(seat)])
   const own = view.invite?.from === seat
-  const title = confirm ? `Invite ${name}?` : own ? `Waiting for ${name}` : `${name} wants to draw!`
+  const local = mode === "local"
+  const title = confirm ? local ? "Share this paper?" : `Invite ${name}?` :
+    own ? `Waiting for ${name}` : `${name} wants to draw!`
   const text = view.hasDraft
     ? `Your unfinished lines will be visible to ${name} when you both join.`
-    : "You’ll draw on the same paper. Either of you can go back to turns."
+    : local ? "Pass the phone to agree. Both of you will see each new line on this paper." :
+      "You’ll draw on the same paper. Either of you can go back to turns."
   const consent = `data-revision="${view.revision}" data-id="${view.invite?.id ?? ""}"`
   let actions: string
   if (confirm) {
     actions =
-      button("confirm", "Invite &amp; share when they join", "primary", consent) + button("cancel", "Keep it private")
+      button("confirm", local ? "Ask " + name : "Invite &amp; share when they join", "primary", consent) +
+      button("cancel", "Keep it private")
   } else if (own) {
     actions =
       (mode === "local" ? button("handoff", "Pass to " + name, "primary") : "") +
       button("decline", "Cancel invitation", mode === "local" ? "minor" : "primary", consent)
   } else {
     actions =
-      button("join", view.hasDraft ? "Share my lines &amp; join" : "Join live drawing", "primary", consent) +
+      button("join", view.hasDraft ? "Share my lines &amp; join" : local ? "Share paper" : "Join live drawing", "primary", consent) +
       button("decline", "Keep taking turns", "minor", consent)
   }
   return `<section class="invitation" aria-label="Live drawing invitation" data-kind="question">
@@ -52,7 +56,8 @@ export function desk(s: Screen): string {
   const name = safe(s.names[seat])
   return `<section class="desk ${live ? "together" : ""}">
     <header><h1>${live ? "Drawing together" : "Your turn, " + name + "!"}</h1>
-      ${live ? '<span class="online">Live</span>' : button("invite", "Draw live", "online")}</header>
+      ${live ? '<span class="online">' + (s.mode === "local" ? "Shared" : "Live") + '</span>' :
+        button("invite", s.mode === "local" ? "Share paper" : "Draw live", "online")}</header>
     <div class="prompt">${faceSVG(characters[seat], "wink", s.looks[seat])}<span aria-live="polite"></span></div>
     <div class="paper">
       <svg class="pad" viewBox="0 0 320 272" role="img" aria-label="Draw on the paper" stroke-linecap="round" stroke-linejoin="round">
@@ -104,7 +109,7 @@ export function controls(s: Screen): string {
       : button("pass", "Pass to " + name, "primary") +
         (view.canFrame
           ? button("frame", finish)
-          : '<p class="tip">Your lines stay private until you pass or draw live.</p>')
+          : '<p class="tip">Your lines stay private until you pass or share the paper.</p>')
   return `<div class="studio"><div class="colors" role="group" aria-label="Pen colour">${swatches}</div>
     <div class="tools">${button("stamp", stampLabels[view.stamp], "tool")}${undo}${redo}</div>${actions}</div>`
 }
@@ -140,7 +145,7 @@ function tray(s: Screen, hint: string | null): string {
         ? `You’ll see what ${name} adds when they pass it back or hang it up.`
         : `The first lines will show up here when ${name} passes the paper.`
   const action = s.mode === "local"
-    ? button("handoff", "Pass to " + name, "primary") + button("invite", "Invite " + name + " to draw live")
+    ? button("handoff", "Pass to " + name, "primary")
     : button("invite", "Draw together", "primary")
   return `<div class="caption">${view.drawing.length ? "Taking turns" : "Doodle together"}</div>
     <h1>${title}</h1><p>${text}</p>${action}

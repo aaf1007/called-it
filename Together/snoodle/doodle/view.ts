@@ -208,7 +208,7 @@ export function mount(root: HTMLElement, client: Client<View>): Mounted {
         if (client.current.mode === "local") client.handoff()
         return
       case "invite":
-        if (v.hasDraft) {
+        if (v.hasDraft || client.current.mode === "local") {
           confirmation = v.revision
           update()
           return
@@ -216,7 +216,7 @@ export function mount(root: HTMLElement, client: Client<View>): Mounted {
         void send("invite", { share: false })
         return
       case "confirm":
-        if (confirmation === v.revision) void send("invite", { share: true })
+        if (confirmation === v.revision) void send("invite", { share: v.hasDraft })
         return
       case "join":
       case "decline": {
