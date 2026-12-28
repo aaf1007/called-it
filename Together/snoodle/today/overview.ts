@@ -5,6 +5,7 @@ import type {Screen} from "../life/home.ts"
 import {shift} from "../life/setup.ts"
 import {button, icon, pressed, primary, title, type Mount} from "../ui/design.ts"
 import {badges} from "../ui/notes.ts"
+import {respond, waiting, waitingList} from "../ui/waiting.ts"
 import {labels, mix, moments} from "./mix.ts"
 import {overnightLink} from "./overnight.ts"
 import {animalLooks, checkmark, room, sheet, show, top} from "./shared.ts"
@@ -73,9 +74,10 @@ export const home: Mount = (root, ui) => show(root, ui, () => {
     render(s) {
       const preferred = ui.session.prefs.preferred ?? "question"
       return apartment(s) + '<section class="mix-deck">' + overnightLink(s) + progress(s, choosing) +
-        (choosing ? preferences(preferred) : activities(s, preferred)) + '</section>'
+        (choosing ? preferences(preferred) : activities(s, preferred) + waitingList(waiting(s), 2)) + '</section>'
     },
     async activate(id) {
+      if (id.startsWith("reply/")) return respond(ui, id)
       if (id === "personalize") {
         choosing = !choosing
         return

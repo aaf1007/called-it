@@ -11,6 +11,7 @@ import {entrance} from "./entrance.ts"
 import {inbox} from "./inbox.ts"
 import {notes,badges} from "./notes.ts"
 import {play} from "./play.ts"
+import {waiting} from "./waiting.ts"
 import {keepsakes,settings} from "./privacy.ts"
 import "./navigation.css"
 
@@ -86,7 +87,7 @@ export function navigation(app:HTMLElement,ui:UI) {
     nav.className="sn-nav"
     nav.ariaLabel="Snoodle"
     nav.innerHTML=tabs.map(([name,picture,label])=>button(name,
-      "<span>"+art(picture)+(name==="notes"?"<i hidden></i>":"")+"</span>"+label,
+      "<span>"+art(picture)+(name==="notes" || name==="play"?"<i hidden></i>":"")+"</span>"+label,
       "",label,name===route?'aria-current="page"':"")).join("")
     nav.onclick=e=>{
       const target=e.target instanceof Element && e.target.closest<HTMLButtonElement>("[data-sn]")
@@ -153,8 +154,15 @@ export function navigation(app:HTMLElement,ui:UI) {
       if(tabs.some(([name])=>name===route) && !(route==="notes" && detail))navbar(route)
       mounted=views[route](root,ui,detail)
     }
-    const dot=app.querySelector<HTMLElement>(".sn-nav i,.sn-sub i")
+    const dot=app.querySelector<HTMLElement>(".sn-nav [data-sn=notes] i,.sn-sub i")
     if(dot && screen)dot.hidden=!badges(screen)
+    const playDot=app.querySelector<HTMLElement>(".sn-nav [data-sn=play] i")
+    if(playDot && screen) {
+      const count=waiting(screen).length
+      playDot.hidden=!count
+      if (count) playDot.closest("button")!.setAttribute("aria-description",count+" waiting for you")
+      else playDot.closest("button")!.removeAttribute("aria-description")
+    }
   }
   function open(route:Route,detail="") {
     if(route==="classics")return device.classics()
