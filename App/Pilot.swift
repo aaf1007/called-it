@@ -25,6 +25,8 @@ final class Pilot {
     }
     private(set) var awaitingResume = false
     var page = Page.home
+    var collection = GameCollection.together
+    var together: TogetherLaunch?
     var selection: Episode = .quick
     var names: [Player: String] = [:]
     var game: Game?
@@ -123,7 +125,9 @@ final class Pilot {
 
     func setUp(_ id: Episode) {
         guard canStart(id) else { return }
+        let draftNames = game == nil && selection == id ? names : [:]
         reset()
+        names = draftNames
         selection = id
         showingPack = false
         page = .names
@@ -131,12 +135,21 @@ final class Pilot {
 
     func begin(rematch: Bool = false) {
         guard let selected, canStart(selected.id) else { return }
-        let starter = rematch ? game?.starter.other ?? .a : .a
-        game = Game(deck: selected, starter: starter, seed: .random(in: .min ... .max))
+        let seed = UInt64.random(in: .min ... .max)
+        if rematch, let previous = game, previous.deck.id == selected.id {
+            game = previous.rematch(seed: seed)
+        } else {
+            game = Game(deck: selected, seed: seed)
+        }
         page = .game
         covered = false
         clearPick()
         recordProgress()
+    }
+
+    func inviteToDate() {
+        guard let selected, canStart(selected.id) else { return }
+        together = TogetherLaunch(date: selected, players: Player.allCases.map(name))
     }
 
     func send(_ action: Action) {

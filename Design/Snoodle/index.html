@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snoodle · Design system</title>
+  <link rel="stylesheet" href="Web/tokens.css">
+  <link rel="stylesheet" href="Web/components.css">
+  <link rel="stylesheet" href="Guide/guide.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1><span class="sn"><span class="sn-wordmark">snoodle</span></span> <span>Design system</span></h1>
+      <label id="contrast"><input type="checkbox" role="switch">High contrast</label>
+    </header>
+    <nav class="sections" aria-label="Design system">
+      <button aria-current="page">Components</button><button aria-label="Foundations"><span>Foundations</span><i>Styles</i></button><button>Art<span>work</span></button><button>Screens</button><button aria-label="Inspiration"><span>Inspiration</span><i>Ideas</i></button>
+    </nav>
+    <div id="view"></div>
+    <div id="notice" role="status"></div>
+    <noscript>Enable JavaScript to use the component gallery. All files are local.</noscript>
+  </main>
+  <dialog id="viewer" aria-label="Image viewer"><button id="close">Close</button><div id="detail"></div></dialog>
+  <!-- offline -->
+  <script src="Guide/data.js"></script>
+  <script src="Guide/guide.js"></script>
+</body>
+</html>

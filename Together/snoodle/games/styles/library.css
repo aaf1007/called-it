@@ -1,0 +1,336 @@
+.sn .daily-games .lobby {
+  padding: 2px var(--inset) 18px;
+}
+.sn .daily-games .lobby header {
+  padding: 4px 0 10px;
+  gap: 5px;
+}
+.sn .daily-games .dailyMenu {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(18px, 5.75cqw, 24px);
+  letter-spacing: -0.45px;
+  margin-right: auto;
+}
+.sn .daily-games .dailyMenu svg {
+  width: clamp(25px, 8.6cqw, 34px);
+}
+.sn .daily-games .timeButton {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 16px;
+  background: #f2f5f8;
+  font: var(--sn-font-caption);
+}
+.sn .daily-games .timeButton svg {
+  width: 17px;
+}
+.sn .daily-games .timeButton[aria-pressed="true"] {
+  background: #dcf4ff;
+  color: #1268a7;
+}
+.sn .daily-games .hubTabs {
+  display: flex;
+  align-items: stretch;
+  padding: 4px;
+  border-radius: 18px;
+  background: #f0f2f7;
+}
+.sn .daily-games .tab {
+  flex: 1;
+  font-weight: 900;
+  font-size: 1rem;
+  color: #526179;
+  border-radius: 14px;
+}
+.sn .daily-games .tab[aria-pressed="true"] {
+  background: white;
+  color: #643ac7;
+  box-shadow: 0 2px 3px #4d536a26;
+}
+.sn .daily-games .moods {
+  margin: 11px 0 15px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.sn .daily-games .mode {
+  flex: 1 0 auto;
+  border: 2px solid #e6e9ef;
+  color: #536073;
+  background: white;
+  font: var(--sn-font-caption);
+  padding: 0 clamp(5px, 2cqw, 11px);
+  border-radius: 22px;
+}
+.sn .daily-games .mode[aria-pressed="true"] {
+  color: white;
+  border-color: #30394a;
+  background: #30394a;
+}
+.sn .daily-games .feature {
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow:
+    0 4px #e5e3ef,
+    0 0 0 2px #e5e3ef;
+}
+.sn .daily-games .feature > svg {
+  width: 100%;
+}
+.sn .daily-games .copy {
+  padding: 17px 16px 20px;
+}
+.sn .daily-games .ctas {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+.sn .daily-games .ctas .primary {
+  flex: 1;
+}
+.sn .daily-games .swap {
+  border: 2px solid #e8e2f6;
+  box-shadow: 0 4px #e8e2f6;
+  color: #6540ad;
+  font: var(--sn-font-action);
+  text-transform: uppercase;
+  border-radius: 16px;
+  padding: 0 15px;
+  font-size: 0.9375rem;
+}
+.sn .daily-games .swap:disabled {
+  display: none;
+}
+.sn .daily-games .shelf {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 10px;
+}
+.sn .daily-games .mini {
+  align-self: start;
+  font: var(--sn-font-caption);
+  letter-spacing: -0.35px;
+}
+.sn .daily-games .mini div {
+  height: 80px;
+  border-radius: 19px;
+  box-shadow: inset 0 -4px #46426715;
+  position: relative;
+}
+.sn .daily-games .mini div > svg {
+  height: 77px;
+  margin: auto;
+}
+.sn .daily-games .mini b {
+  display: block;
+  margin-top: 5px;
+  font-weight: 930;
+}
+.sn .daily-games .mini i {
+  position: absolute;
+  right: 2px;
+  top: 1px;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 100%;
+  background: #118354;
+}
+.sn .daily-games .mini i svg {
+  width: 16px;
+}
+.sn .daily-games .mini .resume {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  color: #4c338e;
+  background: white;
+  padding: 3px 7px;
+  border-radius: 13px;
+  font-size: 0.76rem;
+  box-shadow: 0 1px 4px #42257b30;
+}
+.sn .daily-games .spotlight {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 18px;
+  box-shadow: inset 0 -4px #286b611a;
+  background: #c9f4df;
+  color: #235949;
+  min-height: 64px;
+  padding: 0 14px 3px 6px;
+  margin-bottom: 13px;
+}
+.sn .daily-games .spotlight > svg:first-child {
+  width: 61px;
+}
+.sn .daily-games .spotlight b {
+  font: var(--sn-font-row);
+  font-weight: 930;
+}
+.sn .daily-games .spotlight span {
+  background: #fffb;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font: var(--sn-font-caption);
+  margin-left: auto;
+  flex: none;
+}
+.sn .daily-games .spotlight > svg:last-child {
+  width: 18px;
+}
+.sn .daily-games .spotlight + .shelf .mini div {
+  height: 66px;
+}
+.sn .daily-games .spotlight + .shelf .mini div > svg {
+  height: 63px;
+}
+.sn .daily-games .trailButton {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 2px solid #fee4aa;
+  box-shadow: 0 3px #fee4aa;
+  background: #fff6da;
+  padding: 9px 11px;
+  min-height: 78px;
+  border-radius: 21px;
+  margin-top: 20px;
+  color: #8d5015;
+}
+.sn .daily-games .trailButton > svg {
+  width: 54px;
+}
+.sn .daily-games .trailButton > svg:last-child {
+  width: 19px;
+  color: #bc7224;
+}
+.sn .daily-games .trailButton > span {
+  flex: 1;
+  text-align: left;
+}
+.sn .daily-games .trailButton b {
+  font-size: 1rem;
+  font-weight: 930;
+}
+.sn .daily-games .trail {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+.sn .daily-games .trail i {
+  flex: 1;
+  border-radius: 6px;
+  height: 9px;
+  background: #f2da9e;
+}
+.sn .daily-games .trail .filled {
+  background: #fd943d;
+}
+.sn .daily-games .noChoices {
+  text-align: center;
+  padding: 36px 8px;
+}
+.sn .daily-games .noChoices svg {
+  width: 138px;
+  margin: auto;
+}
+.sn .daily-games .journey {
+  background: #5245ae;
+}
+.sn .daily-games .journey > svg {
+  width: 100%;
+}
+.sn .daily-games .trophy {
+  display: flex;
+  gap: 17px;
+  background: #ffefd1;
+  padding: 16px;
+  border-radius: 21px;
+  align-items: center;
+  margin: 20px auto;
+}
+.sn .daily-games .trophy svg {
+  width: 64px;
+}
+.sn .daily-games .trophy span {
+  font: var(--sn-font-row);
+}
+.sn .daily-games .trophy small {
+  display: block;
+  font: var(--sn-font-detail);
+  color: #8d521d;
+  margin-top: 4px;
+}
+
+@container (max-width: 365px) {
+  .sn .daily-games .timeButton {
+    font-size: 0.8125rem;
+    padding: 6px;
+  }
+  .sn .daily-games .moods {
+    gap: 3px;
+  }
+  .sn .daily-games .mode {
+    padding: 0 5px;
+    font-size: 0.8125rem;
+  }
+}
+
+@container (width < 20rem) {
+  .sn .daily-games .lobby header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .sn .daily-games .dailyMenu {
+    font-size: 1.15rem;
+  }
+  .sn .daily-games .timeButton {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}
+
+@container (width < 19rem) {
+  .sn .daily-games .mode {
+    flex-basis: 28%;
+  }
+  .sn .daily-games .tab {
+    padding-block: 5px;
+    text-wrap: balance;
+  }
+  .sn .daily-games .shelf {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .sn .daily-games .spotlight {
+    display: grid;
+    grid-template-columns: 55px 1fr 18px;
+    grid-template-rows: auto auto;
+    gap: 2px 8px;
+    justify-items: start;
+    padding-block: 8px 12px;
+  }
+  .sn .daily-games .spotlight > svg {
+    grid-row: 1 / -1;
+  }
+  .sn .daily-games .spotlight > svg:last-child {
+    grid-column: 3;
+  }
+  .sn .daily-games .spotlight span {
+    margin: 0;
+  }
+  .sn .daily-games .ctas {
+    flex-direction: column;
+  }
+}

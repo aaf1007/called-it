@@ -1,0 +1,33 @@
+Snoodle
+
+Unzip the folder on a Mac with Node.js 24.2 or newer. Keep the Support folder
+beside both launchers. Use made-up notes, drawings and names for this playtest.
+
+Try both seats on this Mac
+
+1. Double-click Play Snoodle.command.
+2. Paste the address from Terminal into a private window on this Mac.
+3. Choose Try Mia & Sam. Open the hidden note or choose a game in Play.
+   To try pairing from scratch, choose My phones and use the two example
+   addresses above the screens. Sign-in codes appear here. No email is sent.
+4. Press Return in Terminal to erase the sample. Close the private window.
+
+Play on two phones
+
+1. Connect the Mac and both phones to the same trusted private Wi-Fi.
+   This demo is unencrypted. Other people on the network could read or
+   change what you send. Neither phone needs an app or Node.js.
+2. Double-click Play on two phones.command. Read the warning and type yes.
+   Keep the Mac awake with its lid open. Leave Terminal running.
+3. Scan Mia's code on one phone and Sam's on the other. Match both demo
+   numbers to the Mac before joining. Keep each phone's tab open.
+4. In Play, choose Word Bloom. Both players tap I'm ready. Swipe through
+   neighboring letters or tap them in order. Valid words count automatically.
+5. Press Return in Terminal to stop and erase the demo. It also ends after
+   two hours. Close both tabs to clear the local sessions.
+
+If Join stalls, retry in the same tab. If you both scanned the same code,
+scan the unused code on the second phone. A fresh launch creates a different
+apartment. For connection problems, check that the Mac firewall allows the
+launcher to accept connections on this network. Guest Wi-Fi can isolate
+devices, and a VPN or Ethernet connection may put the Mac on another network.

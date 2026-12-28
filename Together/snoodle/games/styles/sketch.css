@@ -1,0 +1,57 @@
+.sn .daily-games .paperGame .tabletop {
+  margin-top: 10px;
+  text-align: center;
+}
+.sn .daily-games .paper {
+  width: 100%;
+  border-radius: 16px;
+  border: 2px solid #e3e5eb;
+  box-shadow: 0 3px #e3e5eb;
+  background: #fffef7;
+}
+.sn .daily-games .canvas {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+.sn .daily-games :is(.roundResult, .summary) .paper {
+  width: 220px;
+  margin: 18px auto;
+}
+.sn .daily-games .pens {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 20px auto;
+}
+.sn .daily-games .pen {
+  height: 45px;
+  width: 45px;
+  flex: none;
+  border-radius: 50%;
+}
+.sn .daily-games .pen svg {
+  width: 25px;
+  margin: auto;
+}
+.sn .daily-games .undo {
+  padding: 13px;
+  color: #2b6587;
+}
+.sn .daily-games .wordgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 25px auto;
+}
+
+@container (max-width: 365px) {
+  .sn .daily-games .pens {
+    gap: 6px;
+    margin-block: 12px;
+  }
+  .sn .daily-games .undo {
+    padding: 8px;
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "called-it-together",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.2"
+  },
+  "scripts": {
+    "build": "node build.mjs && npm run build:snoodle",
+    "lint": "tsc --noEmit && tsc --noEmit -p snoodle",
+    "test": "node --import ./test/register.mjs --test \"test/*.test.ts\" \"snoodle/**/*.test.ts\"",
+    "pretest:browser": "npm run build",
+    "test:browser": "playwright test --output test-results/original",
+    "package:relay": "npm run build && node server/package.mjs",
+    "start": "node server/start.mjs",
+    "test:relay": "npm run package:relay && node --test server/check-package.mjs",
+    "setup:snoodle": "npm ci --prefix snoodle/service",
+    "build:snoodle": "node snoodle/build.mjs && node snoodle/build.mjs dist/Nearby.html \"$PWD/snoodle/nearby/main.ts\"",
+    "test:browser:snoodle": "playwright test -c snoodle/playwright.config.ts",
+    "test:playtest": "npm run build:snoodle && node --test snoodle/preview/*.test.mjs snoodle/wifi/*.test.mjs snoodle/nearby/phones.test.mjs",
+    "package:playtest": "npm run build:snoodle && node snoodle/preview/package.mjs dist/Snoodle",
+    "start:sandbox": "npm run build:snoodle && node snoodle/service/start.ts --sandbox",
+    "start:snoodle": "node snoodle/service/start.ts"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/qrcode": "1.5.6",
+    "@types/ws": "8.18.2",
+    "esbuild": "0.28.2",
+    "jsqr": "1.4.0",
+    "qrcode": "1.5.4",
+    "sharp": "0.35.6",
+    "typescript": "7.1.2"
+  }
+}

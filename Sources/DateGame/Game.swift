@@ -49,7 +49,7 @@ public struct Game: Sendable {
     private struct Checkpoint: Codable, Sendable {
         let episode: Episode
         let version: Int
-        let order: [String]
+        var order: [String]
         let starter: Player
         let started: Date
         var cursor = 0
@@ -95,6 +95,8 @@ public struct Game: Sendable {
 
     public let deck: Deck
     private var state: Checkpoint
+    // Rematch history lasts for this sitting only. The checkpoint already knows the current deal.
+    private var earlierCards = Set<String>()
     public var turn: Int { state.turn }
     public var started: Date { state.started }
     public var phase: Phase { state.phase }
@@ -131,6 +133,20 @@ public struct Game: Sendable {
             episode: deck.id, version: deck.version,
             order: deck.prompts.map(\.id).shuffled(using: &random),
             starter: starter, started: now)
+    }
+
+    public func rematch(now: Date = Date(), seed: UInt64) -> Game {
+        var next = Game(deck: deck, starter: starter.other, now: now, seed: seed)
+        let recent = Set(state.order.prefix(state.cursor + 1))
+        let seen = earlierCards.union(recent)
+        let shuffled = next.state.order
+        // Fill a short final deal from older cards before repeating the game just played.
+        next.state.order =
+            shuffled.filter { !seen.contains($0) }
+            + shuffled.filter { seen.contains($0) && !recent.contains($0) }
+            + shuffled.filter { recent.contains($0) }
+        if seen.count < shuffled.count { next.earlierCards = seen }
+        return next
     }
 
     public func checkpoint() throws -> Data { try JSONEncoder().encode(state) }

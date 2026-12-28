@@ -24,12 +24,14 @@ struct SettingsScreen: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("On this phone").titleStyle(.title2, align: .leading)
                     Text(
-                        "You can play both free dates offline. Private picks and nicknames stay out of saves. Unfinished games expire after 24 hours."
+                        "Play on one phone offline. Classic dates save for 24 hours without player nicknames or private picks. The host’s phone saves your home, pet name, keepsakes, next garden and climbing route."
                     )
                     .detail(.callout, align: .leading)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 RestoreButton()
+                Rule()
+                ConnectionSettings()
                 Rule()
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Optional pilot data").titleStyle(.title2, align: .leading)

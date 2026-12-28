@@ -1,0 +1,351 @@
+.sn .daily-games .menuRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-gap: 10px;
+  margin: 16px auto 0;
+}
+.sn .daily-games .choice {
+  min-height: 105px;
+  border-radius: 19px;
+  position: relative;
+  border: 2px solid var(--sn-line);
+  box-shadow: 0 3px var(--sn-line);
+  font-size: min(0.96875rem, 4.5cqw);
+  font-weight: 920;
+  letter-spacing: -0.3px;
+}
+.sn .daily-games .choice > svg {
+  display: block;
+  width: 69px;
+  height: 66px;
+  margin: -3px auto 5px;
+}
+.sn .daily-games .choice[aria-pressed="true"] {
+  background: var(--sn-surface);
+  border-color: var(--sn-strong-action);
+  color: var(--sn-strong-caption);
+  box-shadow: 0 3px var(--sn-strong-action);
+}
+.sn .daily-games .choice i {
+  position: absolute;
+  background: var(--sn-strong-action);
+  color: white;
+  right: 1px;
+  top: -5px;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.sn .daily-games .choice i svg {
+  width: 17px;
+}
+.sn .daily-games .receipt {
+  border: 2px solid #ebeaf1;
+  box-shadow: 0 3px #ebeaf1;
+  border-radius: 20px;
+  margin: 21px auto;
+  padding: 0 17px;
+  text-align: left;
+}
+.sn .daily-games .receipt div,
+.sn .daily-games .receipt.small {
+  padding: 14px 10px;
+}
+.sn .daily-games .receipt div + div {
+  border-top: 2px dashed #e6e7ed;
+}
+.sn .daily-games .receipt span,
+.sn .daily-games .receipt b {
+  display: block;
+}
+.sn .daily-games .receipt b {
+  font: var(--sn-font-caption);
+  color: #69778b;
+  margin-bottom: 4px;
+}
+.sn .daily-games .receipt span {
+  font: var(--sn-font-row);
+}
+.sn .daily-games .receipt.small {
+  text-align: center;
+  padding: 20px;
+}
+
+.sn .daily-games .trio {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px auto;
+}
+.sn .daily-games .chip {
+  flex: 1;
+  min-height: 116px;
+  font-weight: 910;
+  border: 2px solid var(--sn-line);
+  box-shadow: 0 3px var(--sn-line);
+  border-radius: 18px;
+}
+.sn .daily-games .chip svg {
+  width: 75px;
+  display: block;
+  margin: 0 auto 2px;
+}
+.sn .daily-games .chip[aria-pressed="true"],
+.sn .daily-games .option[aria-pressed="true"] {
+  background: var(--sn-surface);
+  border-color: var(--sn-strong-action);
+  box-shadow: 0 3px var(--sn-strong-action);
+  color: var(--sn-strong-caption);
+}
+.sn .daily-games .bet {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 14px;
+  border: 2px solid #ffa758;
+  color: #984012;
+  display: block;
+}
+.sn .daily-games .bet[aria-pressed="true"] {
+  background: #ffefcf;
+}
+.sn .daily-games .betFine {
+  text-align: center;
+  display: block;
+  margin-top: 9px;
+  font: var(--sn-font-detail);
+  color: #576579;
+}
+.sn .daily-games .scoreBox {
+  margin: 17px auto;
+  display: flex;
+  gap: 9px;
+}
+.sn .daily-games .scoreBox b {
+  padding: 12px;
+  background: #ffefe1;
+  border-radius: 14px;
+  flex: 1;
+  text-align: center;
+  font: var(--sn-font-row);
+  color: #944317;
+}
+.sn .daily-games .scoreBox b + b {
+  background: #e4f2ff;
+  color: #175e96;
+}
+.sn .daily-games .slip {
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  line-height: 1.25;
+}
+.sn .daily-games .slip svg {
+  width: 52px;
+}
+.sn .daily-games .slip small,
+.sn .daily-games .auctionRow small {
+  display: block;
+  font: var(--sn-font-detail);
+  color: #576579;
+}
+
+.sn .daily-games .stickers,
+.sn .daily-games .pictos {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin: 14px auto 0;
+}
+.sn .daily-games .sticker {
+  border-radius: 11px;
+  position: relative;
+  padding: 4px;
+  background: #f2f4fa;
+  min-height: 48px;
+}
+.sn .daily-games .sticker svg {
+  width: 100%;
+  margin: auto;
+}
+.sn .daily-games .sticker[aria-pressed="true"] {
+  background: #ece5ff;
+  box-shadow: inset 0 0 0 2px #8963da;
+}
+.sn .daily-games .sticker b {
+  position: absolute;
+  right: -3px;
+  top: -4px;
+  background: #6642be;
+  border-radius: 20px;
+  width: 18px;
+  height: 18px;
+  font-size: 13px;
+  color: white;
+}
+.sn .daily-games .pictos {
+  grid-template-columns: repeat(3, 1fr);
+  margin: 18px auto;
+  width: 85%;
+}
+.sn .daily-games .pictos svg {
+  width: 100%;
+  padding: 10px;
+  background: #f3efff;
+  border-radius: 19px;
+}
+
+.sn .daily-games .auctionRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-bottom: 2px solid var(--sn-line);
+  min-height: 73px;
+  text-align: left;
+}
+.sn .daily-games .auctionRow span {
+  flex: 1;
+  font-weight: 880;
+}
+.sn .daily-games .auctionRow b {
+  color: var(--sn-strong-caption);
+  min-width: 19px;
+  text-align: center;
+}
+.sn .daily-games .inc {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--sn-line);
+  box-shadow: 0 3px var(--sn-line);
+  font-size: 25px;
+  border-radius: 13px;
+}
+
+.sn .daily-games .dialRead {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 1rem;
+  margin-top: 18px;
+}
+.sn .daily-games .readout {
+  text-align: center;
+  margin: 35px auto 8px;
+  font: var(--sn-font-title);
+  font-size: 40px;
+  color: #bc3263;
+}
+.sn .daily-games input[type="range"] {
+  -webkit-appearance: auto;
+  appearance: auto;
+  width: 100%;
+  height: 52px;
+  accent-color: #c32861;
+  cursor: pointer;
+  margin: 0;
+}
+.sn .daily-games .bar {
+  position: relative;
+  border-radius: 10px;
+  height: 12px;
+  background: linear-gradient(90deg, #78d0ff, #ff93b9);
+  margin: 13px 11px 26px;
+}
+.sn .daily-games .bar span {
+  width: 25px;
+  height: 25px;
+  display: block;
+  border-radius: 50%;
+  background: #404066;
+  border: 4px solid white;
+  box-shadow: 0 2px 3px #36324833;
+  position: absolute;
+  margin-left: -12px;
+  top: -7px;
+}
+
+.sn .daily-games .punchlines {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 12px auto;
+}
+.sn .daily-games .quote {
+  background: #fff2d7;
+  padding: 20px 16px;
+  border-radius: 20px;
+  font: var(--sn-font-row);
+  line-height: 1.32;
+  margin: 20px auto 0;
+  overflow-wrap: anywhere;
+}
+
+@container (max-width: 365px) {
+  .sn .daily-games .menuRow {
+    gap: 6px;
+  }
+  .sn .daily-games .choice {
+    font-size: 0.875rem;
+  }
+  .sn .daily-games .stickers {
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 10px;
+    gap: 5px;
+  }
+  .sn .daily-games .sticker svg {
+    width: 40px;
+  }
+}
+
+@media (max-height: 740px) {
+  .sn .daily-games .menuRow {
+    margin-top: 10px;
+  }
+  .sn .daily-games .choice {
+    min-height: 76px;
+  }
+  .sn .daily-games .choice > svg {
+    width: 50px;
+    height: 47px;
+    margin: 0 auto 2px;
+  }
+  .sn .daily-games .auctionRow {
+    min-height: 64px;
+  }
+  .sn .daily-games .plot .tabletop {
+    padding-block: 12px;
+  }
+  .sn .daily-games .punchlines {
+    margin: 8px auto;
+    gap: 7px;
+  }
+  .sn .daily-games .option {
+    min-height: 46px;
+  }
+  .sn .daily-games .readout {
+    margin-top: 15px;
+  }
+}
+
+@container (width < 19rem) {
+  .sn .daily-games .menuRow {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .sn .daily-games .choice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 54px;
+    padding-inline: 12px;
+    font-size: 1rem;
+  }
+  .sn .daily-games .choice > svg {
+    margin: 0;
+    width: 44px;
+    height: 44px;
+  }
+}

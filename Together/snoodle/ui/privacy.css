@@ -1,0 +1,12 @@
+.account-page .profile-head {display:flex;gap:13px;align-items:center;margin-bottom:10px}
+.profile-head>svg {width:75px;height:68px}
+.profile-head>div {flex:1;min-width:0}
+.profile-head small {margin-top:4px}
+.privacy-toggle {border-radius:18px;padding:16px;display:flex;text-align:left;align-items:center;gap:12px;background:#f4f6fa}
+.privacy-toggle span {border-radius:19px;background:#57667c;color:white;min-width:60px;text-align:center;margin-left:auto;padding:6px 12px}
+.privacy-toggle[aria-pressed=true] span {background:#10734b}
+.archive-review {text-align:left;overflow-wrap:anywhere}
+.archive-review h3 {font-size:1rem;margin:0}
+.archive-review ul {padding:0;margin:4px 0;list-style:none}
+.archive-review li {padding:10px 0;border-bottom:1px solid #dfe7ef}
+.archive-review small {display:block;margin-top:3px}

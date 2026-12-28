@@ -35,6 +35,7 @@ extension EnvironmentValues {
 struct Screen<Content: View>: View {
     var background: Color = .paper
     var spacing: CGFloat = 16
+    var onBackgroundTap: (() -> Void)?
     @ViewBuilder var content: () -> Content
 
     var body: some View {
@@ -48,6 +49,11 @@ struct Screen<Content: View>: View {
                     .padding(.top, 8)
                     .padding(.bottom, short ? 9 : 16)
                     .frame(maxWidth: .infinity, minHeight: geometry.size.height)
+                    .background {
+                        if let onBackgroundTap {
+                            Color.clear.contentShape(Rectangle()).onTapGesture(perform: onBackgroundTap)
+                        }
+                    }
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)

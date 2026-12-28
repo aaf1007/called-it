@@ -4,7 +4,10 @@ import SwiftUI
 @main
 struct CalledItApp: App {
     init() {
-        if NSClassFromString("XCTestCase") == nil { RecapFiles.cleanUp() }
+        if NSClassFromString("XCTestCase") == nil {
+            RecapFiles.cleanUp()
+            TogetherFiles.cleanUp()
+        }
     }
 
     var body: some Scene {
@@ -19,6 +22,6 @@ private struct LivePilot: View {
     @State private var pilot = Pilot()
 
     var body: some View {
-        PilotWindow(pilot: pilot)
+        SnoodleRoot(pilot: pilot)
     }
 }

@@ -7,48 +7,78 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		00A539B9D5725F4958F43C6A /* SnoodleWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB9973E49E73ABA71976B22E /* SnoodleWidgets.swift */; };
+		067B5D331CB1B3D8D3512815 /* SnoodleWidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FA10563FEFD3EA4C7EB7BC8 /* SnoodleWidgetStore.swift */; };
+		06C9419DD153AFD3D46E3834 /* SnoodleWidgetService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6031A490A3B3A7EC1B44C4FA /* SnoodleWidgetService.swift */; };
+		0A923DA02A6F04E3B4E9B056 /* SnoodleRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8109C9F37A695613D48B063A /* SnoodleRoot.swift */; };
+		0A95BC4A1259BE6DA4977B63 /* SendSnoodleHug.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF3734D0B7E81E24DCDB4506 /* SendSnoodleHug.swift */; };
 		0AEA56A94498DA5474E17DE2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3601710B4E7655B187E6616D /* Assets.xcassets */; };
 		0B99017B35047B7058D4C9F5 /* MissionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB7B118E428940325FA91C1 /* MissionView.swift */; };
+		148888D23E9EF78F58943A14 /* SnoodleBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E6E1FB232E02AE4D4188650 /* SnoodleBridge.swift */; };
 		1A58B8E6A5310A4497FCC559 /* RecapExperiment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AE7CF8E619F6A33BD6B2FF0 /* RecapExperiment.swift */; };
 		1E06BF632A50A6C6B5FABADA /* Pilot.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 2ECEAC62E695E9EEE456171A /* Pilot.storekit */; };
 		22F793D55307F0AB616D8609 /* DateGame in Frameworks */ = {isa = PBXBuildFile; productRef = EEAA62EC263B1E0E087A44D7 /* DateGame */; };
+		23702848EA59B244F556BF46 /* SnoodleWidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FA10563FEFD3EA4C7EB7BC8 /* SnoodleWidgetStore.swift */; };
+		26104C9156F86E264CDC47E3 /* TogetherGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD6EDC4AFD74323031C9E043 /* TogetherGame.swift */; };
+		32A1CC1E63E5F594CB1A67C3 /* TogetherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 379E32529846F3B1F73FFFFE /* TogetherView.swift */; };
 		3AC4B50F0925CA6F53DC7149 /* Turn270.mov in Resources */ = {isa = PBXBuildFile; fileRef = ACCD5669071916770A5C0E6F /* Turn270.mov */; };
-		3CCCAD68E3BFE39ACCDE4400 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 8157A799A5287986AF7DD621 /* PrivacyInfo.xcprivacy */; };
 		401D898093EB53D28EA64091 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20C7B11372F69EC59AD7AFE8 /* Settings.swift */; };
+		42DA64E9AC9189329F874CFD /* SnoodleWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9185481C8E695701286D9748 /* SnoodleWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		441059B55DD3D5B47F498488 /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6227DDD453CB9CF09F2A2161 /* Design.swift */; };
 		45836DAAAC01375626A10007 /* Turn0.mov in Resources */ = {isa = PBXBuildFile; fileRef = 08FF7B8BEEC7B34070683864 /* Turn0.mov */; };
 		46EAE186300208D20539009B /* CalledItApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C02685C2BD7768064AD7A6 /* CalledItApp.swift */; };
+		4DE60944FC3E2517AC0DAD42 /* TogetherStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1119B1E3D94D4812E8FB7C30 /* TogetherStorage.swift */; };
 		577C8C6DF683C112A798124C /* RecapMovie.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1C52D309D8E0B913AA8B566 /* RecapMovie.swift */; };
 		57A64C4794CAE25E7F472469 /* Home.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E2B1E911E2C872821C60028 /* Home.swift */; };
+		63C8B6E1334D7EB56A294193 /* SnoodleService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 985B2EFE8CE7220685504E77 /* SnoodleService.swift */; };
 		71F5A0A13DA87B5D92A4CA05 /* StudioArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4758FB589971E49A6CEEEC9D /* StudioArt.swift */; };
+		7211215837FDA25D7C77F09D /* SendSnoodleHug.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF3734D0B7E81E24DCDB4506 /* SendSnoodleHug.swift */; };
 		722CEE4DCDCE272161C6D8A8 /* Lobby.swift in Sources */ = {isa = PBXBuildFile; fileRef = 918088C10906107BF51714BC /* Lobby.swift */; };
 		76060580177952D042E02045 /* LocalStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A30BD7AF66B20AE58FDA8345 /* LocalStoreTests.swift */; };
 		76B2C4D2D77FB9B483A99E13 /* ScorecardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F507BEF2584B95A7AB4D516 /* ScorecardTests.swift */; };
 		79ADDC647416AB323C012764 /* CommerceTestStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB35F7416AFAFAE43063BA7F /* CommerceTestStore.swift */; };
 		7A21A4F930F1839AA5D68A6C /* AnniversaryOpening.swift in Sources */ = {isa = PBXBuildFile; fileRef = D89A4EF265A9103A2ED9EA10 /* AnniversaryOpening.swift */; };
+		7BD5407DC8CCFC2BEF17DA04 /* TogetherShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A8E9D25B2FD1E088245F130 /* TogetherShelf.swift */; };
 		7FA35F9276D492445516ADE3 /* PilotMeasurementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 854B529B07CDAF69D8B23328 /* PilotMeasurementTests.swift */; };
 		808F3EE0A0D1AEA68E279DFD /* AnniversaryDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4F9685401812A30A31AC28E /* AnniversaryDate.swift */; };
 		85190058B3DA89DD07682B3C /* Trimmed.mov in Resources */ = {isa = PBXBuildFile; fileRef = 195E14D2BA86FC6ED4AC6D0E /* Trimmed.mov */; };
+		865F22671AD50B53EE605250 /* SnoodleStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43C7FD98DBA24FDE82C3AA12 /* SnoodleStorage.swift */; };
 		8EEC6588A604BE82EF397D3C /* TooLong.mov in Resources */ = {isa = PBXBuildFile; fileRef = 23241044D46D2A7ADA165EF1 /* TooLong.mov */; };
 		8F65F298CAB167FEFCB07EC5 /* RecapPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52CC655524FE81F211354CA6 /* RecapPreview.swift */; };
 		8FCC44451BAB7E47563FA821 /* PredictionDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44958EE207DC0083D55E7A4D /* PredictionDate.swift */; };
 		9B7E81A2032EC3A15AD04ECC /* PilotWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 569DD3BAC3CAA57E1419A3F4 /* PilotWindow.swift */; };
 		A1307B381533DECDB66C8631 /* Checkout.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB5C38632A36356784E46AAB /* Checkout.swift */; };
+		A9AAE9C72A5D52A171FD67DB /* SnoodleWidgetArt.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C91AEC415D885599BF4466DA /* SnoodleWidgetArt.xcassets */; };
 		B3B2D7FE78A87993EB195C08 /* ScorecardRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 767B7781E3EBED7EE6A56ECB /* ScorecardRenderer.swift */; };
 		B4ABE544021E5278174BD936 /* PilotAccessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A65E1C25EB38D7DD6010FE52 /* PilotAccessTests.swift */; };
 		B507628D73F75D4732BBFBC3 /* ScorecardSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 409F30CA2234EDE34647E28E /* ScorecardSheet.swift */; };
+		BB77BBCE34480FA83AD500E7 /* TogetherFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28A624CFF24F175211A9C0F4 /* TogetherFiles.swift */; };
 		C4A66CD5CF3DFD90CFDA57BD /* PrivacyCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6408F6F16F75B54DF56151A /* PrivacyCover.swift */; };
+		C5A5E0A594C9347D69E42916 /* SnoodleWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45E649960A2E5E5AEC93DCAF /* SnoodleWidgetView.swift */; };
+		C968DF61A734888DFB8A2B69 /* SnoodleApple.swift in Sources */ = {isa = PBXBuildFile; fileRef = 006D87CF43383CDF0C60B99D /* SnoodleApple.swift */; };
 		CAE2BEA6EA38DA19711F377B /* Turn180.mov in Resources */ = {isa = PBXBuildFile; fileRef = B321935F658B430DAA4FFE27 /* Turn180.mov */; };
 		CDB664B392F0DE052D5DEFB0 /* DateShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5785A1E7B323D0D43545C599 /* DateShelf.swift */; };
+		D3314223D2D04B0CD30D3518 /* SnoodleStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8C3C5B0DEDBFEAF7B8BDA58 /* SnoodleStorageTests.swift */; };
+		D9387746CF815327AA051661 /* SnoodleWidgetService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6031A490A3B3A7EC1B44C4FA /* SnoodleWidgetService.swift */; };
 		D9B9B844B52BFB28963B8590 /* PilotPurchaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 757FE539F179176607D7DA7B /* PilotPurchaseTests.swift */; };
 		E289865D5A9C541BA18DABD0 /* Turn90.mov in Resources */ = {isa = PBXBuildFile; fileRef = 5F35ACBD53511CB3A0A8B3C3 /* Turn90.mov */; };
 		E3FA4AE833F323393A1E77D8 /* AnniversaryMaking.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9791A24EA7F5421CDEBC9047 /* AnniversaryMaking.swift */; };
+		E98B35363537823D1DD77D89 /* SnoodleWidgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9893997FCD17997C916D8BBD /* SnoodleWidgetTests.swift */; };
 		EB040FEB03E585F717F83E20 /* Pilot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29656B267542BA89116801B3 /* Pilot.swift */; };
+		EEE9BDDCCD01CA186604FDC8 /* TogetherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77919796C7294E0ABBE81397 /* TogetherTests.swift */; };
+		F276233048A518E33C72C0B5 /* ConnectionSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EB206B4891D48878C4F9F4D /* ConnectionSettings.swift */; };
 		FA1754DCCD5624593A956379 /* RecapMovieTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EE6A86B7677494BD3B97130 /* RecapMovieTests.swift */; };
 		FB85AA4B4505109924507B09 /* PlayScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E713B489940A0510F0337D /* PlayScreen.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		428A9AE05986A6416706CC82 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5BAC97360A172EF0400F9DD1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A4D25486CE8C8E14CD30F1FD;
+			remoteInfo = SnoodleWidgets;
+		};
 		DB954973DEFA393690694B69 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 5BAC97360A172EF0400F9DD1 /* Project object */;
@@ -58,46 +88,80 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		DE5AA8F5E54B62498DC0B4E4 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				42DA64E9AC9189329F874CFD /* SnoodleWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		006D87CF43383CDF0C60B99D /* SnoodleApple.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnoodleApple.swift; sourceTree = "<group>"; };
 		08FF7B8BEEC7B34070683864 /* Turn0.mov */ = {isa = PBXFileReference; lastKnownFileType = video.quicktime; path = Turn0.mov; sourceTree = "<group>"; };
+		1119B1E3D94D4812E8FB7C30 /* TogetherStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TogetherStorage.swift; sourceTree = "<group>"; };
 		12C02685C2BD7768064AD7A6 /* CalledItApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalledItApp.swift; sourceTree = "<group>"; };
 		195E14D2BA86FC6ED4AC6D0E /* Trimmed.mov */ = {isa = PBXFileReference; lastKnownFileType = video.quicktime; path = Trimmed.mov; sourceTree = "<group>"; };
 		20C7B11372F69EC59AD7AFE8 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		23241044D46D2A7ADA165EF1 /* TooLong.mov */ = {isa = PBXFileReference; lastKnownFileType = video.quicktime; path = TooLong.mov; sourceTree = "<group>"; };
+		28A624CFF24F175211A9C0F4 /* TogetherFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TogetherFiles.swift; sourceTree = "<group>"; };
 		29656B267542BA89116801B3 /* Pilot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pilot.swift; sourceTree = "<group>"; };
 		2A036F28F25F5F6A308EA66B /* CalledIt.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CalledIt.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2E6E1FB232E02AE4D4188650 /* SnoodleBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnoodleBridge.swift; sourceTree = "<group>"; };
 		2ECEAC62E695E9EEE456171A /* Pilot.storekit */ = {isa = PBXFileReference; path = Pilot.storekit; sourceTree = "<group>"; };
 		3601710B4E7655B187E6616D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		379E32529846F3B1F73FFFFE /* TogetherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TogetherView.swift; sourceTree = "<group>"; };
+		3A8E9D25B2FD1E088245F130 /* TogetherShelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TogetherShelf.swift; sourceTree = "<group>"; };
 		3E2B1E911E2C872821C60028 /* Home.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Home.swift; sourceTree = "<group>"; };
 		409F30CA2234EDE34647E28E /* ScorecardSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScorecardSheet.swift; sourceTree = "<group>"; };
+		43C7FD98DBA24FDE82C3AA12 /* SnoodleStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnoodleStorage.swift; sourceTree = "<group>"; };
 		44958EE207DC0083D55E7A4D /* PredictionDate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PredictionDate.swift; sourceTree = "<group>"; };
+		45E649960A2E5E5AEC93DCAF /* SnoodleWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnoodleWidgetView.swift; sourceTree = "<group>"; };
 		4758FB589971E49A6CEEEC9D /* StudioArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioArt.swift; sourceTree = "<group>"; };
 		52CC655524FE81F211354CA6 /* RecapPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecapPreview.swift; sourceTree = "<group>"; };
 		569DD3BAC3CAA57E1419A3F4 /* PilotWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PilotWindow.swift; sourceTree = "<group>"; };
 		5785A1E7B323D0D43545C599 /* DateShelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateShelf.swift; sourceTree = "<group>"; };
 		5EE6A86B7677494BD3B97130 /* RecapMovieTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecapMovieTests.swift; sourceTree = "<group>"; };
 		5F35ACBD53511CB3A0A8B3C3 /* Turn90.mov */ = {isa = PBXFileReference; lastKnownFileType = video.quicktime; path = Turn90.mov; sourceTree = "<group>"; };
+		6031A490A3B3A7EC1B44C4FA /* SnoodleWidgetService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnoodleWidgetService.swift; sourceTree = "<group>"; };
 		6227DDD453CB9CF09F2A2161 /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
 		757FE539F179176607D7DA7B /* PilotPurchaseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PilotPurchaseTests.swift; sourceTree = "<group>"; };
 		767B7781E3EBED7EE6A56ECB /* ScorecardRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScorecardRenderer.swift; sourceTree = "<group>"; };
+		77919796C7294E0ABBE81397 /* TogetherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TogetherTests.swift; sourceTree = "<group>"; };
 		7AE7CF8E619F6A33BD6B2FF0 /* RecapExperiment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecapExperiment.swift; sourceTree = "<group>"; };
 		7F507BEF2584B95A7AB4D516 /* ScorecardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScorecardTests.swift; sourceTree = "<group>"; };
-		8157A799A5287986AF7DD621 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		8109C9F37A695613D48B063A /* SnoodleRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnoodleRoot.swift; sourceTree = "<group>"; };
 		854B529B07CDAF69D8B23328 /* PilotMeasurementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PilotMeasurementTests.swift; sourceTree = "<group>"; };
+		8EB206B4891D48878C4F9F4D /* ConnectionSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionSettings.swift; sourceTree = "<group>"; };
+		8FA10563FEFD3EA4C7EB7BC8 /* SnoodleWidgetStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnoodleWidgetStore.swift; sourceTree = "<group>"; };
 		918088C10906107BF51714BC /* Lobby.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lobby.swift; sourceTree = "<group>"; };
+		9185481C8E695701286D9748 /* SnoodleWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = SnoodleWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		92CE3AE55E29137162B00F62 /* CalledItTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CalledItTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9791A24EA7F5421CDEBC9047 /* AnniversaryMaking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnniversaryMaking.swift; sourceTree = "<group>"; };
+		985B2EFE8CE7220685504E77 /* SnoodleService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnoodleService.swift; sourceTree = "<group>"; };
+		9893997FCD17997C916D8BBD /* SnoodleWidgetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnoodleWidgetTests.swift; sourceTree = "<group>"; };
 		A30BD7AF66B20AE58FDA8345 /* LocalStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalStoreTests.swift; sourceTree = "<group>"; };
 		A65E1C25EB38D7DD6010FE52 /* PilotAccessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PilotAccessTests.swift; sourceTree = "<group>"; };
 		AB35F7416AFAFAE43063BA7F /* CommerceTestStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommerceTestStore.swift; sourceTree = "<group>"; };
 		ACCD5669071916770A5C0E6F /* Turn270.mov */ = {isa = PBXFileReference; lastKnownFileType = video.quicktime; path = Turn270.mov; sourceTree = "<group>"; };
+		AF3734D0B7E81E24DCDB4506 /* SendSnoodleHug.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendSnoodleHug.swift; sourceTree = "<group>"; };
 		B321935F658B430DAA4FFE27 /* Turn180.mov */ = {isa = PBXFileReference; lastKnownFileType = video.quicktime; path = Turn180.mov; sourceTree = "<group>"; };
 		B6408F6F16F75B54DF56151A /* PrivacyCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyCover.swift; sourceTree = "<group>"; };
+		B8C3C5B0DEDBFEAF7B8BDA58 /* SnoodleStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnoodleStorageTests.swift; sourceTree = "<group>"; };
+		BD6EDC4AFD74323031C9E043 /* TogetherGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TogetherGame.swift; sourceTree = "<group>"; };
+		C91AEC415D885599BF4466DA /* SnoodleWidgetArt.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = SnoodleWidgetArt.xcassets; sourceTree = "<group>"; };
 		CB5C38632A36356784E46AAB /* Checkout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Checkout.swift; sourceTree = "<group>"; };
 		CFB7B118E428940325FA91C1 /* MissionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MissionView.swift; sourceTree = "<group>"; };
 		D4F9685401812A30A31AC28E /* AnniversaryDate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnniversaryDate.swift; sourceTree = "<group>"; };
 		D89A4EF265A9103A2ED9EA10 /* AnniversaryOpening.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnniversaryOpening.swift; sourceTree = "<group>"; };
 		D9E713B489940A0510F0337D /* PlayScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayScreen.swift; sourceTree = "<group>"; };
+		DB9973E49E73ABA71976B22E /* SnoodleWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnoodleWidgets.swift; sourceTree = "<group>"; };
 		E0BDC401FEEE0289FF442386 /* called-it */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "called-it"; path = .; sourceTree = SOURCE_ROOT; };
 		E1C52D309D8E0B913AA8B566 /* RecapMovie.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecapMovie.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -133,6 +197,19 @@
 			path = Tests/DateGameTests;
 			sourceTree = "<group>";
 		};
+		27A8FEAA5B797BC0349FF05A /* Together */ = {
+			isa = PBXGroup;
+			children = (
+				8EB206B4891D48878C4F9F4D /* ConnectionSettings.swift */,
+				28A624CFF24F175211A9C0F4 /* TogetherFiles.swift */,
+				BD6EDC4AFD74323031C9E043 /* TogetherGame.swift */,
+				3A8E9D25B2FD1E088245F130 /* TogetherShelf.swift */,
+				1119B1E3D94D4812E8FB7C30 /* TogetherStorage.swift */,
+				379E32529846F3B1F73FFFFE /* TogetherView.swift */,
+			);
+			path = Together;
+			sourceTree = "<group>";
+		};
 		3D9060ECA26F3D1548FE1390 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
@@ -141,11 +218,22 @@
 			name = Packages;
 			sourceTree = "<group>";
 		};
+		445A9454C2D0218C448BB68B /* SnoodleWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				C91AEC415D885599BF4466DA /* SnoodleWidgetArt.xcassets */,
+				DB9973E49E73ABA71976B22E /* SnoodleWidgets.swift */,
+				45E649960A2E5E5AEC93DCAF /* SnoodleWidgetView.swift */,
+			);
+			path = SnoodleWidgets;
+			sourceTree = "<group>";
+		};
 		4924E82592A7F37C7705E206 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				2A036F28F25F5F6A308EA66B /* CalledIt.app */,
 				92CE3AE55E29137162B00F62 /* CalledItTests.xctest */,
+				9185481C8E695701286D9748 /* SnoodleWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -173,6 +261,9 @@
 				757FE539F179176607D7DA7B /* PilotPurchaseTests.swift */,
 				5EE6A86B7677494BD3B97130 /* RecapMovieTests.swift */,
 				7F507BEF2584B95A7AB4D516 /* ScorecardTests.swift */,
+				B8C3C5B0DEDBFEAF7B8BDA58 /* SnoodleStorageTests.swift */,
+				9893997FCD17997C916D8BBD /* SnoodleWidgetTests.swift */,
+				77919796C7294E0ABBE81397 /* TogetherTests.swift */,
 				52A499CC9448CC6137FCAF37 /* Fixtures */,
 			);
 			path = AppTests;
@@ -199,7 +290,6 @@
 				569DD3BAC3CAA57E1419A3F4 /* PilotWindow.swift */,
 				D9E713B489940A0510F0337D /* PlayScreen.swift */,
 				B6408F6F16F75B54DF56151A /* PrivacyCover.swift */,
-				8157A799A5287986AF7DD621 /* PrivacyInfo.xcprivacy */,
 				20C7B11372F69EC59AD7AFE8 /* Settings.swift */,
 				4758FB589971E49A6CEEEC9D /* StudioArt.swift */,
 				C86A2EF26054B1BD9A159AF7 /* Anniversary */,
@@ -207,6 +297,8 @@
 				163864DCDD199C127FAA4E9E /* Recap */,
 				EA784BA59873E6C30FD02229 /* Sharing */,
 				F65EFB7F1C693D45DC4A5EEB /* Shop */,
+				E0D5DCB0DC696E4F02E158FA /* Snoodle */,
+				27A8FEAA5B797BC0349FF05A /* Together */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -221,6 +313,16 @@
 			path = Anniversary;
 			sourceTree = "<group>";
 		};
+		CAF605A4CD0F1C20E8E13284 /* SnoodleShared */ = {
+			isa = PBXGroup;
+			children = (
+				AF3734D0B7E81E24DCDB4506 /* SendSnoodleHug.swift */,
+				6031A490A3B3A7EC1B44C4FA /* SnoodleWidgetService.swift */,
+				8FA10563FEFD3EA4C7EB7BC8 /* SnoodleWidgetStore.swift */,
+			);
+			path = SnoodleShared;
+			sourceTree = "<group>";
+		};
 		CEDA01428003F05EE3D5479C = {
 			isa = PBXGroup;
 			children = (
@@ -228,8 +330,22 @@
 				982AA94C0118914730AE1C20 /* AppTests */,
 				201192637108955A44CC20BC /* DateGameTests */,
 				3D9060ECA26F3D1548FE1390 /* Packages */,
+				CAF605A4CD0F1C20E8E13284 /* SnoodleShared */,
+				445A9454C2D0218C448BB68B /* SnoodleWidgets */,
 				4924E82592A7F37C7705E206 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		E0D5DCB0DC696E4F02E158FA /* Snoodle */ = {
+			isa = PBXGroup;
+			children = (
+				006D87CF43383CDF0C60B99D /* SnoodleApple.swift */,
+				2E6E1FB232E02AE4D4188650 /* SnoodleBridge.swift */,
+				8109C9F37A695613D48B063A /* SnoodleRoot.swift */,
+				985B2EFE8CE7220685504E77 /* SnoodleService.swift */,
+				43C7FD98DBA24FDE82C3AA12 /* SnoodleStorage.swift */,
+			);
+			path = Snoodle;
 			sourceTree = "<group>";
 		};
 		EA784BA59873E6C30FD02229 /* Sharing */ = {
@@ -260,11 +376,15 @@
 				2E866D5352DBA8592F360790 /* Sources */,
 				76078EEA285075A4B70FF4CF /* Resources */,
 				B0FA8C86BACC6F5277D863D7 /* Frameworks */,
+				DE5AA8F5E54B62498DC0B4E4 /* Embed Foundation Extensions */,
+				F456926F4EF14132111E9004 /* Prepare Snoodle */,
+				074D3C99FA071D9D36747A2C /* Bundle two-player games */,
 				6ACEA03C03524D1885C8F40E /* Verify embedded decks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				48714873E0B8914CFCC6C1AB /* PBXTargetDependency */,
 			);
 			name = CalledIt;
 			packageProductDependencies = (
@@ -292,6 +412,24 @@
 			productName = CalledItTests;
 			productReference = 92CE3AE55E29137162B00F62 /* CalledItTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A4D25486CE8C8E14CD30F1FD /* SnoodleWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EFAB6559977BDDB9D58DAF5B /* Build configuration list for PBXNativeTarget "SnoodleWidgets" */;
+			buildPhases = (
+				0D537B9CD7083B9FD72ABF70 /* Sources */,
+				BE66429846289D5E5DB614E9 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SnoodleWidgets;
+			packageProductDependencies = (
+			);
+			productName = SnoodleWidgets;
+			productReference = 9185481C8E695701286D9748 /* SnoodleWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -323,6 +461,7 @@
 			targets = (
 				3C4DB981B120F01021B60E5A /* CalledIt */,
 				7CB1099C3B523952310D36BA /* CalledItTests */,
+				A4D25486CE8C8E14CD30F1FD /* SnoodleWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -333,7 +472,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				0AEA56A94498DA5474E17DE2 /* Assets.xcassets in Resources */,
-				3CCCAD68E3BFE39ACCDE4400 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -351,9 +489,37 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BE66429846289D5E5DB614E9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A9AAE9C72A5D52A171FD67DB /* SnoodleWidgetArt.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		074D3C99FA071D9D36747A2C /* Bundle two-player games */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Bundle two-player games";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Together.html",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/QA/build-together.sh\"\n";
+		};
 		6ACEA03C03524D1885C8F40E /* Verify embedded decks */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -376,9 +542,46 @@
 			shellPath = /bin/sh;
 			shellScript = "\"$SRCROOT/QA/verify-decks.sh\" \"$TARGET_BUILD_DIR/$WRAPPER_NAME\"\n";
 		};
+		F456926F4EF14132111E9004 /* Prepare Snoodle */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/QA/configure-snoodle.mjs",
+				"$(SRCROOT)/App/PrivacyInfo.xcprivacy",
+				"$(SRCROOT)/$(SNOODLE_CAPABILITIES)",
+			);
+			name = "Prepare Snoodle";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/PrivacyInfo.xcprivacy",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Snoodle.html",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Nearby.html",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/QA/build-snoodle.sh\"\n";
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		0D537B9CD7083B9FD72ABF70 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0A95BC4A1259BE6DA4977B63 /* SendSnoodleHug.swift in Sources */,
+				06C9419DD153AFD3D46E3834 /* SnoodleWidgetService.swift in Sources */,
+				23702848EA59B244F556BF46 /* SnoodleWidgetStore.swift in Sources */,
+				C5A5E0A594C9347D69E42916 /* SnoodleWidgetView.swift in Sources */,
+				00A539B9D5725F4958F43C6A /* SnoodleWidgets.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		2E866D5352DBA8592F360790 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -388,6 +591,7 @@
 				7A21A4F930F1839AA5D68A6C /* AnniversaryOpening.swift in Sources */,
 				46EAE186300208D20539009B /* CalledItApp.swift in Sources */,
 				A1307B381533DECDB66C8631 /* Checkout.swift in Sources */,
+				F276233048A518E33C72C0B5 /* ConnectionSettings.swift in Sources */,
 				CDB664B392F0DE052D5DEFB0 /* DateShelf.swift in Sources */,
 				441059B55DD3D5B47F498488 /* Design.swift in Sources */,
 				57A64C4794CAE25E7F472469 /* Home.swift in Sources */,
@@ -403,8 +607,21 @@
 				8F65F298CAB167FEFCB07EC5 /* RecapPreview.swift in Sources */,
 				B3B2D7FE78A87993EB195C08 /* ScorecardRenderer.swift in Sources */,
 				B507628D73F75D4732BBFBC3 /* ScorecardSheet.swift in Sources */,
+				7211215837FDA25D7C77F09D /* SendSnoodleHug.swift in Sources */,
 				401D898093EB53D28EA64091 /* Settings.swift in Sources */,
+				C968DF61A734888DFB8A2B69 /* SnoodleApple.swift in Sources */,
+				148888D23E9EF78F58943A14 /* SnoodleBridge.swift in Sources */,
+				0A923DA02A6F04E3B4E9B056 /* SnoodleRoot.swift in Sources */,
+				63C8B6E1334D7EB56A294193 /* SnoodleService.swift in Sources */,
+				865F22671AD50B53EE605250 /* SnoodleStorage.swift in Sources */,
+				D9387746CF815327AA051661 /* SnoodleWidgetService.swift in Sources */,
+				067B5D331CB1B3D8D3512815 /* SnoodleWidgetStore.swift in Sources */,
 				71F5A0A13DA87B5D92A4CA05 /* StudioArt.swift in Sources */,
+				BB77BBCE34480FA83AD500E7 /* TogetherFiles.swift in Sources */,
+				26104C9156F86E264CDC47E3 /* TogetherGame.swift in Sources */,
+				7BD5407DC8CCFC2BEF17DA04 /* TogetherShelf.swift in Sources */,
+				4DE60944FC3E2517AC0DAD42 /* TogetherStorage.swift in Sources */,
+				32A1CC1E63E5F594CB1A67C3 /* TogetherView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -419,12 +636,20 @@
 				D9B9B844B52BFB28963B8590 /* PilotPurchaseTests.swift in Sources */,
 				FA1754DCCD5624593A956379 /* RecapMovieTests.swift in Sources */,
 				76B2C4D2D77FB9B483A99E13 /* ScorecardTests.swift in Sources */,
+				D3314223D2D04B0CD30D3518 /* SnoodleStorageTests.swift in Sources */,
+				E98B35363537823D1DD77D89 /* SnoodleWidgetTests.swift in Sources */,
+				EEE9BDDCCD01CA186604FDC8 /* TogetherTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		48714873E0B8914CFCC6C1AB /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A4D25486CE8C8E14CD30F1FD /* SnoodleWidgets */;
+			targetProxy = 428A9AE05986A6416706CC82 /* PBXContainerItemProxy */;
+		};
 		97A739EB5F566934826A7AC3 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 3C4DB981B120F01021B60E5A /* CalledIt */;
@@ -436,9 +661,12 @@
 		253C3A774B693BACF390EA65 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = SnoodleIcon;
+				CODE_SIGN_ENTITLEMENTS = "$(SNOODLE_CAPABILITIES)";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				INFOPLIST_KEY_CFBundleDisplayName = "Called It!";
+				INFOPLIST_FILE = Configuration/Snoodle.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Snoodle;
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Let your partner join a game on your Wi-Fi when you create an invite.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -446,8 +674,27 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = ca.calledit.pilot;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SNOODLE_BUNDLE)";
 				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		74E218D9E663613C92D5D1DF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Configuration/Local.entitlements;
+				INFOPLIST_FILE = Configuration/Widgets.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Snoodle;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SNOODLE_BUNDLE).widget";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
@@ -461,7 +708,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = ca.calledit.pilot.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SNOODLE_BUNDLE).tests";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CalledIt.app/CalledIt";
@@ -477,7 +724,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = ca.calledit.pilot.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SNOODLE_BUNDLE).tests";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CalledIt.app/CalledIt";
@@ -487,9 +734,12 @@
 		8960A6C191A5A2AB12B5838A /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = SnoodleIcon;
+				CODE_SIGN_ENTITLEMENTS = "$(SNOODLE_CAPABILITIES)";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				INFOPLIST_KEY_CFBundleDisplayName = "Called It!";
+				INFOPLIST_FILE = Configuration/Snoodle.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Snoodle;
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Let your partner join a game on your Wi-Fi when you create an invite.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -497,8 +747,27 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = ca.calledit.pilot;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SNOODLE_BUNDLE)";
 				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		898BAA506FBD5B84D5206DBF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Configuration/Local.entitlements;
+				INFOPLIST_FILE = Configuration/Widgets.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Snoodle;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SNOODLE_BUNDLE).widget";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
@@ -556,6 +825,11 @@
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
+				SNOODLE_BUNDLE = ca.calledit.pilot;
+				SNOODLE_CAPABILITIES = Configuration/Local.entitlements;
+				SNOODLE_DOMAIN = "";
+				SNOODLE_GROUP = "group.$(SNOODLE_BUNDLE).snoodle";
+				SNOODLE_REQUIRE_ONLINE = NO;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 6.0;
@@ -622,6 +896,11 @@
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
+				SNOODLE_BUNDLE = ca.calledit.pilot;
+				SNOODLE_CAPABILITIES = Configuration/Local.entitlements;
+				SNOODLE_DOMAIN = "";
+				SNOODLE_GROUP = "group.$(SNOODLE_BUNDLE).snoodle";
+				SNOODLE_REQUIRE_ONLINE = NO;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 6.0;
@@ -654,6 +933,15 @@
 			buildConfigurations = (
 				8960A6C191A5A2AB12B5838A /* Debug */,
 				253C3A774B693BACF390EA65 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EFAB6559977BDDB9D58DAF5B /* Build configuration list for PBXNativeTarget "SnoodleWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				898BAA506FBD5B84D5206DBF /* Debug */,
+				74E218D9E663613C92D5D1DF /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

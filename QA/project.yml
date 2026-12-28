@@ -11,9 +11,16 @@ targets:
     platform: iOS
     sources:
       - path: ../App
-        excludes: ["CalledItApp.swift"]
+        excludes: ["CalledItApp.swift", "Snoodle"]
       - PreviewApp.swift
       - PreviewClient.swift
+    postBuildScripts:
+      - name: Bundle two-player games
+        basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Together.html
+        script: |
+          "$SRCROOT/build-together.sh"
     dependencies:
       - package: DateGame
     settings:
@@ -24,6 +31,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TARGETED_DEVICE_FAMILY: "1"
         INFOPLIST_KEY_CFBundleDisplayName: Called It Preview
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: Let your partner join a game on your Wi-Fi when you create an invite.
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES

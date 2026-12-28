@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Called It × Candle · Two ways to spend a minute</title>
+<style>
+:root {color-scheme: light dark;--paper:#fffaf0;--ink:#302328;--pink:#ffdcd5;--plum:#62487d;--gold:#ffe5a0;--lavender:#e8e2ff;--leaf:#d4efda}
+* {box-sizing:border-box}
+body {margin:0;font:14px/1.38 var(--font-sans,system-ui,sans-serif);color:var(--foreground,CanvasText)}
+main {max-width:820px;margin:auto}
+table {width:100%;border-spacing:0 5px;table-layout:fixed;font-size:13px;line-height:1.37}
+th {text-align:left;font-weight:680}
+thead th {font-size:15px;letter-spacing:-.3px;padding:3px 11px 5px}
+thead th:first-child {width:26%;padding-left:0}
+thead th:first-child, .foot {font-weight:500;color:var(--muted-foreground,GrayText);font-size:12px;letter-spacing:0}
+tbody th {padding:6px 9px 6px 0}
+td {vertical-align:middle;padding:9px 11px;border-radius:8px;border-right:5px solid transparent;background-clip:padding-box}
+td:last-child {border-right:none}
+.ready {background-color:color-mix(in srgb,var(--success,#38b785) 14%,transparent)}
+.part {background-color:color-mix(in srgb,var(--warning,#edb24b) 15%,transparent)}
+.unknown {background-color:color-mix(in srgb,currentColor 6%,transparent)}
+.legend {display:flex;align-items:center;gap:7px 16px;flex-wrap:wrap;margin:5px 0 18px}
+.legend span {display:inline-flex;align-items:center;gap:6px}
+.legend i {display:inline-block;width:9px;height:9px;border-radius:3px}
+.legend .green {background:var(--success,#38b785)}
+.legend .amber {background:var(--warning,#edb24b)}
+.legend .grey {background:var(--muted-foreground,GrayText)}
+.example {border-radius:var(--radius,18px);background:var(--paper);color:var(--ink);padding:16px;font-family:ui-rounded,'Avenir Next',system-ui,sans-serif}
+.line {display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.eyebrow {font-size:11px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}
+.line .note {font-size:12px;color:#704f57;font-weight:580}
+.board {padding:16px;border-radius:17px;background:var(--pink);display:grid;grid-template-columns:minmax(0,1fr) minmax(142px,30%);gap:8px 12px;align-items:center}
+.board[data-step="reveal"] {background:var(--lavender)}
+.board[data-step="next"] {background:var(--leaf)}
+.status {font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
+.status:before {content:"";width:8px;height:8px;display:inline-block;border-radius:50%;background:#874535}
+h2 {font-size:clamp(21px,4vw,29px);letter-spacing:-.85px;margin:7px 0;line-height:1.13;font-weight:850;text-wrap:balance}
+h2:focus {outline:none}
+p {margin:0;text-wrap:pretty}
+#desc {font-size:14px;line-height:1.42}
+.art {display:grid;place-items:center}
+.art img {max-width:100%;height:112px;object-fit:contain;display:none}
+.board[data-step="pick"] .pick,.board[data-step="reveal"] .reveal,.board[data-step="next"] .next {display:block}
+button {color:inherit;background:transparent;border:0;cursor:pointer;font:inherit;font-weight:730}
+button:focus-visible {outline:3px solid var(--plum);outline-offset:3px}
+#buttons {display:flex;gap:8px;grid-column:1/-1;margin-top:6px}
+#buttons button {border-radius:13px;padding:12px 8px;min-height:44px;flex:1;background:white;box-shadow:0 2px 0 #43241336;font-size:14px}
+#buttons button.primary {background:var(--ink);color:white}
+#buttons button:hover {outline:2px solid var(--ink);outline-offset:-2px}
+#buttons button:active {transform:translateY(1px)}
+.under {display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:10px;color:#624a46;font-size:12px;min-height:29px}
+.under button{text-decoration:underline;text-underline-offset:3px;flex-shrink:0;padding:6px 2px}
+@media(max-width:540px) {
+ table{font-size:12px;line-height:1.34}
+ thead th{font-size:13px;padding:3px 5px}
+ tbody th {padding-right:5px}
+ td {padding:7px;border-right-width:3px}
+ thead th:first-child {width:25%}
+ .board {grid-template-columns:minmax(0,1fr) 25%;gap:6px 3px;padding:13px}
+ #buttons {flex-wrap:wrap;gap:6px}
+ #buttons button{flex-basis:100%;font-size:14px;padding:8px}
+ .art img {height:78px}
+ .board>div:first-child{display:contents}
+ .status,#desc {grid-column:1/-1}
+ h2 {grid-column:1;margin:1px 0}
+ .art {grid-column:2;grid-row:2}
+ .line .note {font-size:11px}
+ .eyebrow {letter-spacing:.75px}
+ .legend {gap:7px 10px;font-size:11px}
+ .under{font-size:11px}
+}
+</style>
+</head>
+<body>
+<main>
+<table aria-label="What a couple can do in each product">
+<thead><tr><th scope="col">Couple’s goal</th><th scope="col">Candle</th><th scope="col">Called It today</th></tr></thead>
+<tbody>
+<tr><th scope="row">Take turns hours apart</th><td class="ready">Answer now, catch up later</td><td class="part">Private turns need a live game</td></tr>
+<tr><th scope="row">Play from two cities</th><td class="ready">Pair once on iOS or Android</td><td class="part">Set up a server, then invite</td></tr>
+<tr><th scope="row">Share one phone</th><td class="unknown">Offline handoffs unverified</td><td class="ready">Pass privately or play side by side</td></tr>
+<tr><th scope="row">Play together live</th><td class="ready">Drawing, word games and touch</td><td class="ready">Tethered jumps, rescues and improv</td></tr>
+<tr><th scope="row">Look back</th><td class="ready">Photos, replies and a calendar</td><td class="part">Room prizes and local recaps</td></tr>
+</tbody></table>
+<div class="legend foot"><span><i class="green"></i>Available</span><span><i class="amber"></i>Limited or needs setup</span><span><i class="grey"></i>Unverified</span></div>
+<section class="example" aria-label="Interactive concept for a returning couple">
+<div class="line"><span class="eyebrow">Called It · Concept</span><span class="note">Try a turn as Sam</span></div>
+<div class="board" id="card" data-step="pick">
+<div aria-live="polite" aria-atomic="true">
+<div class="status" id="status"></div>
+<h2 id="title" tabindex="-1"></h2>
+<p id="desc"></p>
+</div>
+<div class="art">
+<img alt="" class="pick" src="../App/Assets.xcassets/Oops.imageset/Oops.png">
+<img alt="" class="reveal" src="../App/Assets.xcassets/HighFive.imageset/HighFive.png">
+<img alt="" class="next" src="../App/Assets.xcassets/OurPlace.imageset/OurPlace.png">
+</div>
+<div id="buttons"></div>
+</div>
+<div class="under"><p id="context"></p><button type="button" id="restart">Restart</button></div>
+</section>
+</main>
+<script>
+const el = id => document.getElementById(id)
+const lines = [
+  ['The dog needs us','Then whose dog is on my lap?', 'The impostor dog', 'Find a disguise for the dog. Alex has to guess what it’s for.'],
+  ['Early flight','Your dog’s a pilot?', 'Captain Biscuit', 'What would you pack for your dog’s first day as a pilot? Grab something nearby and make Alex guess.'],
+  ['The oven’s on','You let him cook again?', 'Chef Biscuit', 'Bring your dog’s favourite kitchen utensil. Can Alex guess what’s on the menu?']
+]
+function page(step,status,title,desc,actions,context,focus=true) {
+  el('card').dataset.step=step
+  for (const [name,value] of Object.entries({status,title,desc,context})) el(name).textContent=value
+  el('buttons').replaceChildren(...actions.map(([label,click,primary])=>{
+    const b=document.createElement('button')
+    b.textContent=label
+    b.type='button'
+    if(primary)b.className='primary'
+    b.onclick=click
+    return b
+  }))
+  if (focus) el('title').focus({preventScroll:true})
+}
+function start(focus=true) {
+  page('pick','Alex picked an excuse this morning','We’re sneaking out of a party. What’s our excuse?',
+    'Pick the same story as Alex without asking. Tap once to reveal.',
+    lines.map(x=>[x[0],()=>reveal(x)]),
+    'One round of Bad Alibi, played hours apart.',focus)
+}
+function reveal(line) {
+  page('reveal',line===lines[0]?'You matched!':'Busted!',line[1],
+    line===lines[0]?'You both chose “The dog needs us.”':'Alex chose “The dog needs us” and you chose “'+line[0]+'.”',
+    [['See tomorrow’s game',()=>day(line),true],['Try another excuse',()=>start()]],
+    'Imagine you both chose to keep the joke.')
+}
+function day(line) {
+  page('next','Tomorrow · Our Place',line[2],line[3],
+    [['Play again',()=>start(),true]],'Yesterday’s joke becomes a new round of Exhibit A.')
+}
+el('restart').onclick=()=>start()
+start(false)
+</script>
+</body>
+</html>

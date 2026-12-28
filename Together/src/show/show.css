@@ -1,0 +1,340 @@
+.date-show {
+  --ds-yellow: #ffeca9;
+  --ds-orange: #ffd38b;
+  --ds-rust: #8b291b;
+  --ds-green: #11614a;
+  --ds-gap: clamp(10px, 1.8dvh, 16px);
+  width: min(100%, 486px);
+  min-height: 100%;
+  margin: auto;
+  padding: 0 clamp(16px, 5%, 25px) 16px;
+  display: grid;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.date-show .ds-panel,
+.date-show .ds-body,
+.date-show .ds-actions {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--ds-gap);
+}
+.date-show .ds-panel { padding-top: 4px; animation: ds-deal .24s ease-out }
+.date-show .ds-body { justify-content: center; align-items: center; padding: 5px 0; flex: 1 0 auto }
+.date-show .ds-actions { gap: 9px; flex: none }
+.date-show .ds-actions:empty { display: none }
+.date-show .ds-title {
+  font: 900 clamp(1.6rem, 7.2vw, 2.12rem)/1.06 var(--round);
+  margin: 0;
+  letter-spacing: -.82px;
+  outline: none;
+  text-wrap: balance;
+}
+.date-show .ds-copy {
+  font: 510 1rem/1.38 system-ui, sans-serif;
+  margin: 0;
+  color: var(--muted);
+  text-wrap: pretty;
+  white-space: pre-line;
+  max-width: 39ch;
+}
+.date-show .ds-big {
+  font: 810 clamp(1.1rem, 5.3vw, 1.36rem)/1.22 var(--round);
+  letter-spacing: -.25px;
+  text-wrap: balance;
+  white-space: pre-line;
+}
+.date-show .ds-label { font-size: .81rem; font-weight: 790; letter-spacing: .25px; line-height: 1.25; color: var(--grape) }
+.date-show .ds-body > .ds-label { padding: 5px 10px; border-radius: 12px; background: #ebe8ff }
+.date-show .ds-icon {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.1px;
+}
+.date-show .ds-star { color: #ffc62c; stroke: var(--ink); stroke-width: 1.8px }
+.date-show .ds-heart { color: #ff755e; stroke: var(--ink); stroke-width: 1.8px }
+.date-show .ds-moon { color: #9383e3; stroke: var(--ink); stroke-width: 1.8px }
+.date-show .ds-bar,
+.date-show .ds-score,
+.date-show .ds-stars,
+.date-show .ds-id,
+.date-show .ds-order,
+.date-show .ds-badge,
+.date-show .ds-on-deck,
+.date-show .ds-person {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+.date-show .ds-bar, .date-show .ds-id, .date-show .ds-order { justify-content: space-between; width: 100% }
+.date-show .ds-bar { min-height: 44px; border-bottom: 1px dashed #29232336 }
+.date-show .ds-bar .ds-link { min-width: 54px; width: auto; padding: 0 4px; text-decoration: underline; text-underline-offset: 3px }
+.date-show .ds-score .ds-label { color: var(--muted); text-align: left }
+.date-show .ds-stars {
+  background: var(--ds-yellow);
+  padding: 5px 11px 5px 7px;
+  gap: 5px;
+  border-radius: 100px;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.date-show .ds-p0 { --ds-accent: var(--grape); --ds-tint: var(--lilac); --ds-wash: #efedff }
+.date-show .ds-p1 { --ds-accent: var(--ds-rust); --ds-tint: var(--ds-orange); --ds-wash: #fff0d5 }
+.date-show .ds-person {
+  border-radius: 22px;
+  padding: 3px 13px 3px 6px;
+  color: var(--ds-accent);
+  background: var(--ds-tint);
+  font-size: .92rem;
+  font-weight: 800;
+  line-height: 1.15;
+  max-width: 100%;
+}
+.date-show .ds-face { flex: none; width: 35px; height: 30px; object-fit: contain }
+.date-show .ds-status { color: var(--muted); font: 600 .8rem/1.2 system-ui, sans-serif; text-align: right; max-width: 48% }
+.date-show .ds-art { position: relative; display: grid; width: 100%; justify-items: center; align-items: center }
+.date-show .ds-hero { height: clamp(134px, 24dvh, 210px) }
+.date-show .ds-spot { height: clamp(95px, 17dvh, 165px) }
+.date-show .ds-tiny { height: clamp(64px, 11dvh, 110px) }
+.date-show .ds-character, .date-show .ds-twinkle { position: absolute; height: 100%; width: 100%; object-fit: contain }
+.date-show .ds-character { max-width: 71%; animation: ds-bob 3.1s ease-in-out infinite; transform-origin: 50% 92% }
+.date-show .ds-twinkle { max-width: 374px; animation: ds-glow 2.5s ease-in-out infinite }
+.date-show .ds-btn, .date-show .ds-choice, .date-show .ds-token {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 30px;
+  width: 100%;
+  min-height: 54px;
+  padding: 13px 18px;
+  font: 780 1.04rem/1.18 var(--round);
+  transition: transform .12s ease-out, background .17s;
+  overflow-wrap: anywhere;
+}
+.date-show button:active:not(:disabled) { transform: scale(.977) }
+.date-show .ds-primary { color: var(--paper); background: var(--ink) }
+.date-show .ds-primary:disabled { background: #e4e0db; color: #716b65; opacity: 1 }
+.date-show .ds-secondary { box-shadow: inset 0 0 0 1.5px #29232369 }
+.date-show .ds-link { min-height: 44px; padding: 6px; font-size: .95rem; color: var(--grape) }
+.date-show .ds-bill, .date-show .ds-receipt, .date-show .ds-choices, .date-show .ds-ballot,
+.date-show .ds-roster { display: grid; width: 100%; gap: 10px }
+.date-show .ds-bill, .date-show .ds-receipt { border-block: 1.5px dashed #29232344; gap: 0; padding: 6px 0 }
+.date-show .ds-bill-row { display: flex; align-items: center; gap: 13px; padding: 7px 2px; text-align: left }
+.date-show .ds-bill-text { display: grid; gap: 1px }
+.date-show .ds-bill-text strong { font-size: 1.06rem; font-weight: 820; letter-spacing: -.3px }
+.date-show .ds-bill-text span { font: 500 .88rem/1.28 system-ui, sans-serif; color: var(--muted) }
+.date-show .ds-index {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 47% 53% 46% 54%;
+  display: grid;
+  place-items: center;
+  background: var(--lilac);
+  border: 1.7px solid;
+  font: 900 1.2rem/1 var(--round);
+  transform: rotate(-6deg);
+}
+.date-show .ds-bill-row:nth-child(2) .ds-index { background: var(--ds-orange); transform: rotate(8deg) }
+.date-show .ds-bill-row:nth-child(3) .ds-index { background: var(--mint) }
+.date-show .ds-ticket {
+  position: relative;
+  background: #fff3c7;
+  display: flex;
+  flex-direction: column;
+  width: calc(100% - 4px);
+  align-items: center;
+  padding: 23px 16px 17px;
+  margin-top: 8px;
+  gap: 10px;
+  box-shadow: 0 3px 1px #57301316, inset 0 0 0 1px #8b5b0d18;
+  border-radius: 5px 8px 6px 4px;
+  transform: rotate(-.55deg);
+}
+.date-show .ds-ticket::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  width: 74px;
+  height: 18px;
+  background: repeating-linear-gradient(120deg, #b6aaffcc 0 5px,#d0caffe6 5px 10px);
+  clip-path: polygon(3% 0, 100% 0, 97% 20%, 100% 40%, 97% 60%, 100% 80%, 98% 100%, 0 100%, 3% 72%, 0 51%, 3% 29%, 0 14%);
+  transform: rotate(-4deg);
+}
+.date-show .ds-ticket .ds-label, .date-show .ds-ticket .ds-copy { color: #623413 }
+.date-show .ds-ticket .ds-link { padding-block: 0 }
+.date-show .ds-stamp {
+  position: relative;
+  border: 2.5px solid;
+  color: var(--ds-green);
+  background: #edfff3;
+  font-size: .91rem;
+  line-height: 1;
+  font-weight: 920;
+  padding: 8px 13px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  border-radius: 8px 5px 7px 4px;
+  transform: rotate(-4deg);
+  animation: ds-stamp .39s cubic-bezier(.4,.21,.32,1.2) both;
+}
+.date-show .ds-stamp::before { content: ""; position: absolute; inset: 2px; border: 1px solid; opacity: .38; border-radius: 4px }
+.date-show .ds-quiet { color: var(--ds-rust); background: var(--peach) }
+.date-show .ds-choice {
+  padding: 10px 13px;
+  background: var(--paper);
+  border: 1.5px solid #29232345;
+  border-radius: 18px;
+  min-height: 59px;
+  text-align: left;
+  font-size: 1rem;
+  line-height: 1.23;
+  font-weight: 720;
+}
+.date-show .ds-option { flex: 1 }
+.date-show .ds-letter { font-size: .83rem; font-weight: 880; color: var(--muted); width: 24px; text-align: center }
+.date-show .ds-choice .ds-check { visibility: hidden; color: var(--grape) }
+.date-show .ds-choice[aria-pressed=true] {
+  background: #ebe8ff;
+  border-color: var(--grape);
+  color: var(--grape);
+  box-shadow: 0 2px 0 var(--grape);
+}
+.date-show .ds-choice[aria-pressed=true] .ds-check { visibility: visible }
+.date-show .ds-choice[aria-pressed=true] .ds-letter { color: var(--grape) }
+.date-show .ds-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; width: 100%; padding: 3px 1px }
+.date-show .ds-slip, .date-show .ds-proof {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  background: var(--ds-wash);
+  border-radius: 16px;
+  box-shadow: 0 2px 1px #37237810;
+  width: 100%;
+}
+.date-show .ds-slip { transform: rotate(-2deg); padding: 10px 8px 17px; animation: ds-flip .36s ease-out }
+.date-show .ds-slip + .ds-slip { transform: rotate(2deg); animation-delay: .09s; animation-fill-mode: backwards }
+.date-show .ds-slip .ds-person { font-size: .82rem; gap: 3px; padding: 4px 6px }
+.date-show .ds-slip .ds-face { height: 23px; width: 27px }
+.date-show .ds-slip .ds-big { font-size: 1.08rem; margin: auto 0 }
+.date-show .ds-proof { text-align: left; gap: 7px }
+.date-show .ds-proof .ds-big { font-size: 1.13rem; text-wrap: pretty }
+.date-show .ds-proof .ds-label { color: var(--ds-accent) }
+.date-show .ds-proof .ds-copy { font-size: .93rem }
+.date-show .ds-words { display: flex; gap: 7px }
+.date-show .ds-word {
+  display: grid; place-items: center;
+  width: clamp(36px, 11vw, 50px);
+  height: 47px;
+  background: var(--ds-yellow);
+  color: var(--ds-rust);
+  font: 850 1.3rem/1 var(--round);
+  border-radius: 8px;
+  border-bottom: 3px solid var(--ds-orange);
+  transform: rotate(-3deg);
+}
+.date-show .ds-word:nth-child(even) { transform: rotate(4deg) }
+.date-show .ds-reminder summary { font-size: .93rem; font-weight: 740; padding: 12px; color: var(--grape); cursor: pointer }
+.date-show .ds-badge { font-size: .86rem; font-weight: 820; gap: 4px }
+.date-show .ds-badge .ds-icon { width: 18px; height: 18px }
+.date-show .ds-board {
+  width: 100%;
+  color: #fffdf2;
+  background: #26433b;
+  border: 3px solid #5a3925;
+  box-shadow: 0 0 0 2px #c58350, inset 0 0 0 1.5px #b68053;
+  border-radius: 12px;
+  padding: 9px 14px 11px;
+  font-size: .95rem;
+}
+.date-show .ds-code { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 3px 0; text-align: left }
+.date-show .ds-code strong:last-child { text-align: right }
+.date-show .ds-board .ds-code strong { color: var(--ds-yellow) }
+.date-show .ds-rules, .date-show .ds-sides { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 5px }
+.date-show .ds-rules { border-top: 1px dashed #fff7; padding-top: 8px; margin-top: 6px }
+.date-show .ds-rule { font-size: .88rem }
+.date-show .ds-rule .ds-badge { font-size: .79rem; color: #ffeeb9; margin-bottom: 2px }
+.date-show .ds-sides .ds-choice { flex-direction: column; padding: 10px 4px; gap: 5px }
+.date-show .ds-sides .ds-icon { width: 34px; height: 34px; stroke-width: 1.4px }
+.date-show .ds-sides .ds-check, .date-show .ds-grid .ds-check, .date-show .ds-grid .ds-letter { display: none }
+.date-show .ds-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px }
+.date-show .ds-grid .ds-choice { text-align: center; font-size: .96rem; padding: 7px; min-height: 58px; text-wrap: balance }
+.date-show .ds-task-kitchen, .date-show .ds-task-kitchen .ds-body, .date-show .ds-task-vote .ds-body { gap: 10px }
+.date-show .ds-task-kitchen .ds-copy { font-size: .94rem }
+.date-show .ds-green { color: var(--ds-green) }
+.date-show .ds-red { color: var(--ds-rust) }
+.date-show .ds-purse, .date-show .ds-coins { display: flex; align-items: center; justify-content: center; gap: 10px }
+.date-show .ds-coins { gap: 5px }
+.date-show .ds-coin {
+  width: 28px;
+  height: 28px;
+  background: var(--ds-yellow);
+  border: 1.5px solid var(--ink);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: 0 2px 0 #d19b38;
+  transition: opacity .13s, transform .16s;
+}
+.date-show .ds-coin .ds-icon { width: 16px; height: 16px }
+.date-show .ds-spent { opacity: .23; transform: scale(.8) }
+.date-show .ds-ballot { gap: 6px; padding-top: 5px }
+.date-show .ds-ballot-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 44px 25px 44px;
+  align-items: center;
+  border: 1.5px solid #29232329;
+  border-radius: 17px;
+  padding: 7px 6px 7px 12px;
+}
+.date-show .ds-ballot-row > span { font: 740 .96rem/1.24 var(--round); text-align: left; padding-right: 6px }
+.date-show .ds-backed { background: #fff4d3; border-color: #bf842c }
+.date-show .ds-token { min-height: 44px; padding: 0; background: #2923230e }
+.date-show .ds-token:last-child { background: var(--ink); color: var(--paper) }
+.date-show .ds-amount { font: 880 1.05rem/1 var(--round); font-variant-numeric: tabular-nums }
+/* A quick second tap on Lock must not land on the next person's Open button. */
+@keyframes ds-deal {
+  from { opacity: 0; transform: translateY(5px) }
+  0%, 99% { pointer-events: none }
+  to { pointer-events: auto }
+}
+@keyframes ds-flip { from { opacity: 0; transform: perspective(300px) rotateY(70deg) } }
+@keyframes ds-stamp { from { opacity: 0; transform: scale(1.5) rotate(-13deg) } 75% { transform: scale(.93) rotate(-4deg) } }
+@keyframes ds-bob { 50% { transform: translateY(-3%) rotate(1.3deg) } }
+@keyframes ds-glow { 50% { transform: scale(.96); opacity: .76 } }
+@media (max-height: 730px), (max-width: 349px) {
+  .date-show { --ds-gap: 9px; padding: 0 14px 10px }
+  .date-show .ds-panel { padding-top: 0 }
+  .date-show .ds-title { font-size: 1.55rem }
+  .date-show .ds-copy { font-size: .93rem; line-height: 1.31 }
+  .date-show .ds-body { padding-block: 1px }
+  .date-show .ds-hero { height: clamp(96px, 20dvh, 144px) }
+  .date-show .ds-spot { height: clamp(72px, 14dvh, 100px) }
+  .date-show .ds-tiny { height: 66px }
+  .date-show .ds-btn:not(.ds-link) { min-height: 48px; padding: 10px 14px }
+  .date-show .ds-choice { min-height: 52px; font-size: .95rem; gap: 6px; padding: 8px 9px }
+  .date-show .ds-ticket { padding: 17px 12px 12px }
+  .date-show .ds-bill-row { padding: 5px 2px }
+  .date-show .ds-bill-text span { font-size: .82rem }
+  .date-show .ds-task-kitchen .ds-body, .date-show .ds-task-vote .ds-body { gap: 7px }
+  .date-show .ds-ballot-row { padding: 4px 4px 4px 10px }
+  .date-show .ds-ballot-row > span { font-size: .91rem }
+  .date-show .ds-board { padding: 8px 11px }
+  .date-show .ds-code { padding-block: 2px }
+  .date-show .ds-actions { gap: 6px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .date-show *, .date-show *::before, .date-show *::after { animation: none; transition: none }
+}

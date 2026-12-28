@@ -66,6 +66,22 @@ struct RootView: View {
             .sheet(isPresented: $pilot.showingRules) {
                 RulesScreen().theme()
             }
+            .fullScreenCover(item: $pilot.together) { launch in
+                if launch.date?.id.isPack == true && !pilot.store.hasAccess(to: .dates) {
+                    Screen {
+                        Spacer()
+                        Text("This date needs the pack").titleStyle()
+                        ActionButton("Back to dates") {
+                            pilot.together = nil
+                            pilot.page = .home
+                        }
+                        Spacer()
+                    }
+                    .theme()
+                } else {
+                    TogetherView(launch: launch)
+                }
+            }
             .fullScreenCover(isPresented: $pilot.showingRecap) {
                 RecapExperiment(session: pilot.recap).environment(pilot)
             }

@@ -1,0 +1,122 @@
+.sn-dates {
+  min-height:100%; margin:auto; max-width:480px; display:grid; grid-template-columns:minmax(0,1fr);
+  color:var(--sn-ink); background:white; text-align:center; overflow-wrap:anywhere; container-type:inline-size;
+}
+.sn-dates :is(h1,h2,p) {margin:0;text-wrap:balance}
+.sn-dates h1,.sn-dates h2 {font:var(--sn-font-title);font-size:1.94rem;letter-spacing:-.04rem}
+.sn-dates h2 {font-size:2rem}
+.sn-dates svg {pointer-events:none;display:block;flex:none;max-width:100%}
+.sn-dates button {min-height:44px;font-weight:900}
+.sn-dates .primary {
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;min-height:50px;padding:10px 12px;background:var(--sn-strong-action);border-radius:15px;
+  box-shadow:0 5px var(--sn-strong-lip);font:var(--sn-font-action);color:white;letter-spacing:var(--sn-tracking-action);text-transform:uppercase;
+}
+.sn-dates .primary svg {width:24px}
+.sn-dates .primary:enabled:active,.sn-dates button.slip:active,.sn-dates button.slot:active {box-shadow:none;transform:translateY(4px)}
+.sn-dates .caption,.sn-dates .meta,.sn-dates .sun {font:var(--sn-font-caption);color:var(--sn-strong-caption);letter-spacing:.05rem;text-transform:uppercase}
+.sn-dates :is(.picking,.result,.letter,.planning,.collection) {display:flex;flex-direction:column;min-width:0}
+.sn-dates :is(.picking,.result,.planning,.collection) {padding:10px 21px max(18px,var(--sab,0px))}
+.sn-dates header,.sn-dates .picking header div,.sn-dates footer,.sn-dates :is(.previous,.privacy,.saved,.jar-link) {
+  display:flex;align-items:center;justify-content:space-between;gap:7px
+}
+.sn-dates header {min-height:50px}
+.sn-dates .picking header svg {width:41px}
+.sn-dates .count {flex:none;font-size:1.0625rem;font-weight:920;color:var(--sn-strong-caption);background:var(--sn-surface);padding:6px 11px;border-radius:14px}
+.sn-dates .meter {display:flex;gap:7px;margin:10px 0 18px}
+.sn-dates .meter span {height:10px;border-radius:12px;flex:1;background:#e9edf2}
+.sn-dates .meter .current {background:#b09bf9}
+.sn-dates .meter .filled {background:#5ac880}
+.sn-dates .ticket {overflow:hidden;border-radius:26px;border:2px solid #e7e8ef;box-shadow:0 4px #e7e8ef;margin-bottom:25px}
+.sn-dates .art {width:100%;background:#f0efff}
+.sn-dates .art svg,.sn-dates .poster svg {width:100%}
+.sn-dates .copy {padding:clamp(17px,2.6dvh,25px) 17px;min-height:clamp(156px,21.8dvh,190px)}
+.sn-dates .meta {margin-bottom:8px;letter-spacing:.025rem}
+.sn-dates :is(.copy,.end,.plan-body) p {font:var(--sn-font-body);color:#58677e;margin:10px auto 0;line-height:1.35}
+.sn-dates .actions {display:grid;grid-template-columns:2fr 3fr;gap:13px;margin-top:auto}
+.sn-dates .actions .primary {min-height:55px}
+.sn-dates .actions .primary:first-child {background:white;border:2px solid #e2e6ec;box-shadow:0 4px #dbe0e8;color:#58677e}
+.sn-dates .actions .primary:first-child:active {box-shadow:none}
+.sn-dates .actions .primary[aria-pressed=true] {outline:3px solid #a68eff;outline-offset:4px}
+.sn-dates footer {margin-top:15px;flex-wrap:wrap;justify-content:space-evenly}
+.sn-dates .privacy,.sn-dates .previous,.sn-dates .saved,.sn-dates footer .minor {
+  min-height:44px;justify-content:center;font:var(--sn-font-detail);color:#5c6980;gap:5px
+}
+.sn-dates .privacy svg {width:18px}
+.sn-dates .previous svg {width:20px}
+.sn-dates .saved svg {width:32px}
+.sn-dates .saved.incoming {background:white;box-shadow:inset 0 0 0 2px var(--sn-edge);padding:2px 10px;border-radius:16px}
+.sn-dates .previous,.sn-dates .saved,.sn-dates .minor,.sn-dates footer .minor {color:var(--sn-strong-caption);font-weight:900}
+.sn-dates .minor {display:block;margin:13px auto 0}
+.sn-dates footer .minor,.sn-dates .minor+.minor {margin:0}
+.sn-dates .minor.muted {color:#5c6980;font-size:.94rem}
+.sn-dates .result {padding-top:16px;background:#f1eaff}
+.sn-dates .result h1 {font-size:2.3rem;margin:5px 0 16px}
+.sn-dates .result .ticket {background:white;border-color:white;box-shadow:0 5px #e2d7f8;margin-bottom:8px}
+.sn-dates .result .copy {min-height:135px;padding:18px 13px;border-top:3px dashed #ddcff7}
+.sn-dates .result h2 {font-size:1.81rem}
+.sn-dates .result .copy p {font-size:1rem;max-width:295px;margin-top:8px}
+.sn-dates .paging {display:flex;align-items:center;justify-content:center;gap:15px;min-height:57px;color:#6944ab;margin:2px 0 13px}
+.sn-dates .paging b {font-weight:900}
+.sn-dates .paging .arrow {flex:none;display:grid;place-items:center;border-radius:50%;width:44px;height:44px;background:white;box-shadow:0 3px #ddcff7}
+.sn-dates .paging svg {width:24px}
+.sn-dates .result>.primary {margin-top:auto}
+.sn-dates .letter {background:var(--sn-wall);padding-top:clamp(25px,6dvh,65px)}
+.sn-dates .sun {color:#a04319;letter-spacing:.06rem}
+.sn-dates .letter h1 {margin:8px 16px 5px;font-size:2.15rem}
+.sn-dates .letter>svg {width:100%}
+.sn-dates .end,.sn-dates .plan-body {flex:1;background:white;padding:28px 21px max(28px,var(--sab,0px));border-radius:31px 31px 0 0}
+.sn-dates .end {position:relative;margin-top:-12%}
+.sn-dates .end p {max-width:310px;margin-bottom:26px}
+.sn-dates .end .saved {margin:10px auto 0}
+.sn-dates .collection {padding:0 21px max(25px,var(--sab,0px))}
+.sn-dates .jar-hero {margin:0 -21px 24px;padding:25px 0 31px;border-radius:0 0 33px 33px;background:#f1eaff}
+.sn-dates .jar-hero svg {width:110px;margin:0 auto 9px}
+.sn-dates .jar-hero p {margin-top:8px;color:#6645a1}
+.sn-dates .slips {margin-bottom:18px}
+.sn-dates .slip {width:100%;border:2px solid var(--sn-line);box-shadow:0 3px var(--sn-line);border-radius:18px;display:flex;align-items:center;justify-content:space-between;gap:13px;margin-bottom:14px;padding:10px}
+.sn-dates .slip>svg:first-child {width:25%;border-radius:11px}
+.sn-dates .slip>svg:last-child {width:23px;color:#737d91}
+.sn-dates .slip span {flex:1;font:var(--sn-font-row);text-align:left}
+.sn-dates .slip small {color:#5c6980;display:block;font:var(--sn-font-detail);margin-top:5px}
+.sn-dates .collection .primary {margin-top:auto}
+.sn-dates .planning {padding-bottom:0;background:var(--sn-surface)}
+.sn-dates .planning h1 {font:var(--sn-font-body);font-weight:920;text-align:right}
+.sn-dates .jar-link {color:var(--sn-strong-caption);font-size:1rem;gap:3px;flex:none}
+.sn-dates .jar-link svg {width:22px}
+.sn-dates .poster {border-radius:26px;overflow:hidden;margin:10px auto 22px;width:100%}
+.sn-dates .plan-body {margin:0 -21px}
+.sn-dates .plan-body .caption {margin-bottom:10px}
+.sn-dates .plan-body h2 {font-size:1.85rem}
+.sn-dates .plan-body p {max-width:320px;margin-bottom:24px}
+.sn-dates .plan-body .primary svg {width:19px;filter:brightness(0) invert(1)}
+.sn-dates .choosing .poster {width:min(100%,32dvh);margin:4px auto 16px}
+.sn-dates .choosing .plan-body {padding-top:20px}
+.sn-dates .choosing .plan-body p {margin:8px auto 17px}
+.sn-dates .slots {display:flex;gap:8px;margin:0 0 17px}
+.sn-dates .slot {flex:1;border:2px solid #e0e4ef;border-radius:13px;box-shadow:0 3px #e0e4ef;min-height:58px;font-size:1rem;padding:6px 2px}
+.sn-dates .slot span {display:block;font:var(--sn-font-detail);font-size:.8rem;margin-bottom:2px}
+.sn-dates .slot[aria-pressed=true] {border-color:#9269ec;box-shadow:0 3px #9269ec;background:#f3edff;color:#5e3cb0}
+.sn-dates label {display:block;margin:0 auto 19px;font:var(--sn-font-detail);text-align:left;color:#5c6980}
+.sn-dates input {
+  display:block;width:100%;min-width:0;min-height:50px;appearance:none;margin:6px 0 0;padding:8px 11px;
+  border-radius:14px;background:white;border:2px solid #e0e4ef;color:var(--sn-ink);font:var(--sn-font-body)
+}
+.sn-dates .plan-body p.change {font-size:.94rem;color:var(--sn-strong-caption)}
+@container (max-width:359px) {
+  .sn-dates :is(.result,.picking) {padding-inline:14px}
+  .sn-dates :is(.result,.picking) h1 {font-size:1.7rem}
+  .sn-dates .copy {padding:16px 11px}
+  .sn-dates h2 {font-size:1.75rem}
+  .sn-dates .picking header svg {width:32px}
+  .sn-dates .slots {gap:5px}
+  .sn-dates .slot span {font-size:.75rem}
+  .sn-dates footer {gap:3px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .sn-dates .ticket {animation:sn-date-card .23s ease-out}
+  .sn-dates .result h1 {animation:sn-date-cheer .32s ease-out}
+  .sn-dates .primary {transition:transform .1s,box-shadow .1s}
+}
+@keyframes sn-date-card {from{transform:translateY(6px);opacity:.5}}
+@keyframes sn-date-cheer {0%{transform:scale(.91)}60%{transform:scale(1.06)}}

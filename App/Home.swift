@@ -53,32 +53,40 @@ struct Home: View {
                         }
                     }
                     Spacer(minLength: compact ? 16 : 24)
-                    VStack(spacing: compact ? 18 : 25) {
-                        ForEach(pilot.decks) { deck in
-                            Button {
-                                if pilot.hasUnfinishedGame {
-                                    pilot.selection = deck.id
-                                    replacing = true
-                                } else {
-                                    pilot.setUp(deck.id)
+                    GameSections(selection: $pilot.collection)
+                        .padding(.bottom, 14)
+                    if pilot.collection == .classics {
+                        VStack(spacing: compact ? 18 : 25) {
+                            ForEach(pilot.decks) { deck in
+                                Button {
+                                    if pilot.hasUnfinishedGame {
+                                        pilot.selection = deck.id
+                                        replacing = true
+                                    } else {
+                                        pilot.setUp(deck.id)
+                                    }
+                                } label: {
+                                    GameCover(deck: deck, width: width, height: height)
+                                        .accessibilityElement(children: .ignore)
+                                        .accessibilityLabel("\(deck.title), Play now")
                                 }
-                            } label: {
-                                GameCover(deck: deck, width: width, height: height)
-                                    .accessibilityElement(children: .ignore)
-                                    .accessibilityLabel("\(deck.title), Play now")
+                                .accessibilityLabel(
+                                    "\(deck.title), Play now. \(deck.minutes) minutes, \(deck.coverLocation). \(deck.cost)"
+                                )
                             }
-                            .accessibilityLabel(
-                                "\(deck.title), Play now. \(deck.minutes) minutes, \(deck.coverLocation). \(deck.cost)"
-                            )
+                        }
+                        Spacer(minLength: compact ? 12 : 18)
+                        PackLink()
+                    } else {
+                        TogetherShelf(collection: pilot.collection, width: width) { game in
+                            pilot.together = TogetherLaunch(game)
                         }
                     }
-                    Spacer(minLength: compact ? 12 : 18)
-                    PackLink()
                 }
                 .padding(.top, compact ? 8 : 19)
                 .padding(.bottom, compact ? 12 : 21)
                 .frame(width: width)
-                .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+                .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .top)
             }
             .scrollBounceBehavior(.basedOnSize)
             .background(Color.paper.ignoresSafeArea())
@@ -107,7 +115,7 @@ struct Home: View {
                 .accessibilityLabel("How to play")
                 IconButton("Settings", "gearshape") { pilot.showingSettings = true }
             }
-            Text("Take turns guessing each other’s picks.")
+            Text("Play together on one phone or two.")
                 .font(.system(.body, weight: .medium))
                 .fixedSize(horizontal: false, vertical: true)
         }

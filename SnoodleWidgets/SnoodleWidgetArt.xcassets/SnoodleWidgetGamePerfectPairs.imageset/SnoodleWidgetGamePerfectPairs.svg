@@ -1,0 +1,27 @@
+<svg width="88" height="88" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(44 44) rotate(0) scale(0.88)">
+    <g transform="translate(-9 1) rotate(-17) scale(1)">
+      <rect x="-21" y="-29" width="42" height="58" rx="6" fill="#8362da"/>
+      <rect x="-21" y="-32" width="42" height="58" rx="6" fill="#fff"/>
+      <rect x="-18" y="-29" width="36" height="52" rx="5" fill="#a58bff"/>
+      <g transform="translate(0 -1) rotate(0) scale(0.83)">
+        <path d="M-3-15Q0-21 3-15L7-7L16-6Q21-5 17-1L11 5L13 14Q14 19 9 17L0 12L-9 17Q-14 19-13 14L-11 5L-17-1Q-21-5-16-6L-7-7Z" fill="#ffc52e"/>
+      </g>
+    </g>
+    <g transform="translate(10 6) rotate(13) scale(1)">
+      <rect x="-21" y="-29" width="42" height="58" rx="6" fill="#6796ce"/>
+      <rect x="-21" y="-32" width="42" height="58" rx="6" fill="#fff"/>
+      <rect x="-18" y="-29" width="36" height="52" rx="5" fill="#76c8ff"/>
+      <g transform="translate(0 -2) rotate(0) scale(0.78)">
+        <g transform="translate(0 2)">
+          <path d="M0-7C-7-17-22-10-18 2C-16 8-6 15-2 18Q0 19 2 18C10 12 21 5 18-4C16-13 5-15 0-7Z" fill="#d9285a"/>
+        </g>
+        <g>
+          <path d="M0-7C-7-17-22-10-18 2C-16 8-6 15-2 18Q0 19 2 18C10 12 21 5 18-4C16-13 5-15 0-7Z" fill="#ff546c"/>
+        </g>
+        <path d="M-17 2Q-9 16 9 9Q5 13 0 17Q-9 11-17 2" fill="#ed355d"/>
+        <path d="M-13-3Q-11-8-7-7" fill="none" stroke="#ffbdbe" stroke-width="3.7"/>
+      </g>
+    </g>
+  </g>
+</svg>

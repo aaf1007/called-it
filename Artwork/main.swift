@@ -25,6 +25,15 @@ func draw(
     try! image.export(output.appending(path: file), texture: texture, opaque: icon)
 }
 
+draw("OurPlace", 332, 224) { $0.ourPlace() }
+draw("Skyward", 320, 224) { $0.skyward() }
+draw("Picnic", 320, 224) { $0.picnic() }
+draw("Fireflies", 310, 224) { $0.fireflies() }
+draw("MovieNight", 310, 224) { $0.movieNight() }
+draw("SillyFive", 320, 224) { $0.sillyFive() }
+
+if CommandLine.arguments.contains("--together") { exit(EXIT_SUCCESS) }
+
 draw("Dog", 142, 106, scale: 4) { p in
     p.place(71, 60, turn: -5) { p.face(.dog) }
 }
