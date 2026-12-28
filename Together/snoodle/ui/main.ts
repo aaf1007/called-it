@@ -234,12 +234,21 @@ async function follow() {
   }
   const key=keyFromLink(href,device.origin)
   // The shared-phone apartment stays saved. "Resume on one phone" returns to it.
-  if(session.local)await session.exit()
+  if(session.local) {
+    // Save the incoming key with the mode switch, before checking the online
+    // account. A failed sync or a restart must not discard the invitation.
+    device.data.key=key
+    await session.exit()
+  }
   if(session.active && !session.status) {
     try {await session.refresh()}
-    catch(error){if(!(error instanceof SignInNeeded))throw error}
+    catch(error){
+      if(error instanceof Offline && !lastLink)lastLink=href
+      if(!(error instanceof SignInNeeded))throw error
+    }
   }
-  check(!session.home && !session.status?.invitation,"You already have an apartment or an invitation in progress.")
+  check(!session.home,"You already have an apartment. Check who sent you this link.")
+  check(session.status?.invitation?.key!==key,"This is the spare key you created.")
   device.data.key=key
   await device.save()
   pages.update(true)

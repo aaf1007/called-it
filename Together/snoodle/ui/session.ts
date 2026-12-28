@@ -272,6 +272,7 @@ export class Session {
       this.screen = undefined
       this.ink.clear()
       if (error instanceof SignInNeeded) {
+        if(this.storage.data.key)error.message="This phone was signed out. Open the invitation again to continue."
         this.clearAccount()
         this.problem = error
         void this.storage.save().catch(this.onWarning)

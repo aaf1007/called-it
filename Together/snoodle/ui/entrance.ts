@@ -99,7 +99,12 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
     if (stage === "sign" || stage === "code") return sign()
     if (stage === "access") return access(d)
     if (stage === "sent" && session.status?.invitation) {
-      return keyPage(session.status.invitation,device.origin,device.native,device.preview)+secondary("account","Account")+secondary("logout","Sign out")
+      const own=session.status.invitation
+      const waiting=data.key && data.key!==own.key ?
+        '<aside class="sn-paper" role="status"><b>Another spare key is waiting</b><p>'+
+        (own.side==="owner"?"Cancel your invitation":"Withdraw your request")+
+        ' to review it. You’ll choose whether to join.</p>'+secondary("dismissKey","Forget the other key")+"</aside>" : ""
+      return waiting+keyPage(own,device.origin,device.native,device.preview)+secondary("account","Account")+secondary("logout","Sign out")
     }
     if (canRenew() && !incoming) return title("Your spare key is closed",
       "Your welcome is still here. Choose how your partner can join and share a fresh link.")+
@@ -109,8 +114,19 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
   }
   function draw() {
     if (disposed) return
+    if (data.key && data.key===session.status?.invitation?.key) {
+      delete data.key
+      delete data.guestName
+      save()
+    }
     if (session.status?.invitation && stage !== "logout") stage = "sent"
-    else if (stage === "sent") stage = "closed"
+    else if (stage === "sent") {
+      stage = data.key ? "paste" : "closed"
+      if(data.key) {
+        checkKey=data.key
+        void look(data.key,true).catch(ui.warning)
+      }
+    }
     if (stage === "hello") inner.innerHTML = hello()
     else if (isMove(stage)) inner.innerHTML = movePage(stage,d,local)
     else {
@@ -192,14 +208,19 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
         await device.save()
         return look(data.key,true)
       case "restore": return login("restore")
-      case "request":
+      case "request": {
         data.guestName = nickname(data.guestName)
         if (!device.signed) return login("join")
         check(data.key && incoming)
-        await session.command({type:"request",name:data.guestName,key:data.key})
-        delete data.key
-        save()
+        const key=data.key
+        await session.command({type:"request",name:data.guestName,key})
+        if(data.key===key) {
+          delete data.key
+          save()
+          if(session.status?.invitation)draw()
+        }
         return
+      }
       case "ask": case "instant": d.access = id;save();return draw()
       case "create":
         if (!device.signed) return login("create")
@@ -207,9 +228,16 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
       case "cancel": case "withdraw": case "approve": case "confirm":
         check(invite)
         await session.command({type:id,id:invite.id,knock:invite.knock})
+        if (data.key && !session.status?.invitation) return
         if (id === "cancel") go(invite.side === "owner" && d.name ? "access" : "hello")
         if (id === "withdraw") go("hello")
         return
+      case "dismissKey":
+        delete data.key
+        delete data.guestName
+        incoming=undefined
+        save()
+        return draw()
       case "share": case "copy":
         check(invite?.key)
         await device.share(invite.key,id === "copy")
