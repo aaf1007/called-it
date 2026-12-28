@@ -1,0 +1,225 @@
+.sn .daily-games .beachPicture,
+.sn .daily-games .night {
+  position: relative;
+}
+.sn .daily-games :is(.beachPicture, .night, .park, .starTile) svg {
+  width: 100%;
+}
+.sn .daily-games .beach .tabletop {
+  margin-top: -4cqw;
+}
+.sn .daily-games .hit {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+.sn .daily-games .hit:focus-visible {
+  outline-color: #252446;
+}
+.sn .daily-games .stargrid {
+  position: absolute;
+  top: 6.3%;
+  left: 12.3%;
+  width: 75.4%;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 1.9%;
+}
+.sn .daily-games .startStar,
+.sn .daily-games .endStar {
+  position: absolute;
+  top: 12%;
+  width: 10.75%;
+  left: 1.28%;
+}
+.sn .daily-games .endStar {
+  left: auto;
+  right: 1.28%;
+  top: 55.43%;
+}
+.sn .daily-games .starTile {
+  width: 100%;
+  aspect-ratio: 1;
+  background: #3e377f;
+  border: 3px solid #746bad;
+  border-radius: 17px;
+}
+.sn .daily-games .starTile.mine {
+  border-color: var(--side);
+  box-shadow: 0 4px color-mix(in srgb, var(--side), #0003 50%);
+  background: #564e9c;
+}
+.sn .daily-games .starTile.starHint {
+  outline: 4px solid #ffe287;
+  outline-offset: -7px;
+}
+
+.sn .daily-games .park,
+.sn .daily-games .memoryGrid {
+  display: grid;
+  margin: 10px var(--inset) 42px;
+}
+.sn .daily-games .park {
+  border: 5px solid #75b973;
+  box-shadow: 0 6px #589f69;
+  background: #a5df8d;
+  grid-template-columns: repeat(5, 1fr);
+  border-radius: 22px;
+  overflow: hidden;
+}
+.sn .daily-games .memoryGrid {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.sn .daily-games .memoryCard {
+  width: 100%;
+  aspect-ratio: 0.79;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: #9678eb;
+  border: 4px solid #fff;
+  box-shadow: 0 4px #ccc6ec;
+}
+.sn .daily-games .memoryCard svg {
+  width: 75px;
+}
+.sn .daily-games .memoryCard.flipped {
+  background: #fff;
+}
+.sn .daily-games .memoryCard.paired {
+  border-color: #3fca86;
+}
+.sn .daily-games .peerCard svg {
+  width: 71px;
+  height: 71px;
+  margin: 0 auto;
+}
+
+.sn .daily-games .park div:nth-child(even) {
+  background: #bcefa6;
+}
+.sn .daily-games .signal {
+  display: block;
+  font: var(--sn-font-detail);
+  color: #297456;
+}
+.sn .daily-games .directions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 17px;
+}
+.sn .daily-games .direction {
+  display: grid;
+  place-items: center;
+  width: 70px;
+  min-height: 58px;
+  border: 2px solid #e4e7ec;
+  box-shadow: 0 4px #dce0e8;
+  border-radius: 16px;
+  color: var(--sn-ink);
+}
+.sn .daily-games .direction svg {
+  width: 33px;
+}
+.sn .daily-games .direction.on {
+  color: white;
+  background: #10734b;
+  box-shadow: 0 4px #249d68;
+  border-color: #10734b;
+}
+.sn .daily-games .direction:disabled {
+  opacity: 0.38;
+}
+
+.sn .daily-games .claw .banner {
+  padding: 0 12px 32px;
+}
+.sn .daily-games .prizes {
+  display: flex;
+  background: #f4edf9;
+  border-radius: 20px;
+  padding: 18px 5px;
+  margin-top: 24px;
+}
+.sn .daily-games .prizes svg {
+  width: 20%;
+}
+.sn .daily-games .gauge {
+  position: relative;
+  background: #dce6f1;
+  height: 37px;
+  border-radius: 12px;
+  margin: 38px 8px;
+}
+.sn .daily-games .target {
+  position: absolute;
+  left: 33.5%;
+  width: 33%;
+  border-radius: 12px;
+  background: #28bb79;
+  height: 100%;
+}
+.sn .daily-games .movingGauge {
+  position: absolute;
+  top: -9px;
+  height: 54px;
+  width: 12px;
+  margin-left: -6px;
+  border-radius: 14px;
+  border: 2px solid white;
+  background: #253757;
+}
+
+@media (max-height: 740px) {
+  .sn .daily-games .tabletop:has(> .tally) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 10px;
+    align-content: start;
+    align-items: center;
+    padding-block: 12px;
+  }
+  .sn .daily-games .tabletop:has(> .tally) :is(h1, p) {
+    grid-column: 1 / -1;
+  }
+  .sn .daily-games .tally,
+  .sn .daily-games .tally + .minor {
+    margin: 0;
+  }
+  .sn .daily-games .tally {
+    gap: 4px;
+  }
+  .sn .daily-games .tally svg {
+    width: 25px;
+  }
+  .sn .daily-games .prizes {
+    margin-top: 12px;
+    padding-block: 8px;
+  }
+  .sn .daily-games .gauge {
+    margin-block: 23px;
+  }
+  .sn .daily-games .park {
+    max-width: 47dvh;
+    margin: 4px auto 36px;
+    width: calc(100% - 2 * var(--inset));
+  }
+  .sn .daily-games .directions {
+    margin-top: 12px;
+  }
+}
+
+@container (width < 20rem) {
+  .sn .daily-games .tabletop:has(> .tally) {
+    grid-template-columns: 1fr;
+  }
+  .sn .daily-games .park {
+    max-width: 36dvh;
+    width: calc(100% - 2 * var(--inset));
+    margin-inline: auto;
+  }
+}
