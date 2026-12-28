@@ -1,4 +1,6 @@
 import {record} from "../core.ts"
+import type {View as Paper} from "../doodle/server.ts"
+import {compactInk} from "./inkDelta.ts"
 import type {Apartment} from "../life/api.ts"
 import type {Screen} from "../life/home.ts"
 import {Database,digest} from "./database.ts"
@@ -28,6 +30,7 @@ export function sections(db:Database, result:Apartment, screen:Screen, previous:
   }
   for (const [id,value] of Object.entries(screen.features)) {
     if (same("activity/"+id,value)) delete screen.features[id]
+    else if (id==="doodle") screen.features[id] = compactInk(value as Paper,result.id,screen.seat,parts,previous)
   }
   result.parts = parts
 }

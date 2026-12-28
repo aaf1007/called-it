@@ -1,8 +1,36 @@
 import {check, record, Refusal, other, type Stroke} from "../core.ts"
+import type {View as Paper} from "../doodle/server.ts"
+import type {InkPrefix} from "../service/inkDelta.ts"
 import type {Apartment,Status,Invitation} from "../life/api.ts"
 import {workingCopy, type Homes, type Screen} from "../life/home.ts"
 import {welcome} from "../life/setup.ts"
 import {fresh, nonce, Offline, SignInNeeded, type StoragePort, type Pending} from "./device.ts"
+
+function restoreInk(status:Status, prior?:Status, screen?:Screen): boolean {
+  const next = status.apartment
+  const previous = prior?.apartment
+  if (!next) return true
+  const sameHome = prior?.account === status.account && previous?.id === next.id
+  if (!next.screen) return sameHome && !!screen
+  if (previous?.id === next.id && !sameHome && screen) return false
+  const paper = next.screen.features.doodle as (Paper & {inkPrefix?:InkPrefix}) | undefined
+  if (!paper?.inkPrefix) return true
+  const prefix = paper.inkPrefix
+  const cached = screen?.features.doodle as Paper | undefined
+  if (!sameHome || screen?.seat !== next.screen.seat || !cached ||
+      prefix.base !== previous?.parts?.["activity/doodle"] ||
+      cached.paper !== paper.paper || cached.session !== paper.session ||
+      (prefix.drawing && cached.drawing.length !== prefix.drawing)) return false
+  for (const {seat,points,at} of prefix.lines) {
+    const before = cached.active[seat]
+    const stroke = at === undefined ? paper.active[seat] : paper.drawing[at]
+    if (!stroke || before?.points.length !== points) return false
+    stroke.points = before.points.concat(stroke.points)
+  }
+  if (prefix.drawing) paper.drawing = cached.drawing.concat(paper.drawing)
+  delete paper.inkPrefix
+  return true
+}
 
 function restoreParts(next:Apartment, previous:Apartment, screen:Screen) {
   const {parts} = next
@@ -18,6 +46,12 @@ function restoreParts(next:Apartment, previous:Apartment, screen:Screen) {
     if (key.startsWith("activity/")) {
       const name = key.slice(9)
       next.screen.features[name] = screen.features[name]
+      if (name === "doodle") {
+        for (const key of ["ink","pen0","pen1"]) {
+          const token = previous.parts?.[key]
+          if (token) parts[key] = token
+        }
+      }
     }
   }
 }
@@ -116,13 +150,23 @@ export class Session {
     const data = this.storage.data
     const prior = this.status
     const sent = Date.now()
-    const status = await this.storage.api<Status>("sync",{
-      id:pending?.id,command:pending?.command,history,picture,
+    const read = {
+      history,picture,
       review:review || prior?.apartment?.review ? prior?.apartment?.id : undefined,
       reviewRevision:prior?.apartment?.review ? prior.apartment.revision : undefined,
-      parts:this.screen ? prior?.apartment?.parts ?? {} : {},
-      home:prior?.apartment?.id,revision:this.screen ? prior?.apartment?.revision : undefined,
+      home:prior?.apartment?.id,
+    }
+    let status = await this.storage.api<Status>("sync",{
+      ...read,id:pending?.id,command:pending?.command,
+      parts:this.screen ? {...prior?.apartment?.parts,inkV1:"1"} : {},
+      revision:this.screen ? prior?.apartment?.revision : undefined,
     })
+    const restored = restoreInk(status,prior,this.screen)
+    if (!restored) {
+      // A stale base or an account switch needs a fresh projection. A command
+      // in the first request has already been applied, so retry only the read.
+      status = await this.storage.api<Status>("sync",{...read,parts:{}})
+    }
     const received = Date.now()
     const duration = received - sent
     if (duration >= 0 && duration < 3000 && (duration <= this.sample.duration ||
@@ -160,7 +204,7 @@ export class Session {
       this.screen = undefined
       this.ink.clear()
     } else if (this.screen && status.apartment && prior?.apartment) {
-      restoreParts(status.apartment,prior.apartment,this.screen)
+      if (restored) restoreParts(status.apartment,prior.apartment,this.screen)
       if (status.apartment.revision === prior.apartment.revision) status.apartment.review ??= prior.apartment.review
       if (picture) this.ink.set(picture,status.apartment.picture?.ink ?? null)
     }
