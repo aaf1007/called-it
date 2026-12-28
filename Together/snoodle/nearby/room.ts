@@ -6,10 +6,16 @@ import {button,icon,primary,secondary,title} from "../ui/design.ts"
 import {qr} from "../ui/key.ts"
 import "./room.css"
 
-export function welcome(host:boolean,initial:GameId|"",name:string) {
+export function welcome(host:boolean,initial:GameId|"",name:string,rejoin?:GameId|"quest"|"all") {
+  if(rejoin){
+    const page=rejoin==="all" || rejoin==="quest" ? "your games" : catalog[rejoin].title
+    return '<div class="near-welcome" data-kind="game"><div class="near-hero">'+duoSVG([0,0],"happy")+'</div>'+
+      '<section class="sn-body">'+title("Welcome back","Use the same Wi-Fi to return to "+page+". The clock keeps running during timed rounds.")+
+      primary("begin","Rejoin room")+'</section></div>'
+  }
   const heading=!host?"Join your partner":initial?catalog[initial].title:"Play nearby"
   const text=host?"Your partner scans a code and plays in their browser. No second app or account needed.":
-    "You’ll see a code to check with your partner. Keep this tab open to save your seat."
+    "Check the code with your partner. Keep this tab open and your screen awake to stay in the game."
   const placeholder=host?"Pup":"Kitten"
   return '<div class="near-welcome" data-kind="game">'+
     '<header>'+button("quit",icon("back"),"sn-circle","Go back")+'<span class="sn-brand">snoodle</span></header>'+

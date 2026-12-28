@@ -41,6 +41,15 @@ function currentInvite(){
   } catch {return readInvite(new URL(location.href)) ?? undefined}
 }
 const invitation=currentInvite()
+const lastGame=stored+".page."+(invitation?.id ?? "")
+function returningTo(){
+  if(!invitation)return
+  try{
+    const page=sessionStorage.getItem(lastGame)
+    if(page==="all" || page==="quest" || isGame(page))return page
+  }catch{/* The current tab can still reconnect when storage is unavailable. */}
+}
+const rejoin=returningTo()
 
 function toast(text:string){
   if(hiding || covered || ended)return
@@ -49,6 +58,7 @@ function toast(text:string){
   notice.hidden=false
   noticeTimer=window.setTimeout(()=>{notice.hidden=true},2800)
 }
+let lastCover=""
 function showCover(){
   let content=""
   if(hiding)content='<span class="sn-brand">snoodle</span>'
@@ -64,6 +74,8 @@ function showCover(){
     else content=title(approved?"Joining the games…":"Connecting…","Keep both phones on the same Wi-Fi.")+
       secondary("quit","Cancel")
   }
+  if(lastCover===content)return
+  lastCover=content
   app.inert=!!content
   cover.hidden=!content
   if(content)notice.hidden=true
@@ -94,6 +106,9 @@ function open(target:string,inviting=false){
   if(!board || !player || ended)return
   game?.destroy()
   detail=target
+  if(invitation){
+    try{sessionStorage.setItem(lastGame,target)}catch{}
+  }
   if(detail===proposed)proposed=""
   const page=document.createElement("div")
   page.className="sn-scroll sn-activity"+(isGame(detail)?" sn-match":"")
@@ -120,7 +135,7 @@ function render(next:Board) {
   if(initial){
     connecting=false
     clearTimeout(watch)
-    const entry=player instanceof Guest?player.start:first
+    const entry=player instanceof Guest?(rejoin ?? player.start):first
     open(entry || "all")
   }else {
     if(detail==="bloom")banner.hidden=!["ready","over"].includes(board.view.bloom.phase)
@@ -148,7 +163,11 @@ function finish(reason:string) {
   ended=reason
   reset()
   if(!isHost){
-    try{sessionStorage.removeItem(stored)}catch{}
+    try{
+      sessionStorage.removeItem(stored)
+      sessionStorage.removeItem(lastGame)
+      if(invitation)sessionStorage.removeItem("called-it-seat-"+invitation.id)
+    }catch{}
   }
   showCover()
 }
@@ -156,7 +175,7 @@ function intro(){
   reset()
   ended=""
   if(!isHost && !invitation)return finish("Ask your partner to show you a new QR code in Snoodle.")
-  app.innerHTML='<div class="sn-scroll">'+welcome(isHost,first,name)+'</div>'
+  app.innerHTML='<div class="sn-scroll">'+welcome(isHost,first,name,rejoin)+'</div>'
   showCover()
 }
 function packet(input:Record<string,unknown>){
