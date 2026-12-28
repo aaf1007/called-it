@@ -220,6 +220,9 @@ export const feature: Feature<State, View> = {
         return pick(state, actor, action)
     }
   },
+  nextTick({ jar }) {
+    return jar.reduce((next, plan) => Math.min(next, plan.time ?? Infinity, plan.offer?.at ?? Infinity), Infinity)
+  },
   tick(state, context) {
     let changed = false
     for (const plan of state.jar) {

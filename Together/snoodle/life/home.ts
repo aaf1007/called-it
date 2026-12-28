@@ -124,6 +124,18 @@ export function homes(library: Library, furnishing: Furnish = {}) {
     return h
   }
 
+  function schedule(h:Home) {
+    let next=Infinity
+    for (const [key,feature] of features) {
+      if (!feature.tick) continue
+      next=Math.min(next,feature.nextTick?.(h.features[key]) ?? 0)
+    }
+    return {next,day:h.plan.day,zone:h.zone}
+  }
+  function due({next,day,zone}:ReturnType<typeof schedule>, now:number):boolean {
+    return !(now < next) || dayAt(now,zone) > day
+  }
+
   function tick(h: Home, now: number): boolean {
     check(h.schema === undefined || h.schema <= schema,"Update Snoodle to open this apartment.")
     let changed = h.schema !== schema || !h.startedOn
@@ -178,7 +190,7 @@ export function homes(library: Library, furnishing: Furnish = {}) {
       [key, feature.project(h.features[key],seat,ctx)]))
     return {...ctx,seat,features:views,inbox:inbox(h.post,seat),plan:today(h.plan,seat)}
   }
-  return {create,replace,tick,apply,project}
+  return {create,replace,tick,apply,project,schedule,due}
 }
 
 export type Homes = ReturnType<typeof homes>

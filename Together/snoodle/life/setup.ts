@@ -35,9 +35,16 @@ export function zoneName(value: unknown): string {
   }
 }
 
+const calendars = new Map<string,Intl.DateTimeFormat>()
 export function dayAt(now: number, zone: string): string {
-  return new Intl.DateTimeFormat("sv-SE", {timeZone: zone, year: "numeric", month: "2-digit",
-    day: "2-digit", calendar: "gregory", numberingSystem: "latn"}).format(now)
+  let calendar=calendars.get(zone)
+  if (!calendar) {
+    calendar=new Intl.DateTimeFormat("sv-SE", {timeZone:zone,year:"numeric",month:"2-digit",
+      day:"2-digit",calendar:"gregory",numberingSystem:"latn"})
+    if (calendars.size>=32) calendars.delete(calendars.keys().next().value!)
+    calendars.set(zone,calendar)
+  }
+  return calendar.format(now)
 }
 
 export function shift(day: string, amount: number): string {

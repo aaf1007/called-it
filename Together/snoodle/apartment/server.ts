@@ -282,4 +282,7 @@ function apply(state: State, actor: Seat, action: unknown, ctx: Mutation): void 
   }
 }
 
-export const feature: Feature<State, View> = { initial, apply, project, tick }
+export const feature: Feature<State, View> = {
+  initial, apply, project, tick,
+  nextTick: () => Infinity, // Milestones change with the apartment’s local day.
+}

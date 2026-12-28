@@ -557,4 +557,15 @@ function apply(state: State, actor: Seat, action: unknown, ctx: Mutation) {
   if (action.type !== "draft") game.started = true
 }
 
-export const feature: Feature<State, View> = { initial, apply, project, tick }
+export const feature: Feature<State, View> = {
+  initial, apply, project, tick,
+  nextTick({ bloom: game }) {
+    switch (game.phase) {
+      case "ready": return game.ready.some(Boolean) ? game.readyUntil : Infinity
+      case "count": return game.start
+      case "live": return game.end
+      case "closing": return game.end + deliveryMs
+      case "over": return Infinity
+    }
+  },
+}

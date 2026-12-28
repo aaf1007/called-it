@@ -9,6 +9,11 @@ import {picture,sections} from "./sections.ts"
 export function apartments(db: Database, engine: Homes) {
   const keys = invitations(db)
 
+  // While the phones wait, a poll needs membership and clock checks, not a
+  // copy of the couple’s entire history. Never cache a screen or a credential.
+  type Idle = {revision:number,counts:number[],clock:ReturnType<Homes["schedule"]>}
+  const idle = new Map<string,Idle>()
+
   function separate(member: Member, now: number, reason: "unlink" | "switch" | "erase"): Home {
     const {home} = member
     const {state} = db.load(home)
@@ -25,6 +30,7 @@ export function apartments(db: Database, engine: Homes) {
       db.run("DELETE FROM invites WHERE owner=? OR guest=?",uid,uid)
     }
     db.run("DELETE FROM apartments WHERE id=?",home)
+    idle.delete(home)
     if (reason === "switch") db.run("DELETE FROM sessions WHERE uid=?",partner.uid)
     return state
   }
@@ -80,7 +86,7 @@ export function apartments(db: Database, engine: Homes) {
     })
   }
 
-  function read(uid: string, request: Record<string,unknown>, now: number): Status {
+  function read(uid: string, request: Record<string,unknown>, now: number, remember:(value:Idle)=>void): Status {
     const archives = db.get<{n:number}>("SELECT count(*) n FROM archives WHERE uid=?",uid)!.n
     const result: Status = {now, account:digest("device/" + uid), invitation:keys.pending(uid,now),archives}
     if (request.history === true) result.history = db.archives(uid)
@@ -88,16 +94,26 @@ export function apartments(db: Database, engine: Homes) {
     if (!member) return result
     const {home,seat} = member
     const compact = record(request.parts)
+    const partner = keys.partner(member)
+    const recovery = member.help ? keys.pending(partner.uid,now) : undefined
+    const common = {
+      id:home, help:!!member.help, canHelp:!!partner.help,
+      recovery:recovery?.kind==="recovery" && recovery.side==="owner" ? recovery.id : undefined,
+    }
+    const known=idle.get(home)
+    if (known && request.home===home && request.revision===known.revision &&
+        request.picture===undefined && (request.review!==home || request.reviewRevision===known.revision) &&
+        !engine.due(known.clock,now) &&
+        db.get("SELECT 1 FROM apartments WHERE id=? AND revision=?",home,known.revision)) {
+      result.apartment={...common,revision:known.revision,creations:known.counts[seat]}
+      return result
+    }
     const book = db.load(home, compact ? "catalog" : "all")
     if (engine.tick(book.state,now)) db.save(home,book)
     const unchanged = request.home === home && request.revision === book.revision
-    const partner = keys.partner(member)
-    const recovery = member.help ? keys.pending(partner.uid,now) : undefined
-    result.apartment = {
-      id:home, revision:book.revision, creations:book.state.shelf.personal[seat].length,
-      help:!!member.help, canHelp:!!partner.help,
-      recovery:recovery?.kind==="recovery" && recovery.side==="owner" ? recovery.id : undefined,
-    }
+    const counts=book.state.shelf.personal.map(items=>items.length)
+    result.apartment = {...common,revision:book.revision,creations:counts[seat]}
+    remember({revision:book.revision,counts,clock:engine.schedule(book.state)})
     if (request.review === home && (!unchanged || request.reviewRevision !== book.revision)) {
       result.apartment.review = book.state.shelf.personal[seat].map(({item,at})=>({
         at, title:item.kind==="note" && item.text ? item.text.slice(0,64) : item.title,
@@ -116,14 +132,19 @@ export function apartments(db: Database, engine: Homes) {
   }
   function request(uid: string, body: unknown, now: number): Status {
     check(record(body))
+    let memo:Idle|undefined
     const result=db.transaction(() => {
       if (body.command !== undefined) {
         const command = body.command
         check(record(command))
         db.once(uid,body.id,command,() => change(uid,command,now))
       }
-      return read(uid,body,now)
+      return read(uid,body,now,value=>{memo=value})
     })
+    if (memo && result.apartment) {
+      if (idle.size>=512) idle.delete(idle.keys().next().value!)
+      idle.set(result.apartment.id,memo)
+    }
     if (record(body.command) && (body.command.type==="unlink" || body.command.type==="confirm")) {
       db.sql.exec("PRAGMA wal_checkpoint(TRUNCATE)")
     }

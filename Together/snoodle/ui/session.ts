@@ -79,6 +79,8 @@ export class Session {
     const current = this.local
     check(current)
     const now = Date.now()
+    if (!command && !switchUser && this.screen && this.screen.mode==="local" &&
+        !this.engine.due(this.engine.schedule(current.home),now)) return
     const next = {...current,home:workingCopy(current.home)}
     const advanced = this.engine.tick(next.home,now)
     if (command) this.engine.apply(next.home,next.seat,command,now)

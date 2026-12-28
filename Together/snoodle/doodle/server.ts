@@ -318,6 +318,9 @@ export const feature: Feature<State, View> = {
         return edit(state, actor, action, context)
     }
   },
+  nextTick({ active }) {
+    return Math.min(active[0]?.until ?? Infinity, active[1]?.until ?? Infinity)
+  },
   tick(state, context) {
     let changed = false
     for (const actor of seats) {

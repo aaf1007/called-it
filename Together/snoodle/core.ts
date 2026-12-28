@@ -60,6 +60,9 @@ export interface Feature<S, V> {
   project(state: S, seat: Seat, context: Context): V
   // Called before reads and writes so a deadline doesn't depend on an open screen.
   tick?(state: S, context: Mutation): boolean
+  // Earliest time an idle state can change. Midnight is handled by the home.
+  // Omit this for features that must be checked on every read.
+  nextTick?(state: S): number
 }
 export class Refusal extends Error {
   override name = "Refusal"
