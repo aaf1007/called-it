@@ -2,19 +2,26 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import {request} from "node:http"
 import {once} from "node:events"
+import {mkdtempSync,rmSync} from "node:fs"
+import {join} from "node:path"
+import {tmpdir} from "node:os"
 import {engine} from "../library.ts"
 import {token,Database} from "./database.ts"
 import {caller, service} from "./http.ts"
+import type {Providers} from "./identity.ts"
 import type {Status} from "../life/api.ts"
 import type {View as Room} from "../apartment/server.ts"
 
-test("three network clients race one key, enter the real apartment and lose access on unlink", async t => {
-  const db = new Database(":memory:")
-  const origin = "http://127.0.0.1:8787"
-  const server = service(db,engine,{sandbox:true},{origin,appId:"TEAM.ca.calledit.pilot"})
+async function listen(file:string, origin:string, providers:Providers) {
+  const db = new Database(file)
+  const server = service(db,engine,providers,{origin,appId:"TEAM.ca.calledit.pilot"})
   server.listen(0,"127.0.0.1")
   await once(server,"listening")
-  t.after(async () => {server.close(); await once(server,"close"); db.close()})
+  async function close() {
+    server.close()
+    await once(server,"close")
+    db.close()
+  }
   const address = server.address()
   if (!address || typeof address === "string") throw Error()
   const http = async (path:string, body?:object, session="", source=origin) => {
@@ -31,6 +38,12 @@ test("three network clients race one key, enter the real apartment and lose acce
     assert.equal(r.status,200,endpoint + " failed " + (r.status !== 200 ? r.data : ""))
     return JSON.parse(r.data)
   }
+  return {http,call,close}
+}
+
+test("three network clients race one key, enter the real apartment and lose access on unlink", async t => {
+  const {http,call,close} = await listen(":memory:","http://127.0.0.1:8787",{sandbox:true})
+  t.after(close)
   async function login(name:string) {
     const challenge = await call<{key:string,testCode:string}>("begin",{method:"email",email:name+"@example.test"})
     const {session} = await call<{session:string}>("verify",{key:challenge.key,proof:challenge.testCode})
@@ -67,6 +80,58 @@ test("three network clients race one key, enter the real apartment and lose acce
   await partner.sync({type:"unlink",home})
   assert.equal((await owner.sync()).apartment,undefined)
   assert.deepEqual(await call("widget",{home},grant),{state:null})
+})
+
+test("email partners return to the same apartment after a service restart and fresh sign-ins", async t => {
+  const folder = mkdtempSync(join(tmpdir(),"snoodle-pair-"))
+  const mailbox = new Map<string,string>()
+  const origin = "https://play.example.test"
+  const start = () => listen(join(folder,"homes.sqlite"),origin,{
+    send:async (email,code) => {mailbox.set(email,code)},
+  })
+  let api = await start()
+  t.after(async () => {
+    await api.close()
+    rmSync(folder,{recursive:true,force:true})
+  })
+  async function login(email:string) {
+    mailbox.delete(email)
+    const challenge = await api.call<{key:string}>("begin",{method:"email",email})
+    assert.deepEqual(Object.keys(challenge),["key"])
+    const proof = mailbox.get(email)
+    assert.ok(proof)
+    const {session} = await api.call<{session:string}>("verify",{...challenge,proof})
+    return {session,sync:(command?:object) => api.call<Status>("sync",{id:token(),command},session)}
+  }
+  assert.deepEqual(await api.call("info",{}),{origin,sandbox:false,email:true,apple:false})
+  const emails = ["ada@example.test","bo@example.test"]
+  const [owner,guest] = await Promise.all(emails.map(login))
+  const setup = {name:"Ada",character:0,sofa:"mint",zone:"UTC",pick:null,
+    surprise:{item:{kind:"note",text:"Moon picnic"},reveal:{method:"instant"}}}
+  const {key} = (await owner.sync({type:"create",access:"ask",setup})).invitation!
+  const waiting = await guest.sync({type:"request",key,name:"Bo"})
+  assert.equal(waiting.apartment,undefined)
+  const {id,knock} = (await owner.sync()).invitation!
+  const home = (await owner.sync({type:"approve",id,knock})).apartment!.id
+  assert.doesNotMatch(JSON.stringify(await guest.sync()),/Moon picnic/)
+  const mail = (type:string) => guest.sync({type:"act",home,command:{area:"mail",action:{type,id:"mail-1"}}})
+  await mail("open")
+  await mail("heart")
+  await api.close()
+  api = await start()
+  for (const account of [owner,guest]) {
+    assert.equal((await account.sync()).apartment?.id,home)
+    await api.call("logout",{},account.session)
+    assert.equal((await api.http("/v1/sync",{},account.session)).status,401)
+  }
+  for (const account of await Promise.all(emails.map(login))) {
+    const room = (await account.sync()).apartment!
+    assert.equal(room.id,home)
+    const letters = room.screen!.inbox.letters
+    assert.equal(letters.length,1)
+    assert.equal(letters[0].loved,true)
+    assert.match(JSON.stringify(letters[0].item),/Moon picnic/)
+  }
 })
 
 test("only an isolated loopback service may return sandbox codes and internal test pages", () => {

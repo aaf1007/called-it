@@ -53,6 +53,16 @@ Terminate HTTPS at a local reverse proxy. Forward to the process on `127.0.0.1`,
 | `POST /v1/info` | A JSON request with an empty object returns the expected origin and enabled providers, with sandbox off |
 | `POST /v1/*` | Forward JSON and authorization headers unchanged. The service checks the requesting account and seat |
 
+## Verify a paired release
+
+The Mac demo creates test identities. The default iPhone Release build supports local and nearby play. Neither checks that a real pair can sign in to the hosted service.
+
+1. Use a signed build with `SNOODLE_REQUIRE_ONLINE=YES` on two iPhones. Check the service origin and enabled providers at `/v1/info`. Confirm that `sandbox` is false.
+2. Sign in with two different test accounts on separate networks. For email, check delivery to both inboxes and that a used code cannot be replayed. For Apple, use the system sign-in sheet. Repeat for each enabled provider.
+3. Create an apartment, leave a sealed welcome note and choose approval for the spare key. Open the link on the partner’s phone. Check that both phones show matching stickers before approval and that the note stays sealed until opened.
+4. Open the note, send a heart and play a round. Quit both apps and reopen them. Sign out and back in using the same sign-in method on each phone. Check that the same apartment, note, heart and progress return.
+5. In a staging environment, restart the service using the same data directory and repeat the return check. Use disposable accounts to verify unlinking, account deletion, widget clearing and Apple revocation when enabled.
+
 ## Data boundaries
 
 * The service can read stored content. Protect the host, database and backups accordingly. The interface hides private answers, pending choices and sealed mail from the other player's view.
