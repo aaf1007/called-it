@@ -38,12 +38,12 @@ async function lateHint(guide: Page, mover: Page, hop: Hop) {
       await expectClover(mover, hop.position)
     },
   })
-  expect(status).toBe(400)
-  await expect(guide.getByText("That action is no longer available.")).toBeVisible()
+  expect(status).toBe(200)
   await expectClover(guide, hop.position)
+  await expect(guide.getByText("That action is no longer available.")).toHaveCount(0)
 }
 
-test("Bunny Rescue rejects a stale hint, hides puddles from the mover and guides Clover home", async ({ game }) => {
+test("Bunny Rescue ignores an overtaken hint, hides puddles from the mover and guides Clover home", async ({ game }) => {
   const { a, b, read } = await game("bunny")
   const cells = await a.getByRole("img", { name: /^Row / }).evaluateAll(nodes =>
     nodes.map(node => node.getAttribute("aria-label")!.split(", ")[1]),

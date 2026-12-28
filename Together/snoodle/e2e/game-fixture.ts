@@ -25,7 +25,7 @@ export async function expectResult(phones: Page[], title: string) {
 }
 
 interface DelayedAction {
-  type: "guide" | "draft" | "rotations"
+  type: "guide" | "draft" | "rotations" | "spot"
   trigger: () => Promise<void>
   whilePending: () => Promise<void>
 }

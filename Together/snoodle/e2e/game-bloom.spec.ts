@@ -90,32 +90,52 @@ test("Word Bloom cancels readiness on leaving, hides live words and scores share
   }
 })
 
-test("a real 90-second round counts the final tap in transit without exposing the word early", async ({ game }) => {
+test("a real 90-second round delivers an older queued word with the final tap and keeps both sealed", async ({ game }) => {
   const { a, b, read } = await game("bloom")
   await Promise.all([tap(a, "I’m ready"), tap(b, "I’m ready")])
   await expect(tiles(a)).toHaveCount(16, { timeout: 8000 })
   const { start, end } = (await read(a)).bloom
   expect(end - start).toBe(90_000)
   const board = (await tiles(a).allTextContents()).join("")
-  const [word, path] = [...solve(board).words].sort(([x],[y]) => x.length-y.length)[0]
-  await tapWord(a, path.slice(0,-1))
+  // Shortest first means any additional prefixes have already been found.
+  const paths = [...solve(board).words].sort(([x], [y]) => x.length - y.length).slice(0, 3)
+  const words = paths.map(([word]) => word)
+  const [[, first], [, queued], [, last]] = paths
+  await tapWord(a, first.slice(0, -1))
+  let uploads = 0
   await a.route("**/v1/sync", async route => {
     if (route.request().postDataJSON().command?.command?.action?.type === "trails") {
-      // Deliver the real move just after the bell on the same machine as the service.
-      await new Promise(resolve => setTimeout(resolve, Math.max(0, end + 260 - Date.now())))
+      // Delay the first save across the bell. The real phone queues the
+      // other two finds behind it and flushes them together on its timer.
+      const deliver = end + (++uploads === 1 ? 40 : 350)
+      await new Promise(resolve => setTimeout(resolve, Math.max(0, deliver - Date.now())))
     }
     await route.continue()
   })
-  await expect(a.getByRole("timer")).toHaveText("0:01", { timeout: 94_000 })
+  await expect(a.getByRole("timer")).toHaveText("0:07", { timeout: 90_000 })
+  await tiles(a).nth(first.at(-1)!).tap()
+  if (await button(a, "Clear trail").isEnabled()) await tap(a, "Clear trail")
+  await tapWord(a, queued)
+  if (await button(a, "Clear trail").isEnabled()) await tap(a, "Clear trail")
+  await tapWord(a, last.slice(0, -1))
+  await expect(a.getByRole("timer")).toHaveText("0:01", { timeout: 8000 })
   const reply = a.waitForResponse(r => r.url().endsWith("/v1/sync") &&
-    r.request().postDataJSON().command?.command?.action?.type === "trails")
-  await tiles(a).nth(path.at(-1)!).tap()
+    r.request().postDataJSON().command?.command?.action?.trails?.length === 2, { timeout: 5000 })
+  await tiles(a).nth(last.at(-1)!).tap()
   const result = await reply
   expect(result.ok()).toBeTruthy()
-  const saved = (await result.json()).apartment.screen.features.games.bloom
-  expect(saved).toMatchObject({phase:"closing",mine:[word],reveal:null})
-  await expectResult([a,b], "Avery wins!")
-  for (const phone of [a,b]) {
-    await expect(phone.locator(".raceColumn strong")).toHaveText(["Avery "+(word.length+5)+" pts", "Blair 0 pts"])
+  const status = await result.json()
+  const [old, final] = result.request().postDataJSON().command.command.action.trails
+  expect(status.now - old.at).toBeGreaterThan(2100)
+  expect(final.at).toBeLessThan(end)
+  expect(status.now).toBeGreaterThanOrEqual(end)
+  expect(status.now).toBeLessThan(end + 1500)
+  expect(status.apartment.screen.features.games.bloom).toMatchObject({
+    phase: "closing", mine: words.toReversed(), reveal: null,
+  })
+  expect((await read(b)).bloom).toMatchObject({ mine: [], reveal: null })
+  await expectResult([a, b], "Avery wins!")
+  for (const phone of [a, b]) {
+    await expect(phone.locator(".raceColumn strong")).toHaveText(["Avery " + (words.join("").length + 5) + " pts", "Blair 0 pts"])
   }
 })
