@@ -13,7 +13,7 @@ async function decode(image) {
   return link
 }
 
-export async function launchLoopback(output, {allows} = {}) {
+export async function launchLoopback(output, {allows, consent = "yes\n"} = {}) {
   const {playLoopback} = await import(pathToFileURL(join(output, "Support/wifi.mjs")))
   const input = new PassThrough()
   const ready = Promise.withResolvers()
@@ -24,7 +24,7 @@ export async function launchLoopback(output, {allows} = {}) {
     await done
   }
   try {
-    input.write("yes\n")
+    input.write(consent)
     const hostURL = await Promise.race([ready.promise, done])
     if (!/^http:\/\/127\.0\.0\.1:\d+\/$/.test(hostURL)) throw Error("Expected a Mac-only pairing address.")
     const response = await fetch(hostURL, {redirect:"error", signal:AbortSignal.timeout(4000)})

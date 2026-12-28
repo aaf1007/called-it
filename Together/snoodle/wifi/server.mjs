@@ -95,30 +95,32 @@ async function play({input, output, getNetwork, showPairing, duration = lifetime
       "Others could read or change your messages and turns. Enter no personal data.\n" +
       "Mia and Sam are an example couple. This demo lasts up to two hours.\n\n" +
       "Type yes to start, or press Return to cancel.\n> ")
-    for await (const answer of lines) {
-      if (db) break
-      if (answer.trim().toLowerCase() !== "yes") {
-        output.write("Cancelled. No server started.\n")
-        return
-      }
-      const network = getNetwork()
-      if (!network) {
-        output.write("No private network found. Join your home Wi-Fi and try again.\n")
-        return
-      }
-      if (lines.closed) return
-      db = new Database(":memory:")
-      const game = demo(db)
-      phones = await listen(network, phonePage(game))
-      if (lines.closed) break
-      pairing = await listen(mac, macPage(origin(phones), game.seats))
-      if (lines.closed) break
-      const url = origin(pairing) + "/"
-      timer = setTimeout(stop, duration)
-      output.write("\nDemo " + phones.address().port + " · Scan one code per phone. Reopen the codes on this Mac at " + url +
-        "\nKeep this Mac awake. Press Return here to stop and erase the demo.\n")
-      showPairing(url)
+    const closed = once(lines, "close")
+    const [answer = ""] = await Promise.race([once(lines, "line"), closed])
+    if (answer.trim().toLowerCase() !== "yes") {
+      output.write("Cancelled. No server started.\n")
+      return
     }
+    const network = getNetwork()
+    if (!network) {
+      output.write("No private network found. Join your home Wi-Fi and try again.\n")
+      return
+    }
+    if (lines.closed) return
+    db = new Database(":memory:")
+    const game = demo(db)
+    phones = await listen(network, phonePage(game))
+    if (lines.closed) return
+    pairing = await listen(mac, macPage(origin(phones), game.seats))
+    if (lines.closed) return
+    const url = origin(pairing) + "/"
+    timer = setTimeout(stop, duration)
+    // Ignore extra Returns buffered with consent while the servers start.
+    lines.once("line", stop)
+    output.write("\nDemo " + phones.address().port + " · Scan one code per phone. Reopen the codes on this Mac at " + url +
+      "\nKeep this Mac awake. Press Return here to stop and erase the demo.\n")
+    showPairing(url)
+    await closed
   } finally {
     clearTimeout(timer)
     lines.close()

@@ -76,6 +76,14 @@ async function launch(t, options) {
   return {...trial, origin, claim, sync}
 }
 
+test("a second Return typed with consent cannot erase the demo before the codes appear", async t => {
+  const {hostURL, claim, mia, input, done} = await launch(t, {consent:"Yes\n\n"})
+  assert.equal((await claim(mia)).status, 200)
+  input.write("\n")
+  await done
+  await assert.rejects(getPage(hostURL))
+})
+
 test("only the Mac shows codes, only phones serve the marked app, and neither surface trusts other origins", async t => {
   const {hostURL, origin, mia, sam, transcript} = await launch(t)
   assert.notEqual(new URL(hostURL).origin, origin)
