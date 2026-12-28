@@ -3,6 +3,7 @@ import {readFile} from "node:fs/promises"
 import {resolve,join} from "node:path"
 import {check} from "../core.ts"
 import {engine} from "../library.ts"
+import {appleCredentials,appleRevocation} from "./apple-revoke.ts"
 import {Database} from "./database.ts"
 import {service} from "./http.ts"
 import {apple,smtp,type Providers} from "./identity.ts"
@@ -15,7 +16,11 @@ const origin = sandbox ? "http://127.0.0.1:" + port : env.SNOODLE_ORIGIN
 check(origin,"Set SNOODLE_ORIGIN to your public HTTPS origin or use --sandbox for local testing.")
 const providers: Providers = {sandbox}
 if (!sandbox) {
-  if (env.APPLE_BUNDLE_ID) providers.verify = apple(env.APPLE_BUNDLE_ID)
+  const credentials = await appleCredentials(env)
+  if (credentials) {
+    providers.verify = apple(credentials.bundleId)
+    providers.revoke = appleRevocation({...credentials,verify:providers.verify})
+  }
   if (env.SMTP_HOST) {
     check(env.SMTP_FROM && env.SMTP_USER && env.SMTP_PASSWORD,"Configure your SMTP sender and credentials.")
     providers.send = smtp({host:env.SMTP_HOST,port:Number(env.SMTP_PORT ?? 465),
