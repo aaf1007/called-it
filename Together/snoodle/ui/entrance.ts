@@ -43,7 +43,7 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
   function hello() {
     const signed = session.status
     const online = !!device.origin
-    const back = data.local && !signed ? primary("resume","Resume on one phone"):""
+    const back = data.local ? primary("resume","Resume on one phone"):""
     const history = signed?.archives ? row("archive","notes","My private archive","Only you can see these copies.","note"):""
     return scene(d,false) + '<section class="sn-body entry-welcome">'+
       title(signed ? "Make a home for two" : "A little more us.",
@@ -162,7 +162,9 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
     switch (id) {
       case "resume":
         data.useLocal = true
-        await device.save()
+        try { await device.save() }
+        catch { data.useLocal=false; throw new Error("Couldn’t resume on this phone.") }
+        ui.hold()
         await session.refresh()
         return
       case "archive": await session.refresh(true); ui.open("keepsakes","archive"); return

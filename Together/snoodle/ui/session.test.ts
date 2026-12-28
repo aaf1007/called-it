@@ -70,3 +70,65 @@ test("a lost response seals the screen. Restart retries once and unlink clears t
   await session.refresh()
   assert.equal(session.screen,undefined)
 })
+
+for (const delivered of [true,false]) {
+  test("losing the unlink "+(delivered?"reply":"request")+" only checks its status after reopening",async t=>{
+    const db=new Database(":memory:")
+    t.after(()=>db.close())
+    const engine=homes({})
+    const api=apartments(db,engine)
+    const home=db.open(engine.create(draft,"K","paired",Date.now()),"a","b")
+    let fail=false
+    let tries=0
+    const phone:StoragePort={data:disk(),signed:true,async save(){},async api<T>(_:string,payload:object){
+      if ("command" in payload && payload.command) tries++
+      if (fail && !delivered) throw new Offline()
+      const answer=api.request("a",payload,Date.now())
+      if (fail) throw new Offline()
+      return answer as T
+    }}
+    const first=new Session(phone,engine)
+    await first.refresh()
+    fail=true
+    await assert.rejects(first.command({type:"unlink",home}),Offline)
+    assert.ok(first.needsConfirmation)
+    fail=false
+    const next=new Session(phone,engine)
+    await next.refresh()
+    assert.equal(tries,1)
+    assert.equal(next.home,delivered ? undefined : home)
+    assert.equal(phone.data.pending,undefined)
+  })
+}
+
+test("a more recent note draft survives sending and an interrupted read never erases it",async t=>{
+  const db=new Database(":memory:")
+  t.after(()=>db.close())
+  const engine=homes({})
+  const api=apartments(db,engine)
+  const home=db.open(engine.create(draft,"J","paired",Date.now()),"a","b")
+  let drop=false
+  const phone:StoragePort={data:disk(),signed:true,async save(){},async api<T>(_:string,payload:object){
+    const answer=api.request("a",payload,Date.now())
+    if (drop) throw new Offline()
+    return answer as T
+  }}
+  const first=new Session(phone,engine)
+  await first.refresh()
+  first.prefs.note=write.item.text
+  drop=true
+  assert.equal(await first.send("mail",write),false)
+  phone.data.preferences[home+"/0"].note="Next draft"
+  drop=false
+  await first.refresh()
+  assert.equal(first.prefs.note,"Next draft")
+  assert.equal(first.screen!.inbox.letters.length,1)
+  drop=true
+  await assert.rejects(first.refresh(),Offline)
+  api.request("b",{id:"unique-unlink-request",command:{type:"unlink",home}},Date.now())
+  drop=false
+  await first.refresh()
+  assert.equal(first.screen,undefined)
+  assert.equal(first.home,undefined)
+  assert.equal(phone.data.preferences[home+"/0"],undefined)
+})

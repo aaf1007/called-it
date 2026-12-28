@@ -4,7 +4,7 @@ import {promises} from "../life/setup.ts"
 import type {Envelope} from "../life/mail.ts"
 import type {Screen} from "../life/home.ts"
 import type {View as Room} from "../apartment/server.ts"
-import {button,header,icon,mounted,places,primary,row,scene,secondary,title,type Mount} from "./design.ts"
+import {button,header,icon,mounted,paint,places,primary,row,scene,secondary,title,type Mount} from "./design.ts"
 import {fresh,type Draft} from "./device.ts"
 import {input,spots,sofas} from "./move.ts"
 import {dateLabel,itemIcon,paper} from "./paper.ts"
@@ -95,10 +95,10 @@ export const notes:Mount = (root,ui,detail) => {
     const partner=s.names[other(s.seat)]
     const {letters}=s.inbox
     if (root.querySelector("textarea:focus,input:focus")) return
-    if (page==="") { root.innerHTML = library(s,partner);return }
+    if (page==="") { paint(root,library(s,partner));return }
     if (page.startsWith("letter/")) {
       const letter = letters.find(m=>m.id===page.slice(7))
-      if (letter) { root.innerHTML = letterBox(s,letter,partner);return }
+      if (letter) { paint(root,letterBox(s,letter,partner));return }
     }
     let body = ""
     if (page==="list") {
@@ -132,7 +132,7 @@ export const notes:Mount = (root,ui,detail) => {
       body = art("heart","sn-stamp")+title(sent,"You can find it in Notes.")+
         (s.mode==="local"?primary("swap","Pass to "+partner):primary("home","Back home"))+secondary("notes","View notes")
     }
-    root.innerHTML = header("Notes")+'<div class="sn-body notes-body" data-kind="note">'+body+"</div>"
+    paint(root,header("Notes")+'<div class="sn-body notes-body" data-kind="note">'+body+"</div>")
   }
   const listener = (e:Event) => {
     if(e.target instanceof HTMLInputElement && e.target.name==="hint") clues[spot]=e.target.value
@@ -176,7 +176,7 @@ export const notes:Mount = (root,ui,detail) => {
         const item = act==="send"?{kind:"note",text:session.prefs.note}:{kind:"gift",index}
         const reveal = act==="hide"?{method,spot,clue:clues[spot]}:undefined
         if(!await session.send("mail",{type:"write",item,reveal})) return
-        if(act==="send") delete session.prefs.note
+        if(act==="send" && s.mode==="local" && session.prefs.note===item.text) delete session.prefs.note
         sent=act==="send"?"Note sent!":method==="instant"?"Surprise sent!":"Surprise hidden!"
         device.haptic("win")
         navigate("sent")

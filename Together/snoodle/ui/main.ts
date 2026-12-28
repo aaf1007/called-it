@@ -1,6 +1,6 @@
 import "./base.css"
 import {art,faceSVG} from "../art.ts"
-import {check,other,Refusal} from "../core.ts"
+import {check,other,record,Refusal,safe} from "../core.ts"
 import {engine} from "../library.ts"
 import {primary,secondary,title,type UI} from "./design.ts"
 import {Device,fresh,Offline,SignInNeeded} from "./device.ts"
@@ -14,7 +14,7 @@ const veil=document.querySelector<HTMLElement>("#cover")!
 const notice=document.querySelector<HTMLElement>("#toast")!
 const device=new Device()
 const session=new Session(device,engine)
-const ui:UI={device,session,handoff,toast,warning,
+const ui:UI={device,session,handoff,hold,toast,warning,
   open:(route,detail)=>pages.open(route,detail),back:()=>pages.back()}
 const pages=navigation(app,ui)
 let toastTimer=0
@@ -23,40 +23,56 @@ let moving=false
 let ready=false
 let privacy=false
 let swapping=false
+let broken=false
+let slow=false
+let blocked=""
+let later=""
+let misses=0
 let lastHome=""
 let lastLink=""
 let pollTimer=0
 
 function toast(text:string) {
   clearTimeout(toastTimer)
-  if(suspended || swapping || privacy)return
+  if(suspended || swapping || privacy || !ready || session.problem) {later=text;return}
+  later=""
   notice.hidden=false
   notice.textContent=text
   toastTimer=window.setTimeout(()=>{notice.hidden=true},3150)
 }
 function warning(error:unknown) {
-  if(error instanceof Offline && session.problem)return
+  // The cover already explains a lost connection. The change is saved and will be retried.
+  if(session.problem)return
   device.haptic("error")
-  toast(error instanceof Refusal || error instanceof Offline || error instanceof SignInNeeded ?
-    error.message:"Couldn’t finish that. Try again.")
+  const text=error instanceof Refusal || error instanceof Offline || error instanceof SignInNeeded ?
+    error.message:"Couldn’t finish that. Try again."
+  if(ready && !suspended && (swapping || privacy))blocked=text
+  else toast(text)
 }
 
 function cover() {
   const s=session.screen
   let content=""
+  const trouble=blocked?'<p role="alert">'+safe(blocked)+"</p>":""
   if(suspended)content='<div class="sn-brand">snoodle</div>'
-  else if(!ready)content=art("home","sn-stamp")+title("Opening Snoodle…")
+  else if(broken)content=title("Couldn’t open Snoodle","Your saved data hasn’t been replaced.")+
+    primary("reload","Try again")+(device.native?secondary("classics","Original date-night games"):"")
+  else if(!ready)content=art("home","sn-stamp")+title("Opening Snoodle…",slow?"Still checking your apartment.":"")+
+    (slow && device.native?secondary("classics","Original date-night games"):"")
   else if(session.problem instanceof Offline) {
-    content=art("home","sn-stamp")+title("Let’s reconnect","We’ll check the apartment before showing your private things.")+
+    content=art("home","sn-stamp")+title("Let’s reconnect",session.needsConfirmation?
+      "We couldn’t confirm the change to your apartment. We’ll check its status without sending the request again.":
+      device.data.pending?"Your last change is saved. We’ll finish it when you’re back online.":
+      "We’ll check the apartment before showing your private things.")+
       primary("retry","Try again",moving)
     if(device.native)content+=secondary("classics","Original date-night games")
   } else if(swapping && s) {
     const next=other(s.seat)
-    content=faceSVG(s.characters[next],"open",s.looks[next])+title("Pass to "+s.names[next],"Your turn is covered.")+
+    content=faceSVG(s.characters[next],"open",s.looks[next])+title("Pass to "+s.names[next],"Your turn is covered.")+trouble+
       primary("take","I’m ready",moving)+secondary("stay","Cancel handoff")
   } else if(privacy) {
     const name=session.local && s ? "Continue as "+s.names[s.seat] : "Continue"
-    content=art("home","sn-stamp")+title("Welcome back")+
+    content=art("home","sn-stamp")+title("Welcome back")+trouble+
       primary("resume",name,moving)+(s && session.local ? secondary("swap","Switch partner"):"")
   }
   app.inert=!!content
@@ -68,11 +84,12 @@ function cover() {
     veil.innerHTML=markup
     if(content && !suspended)veil.querySelector("button")?.focus({preventScroll:true})
   }
+  if(!content && later)toast(later)
 }
 
 function changed() {
   const home=session.home ?? ""
-  if(home!==lastHome){
+  if(home!==lastHome && !(session.problem instanceof Offline)){
     const ended=lastHome && !home && session.status
     swapping=false
     lastHome=home
@@ -96,9 +113,22 @@ function changed() {
 }
 session.onChange=changed
 session.onWarning=warning
+// A change that finished after a reconnect. Its page may still hold the draft.
+session.onReplay=change=>{
+  const command=record(change) && change.type==="act" && record(change.command) ? change.command : undefined
+  const action=command?.area==="mail" && record(command.action) ? command.action : undefined
+  if(action?.type!=="write" || !session.home)return
+  pages.open("notes")
+  toast(record(action.item) && action.item.kind==="gift" ? "Your surprise was sent." : "Your note was sent.")
+}
 function handoff() {
   if(!session.local || !session.screen)return
   swapping=true
+  cover()
+}
+// Resuming a shared phone asks who is holding it before showing a page.
+function hold() {
+  privacy=true
   cover()
 }
 function schedule() {
@@ -107,12 +137,17 @@ function schedule() {
   if(!ready || suspended || !session.active)return
   const {route}=pages.page
   const live=route==="games" || route==="doodle"
-  const ms=session.problem ? 5000 : live ? 175 : session.local ? 475 : route==="apartment" ? 430 : 1150
+  const ms=session.problem ? (misses<3 ? 700 : 5000) : live ? 175 : session.local ? 475 : route==="apartment" ? 430 : 1150
   pollTimer=window.setTimeout(async()=>{
     if(suspended)return
-    try {await session.refresh()}
-    catch(e){warning(e)}
-    finally {schedule()}
+    try {
+      await session.refresh()
+      misses=0
+      if(lastLink && !suspended && !privacy && !swapping)await follow()
+    } catch(e){
+      misses=e instanceof Offline ? misses+1 : 0
+      warning(e)
+    } finally {schedule()}
   },ms)
 }
 async function resume() {
@@ -125,6 +160,8 @@ veil.onclick=async e=>{
   const target=e.target instanceof Element && e.target.closest<HTMLButtonElement>("[data-sn]")
   if(!target || moving || suspended)return
   moving=true
+  blocked=""
+  cover()
   try {
     switch(target.dataset.sn){
       case "retry":case "resume":await resume();break
@@ -147,6 +184,9 @@ async function follow() {
     return
   }
   const key=keyFromLink(href,device.origin)
+  // The shared-phone apartment stays saved. "Resume on one phone" returns to it.
+  if(session.local)await session.exit()
+  if(session.active && !session.status)await session.refresh()
   check(!session.home && !session.status?.invitation,"You already have an apartment or an invitation in progress.")
   device.data.key=key
   await device.save()
@@ -180,6 +220,7 @@ window.addEventListener("pageshow",()=>active(!document.hidden))
 window.addEventListener("online",()=>{if(ready && !suspended && session.problem)void session.refresh().catch(warning)})
 async function start() {
   cover()
+  setTimeout(()=>{slow=true;if(!ready)cover()},2500)
   const url=await device.launch()
   lastLink ||= url ?? ""
   if(location.hash && !device.native)history.replaceState(null,"",location.pathname)
@@ -190,8 +231,4 @@ async function start() {
   if(lastLink && !suspended && !session.problem && !privacy)await follow().catch(warning)
   schedule()
 }
-void start().catch(()=>{
-  veil.hidden=false
-  veil.innerHTML='<div class="sn-body sn-center">'+title("Couldn’t open Snoodle","Your saved data hasn’t been replaced.")+
-    primary("reload","Try again")+'</div>'
-})
+void start().catch(()=>{broken=true;cover()})

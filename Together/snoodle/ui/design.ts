@@ -9,6 +9,7 @@ export interface UI {
   open(route: Route, detail?:string): void
   back():void
   handoff():void
+  hold():void
   toast(text:string):void
   warning(error:unknown):void
 }
@@ -75,6 +76,13 @@ export function lineArt(lines: Stroke[]) {
   }).join("")
 }
 
+const painted = new WeakMap<HTMLElement,string>()
+// Replacing identical markup drops a tap in progress and VoiceOver's place.
+export function paint(root:HTMLElement,html:string) {
+  if (painted.get(root) === html) return
+  painted.set(root,html)
+  root.innerHTML = html
+}
 export function mounted(root:HTMLElement, draw:()=>void, handle:(id:string)=>unknown,
                         warn:(e:unknown)=>void, onClose?:()=>void):Mounted {
   let busy = false
@@ -82,8 +90,13 @@ export function mounted(root:HTMLElement, draw:()=>void, handle:(id:string)=>unk
     const target = e.target instanceof Element && e.target.closest<HTMLButtonElement>("[data-sn]")
     if (!target || target.disabled || busy) return
     busy = true
+    const wait = window.setTimeout(() => target.setAttribute("aria-busy","true"),300)
     try { await handle(target.dataset.sn!) } catch (error) { warn(error) }
-    finally { busy = false }
+    finally {
+      busy = false
+      window.clearTimeout(wait)
+      target.removeAttribute("aria-busy")
+    }
   }
   root.addEventListener("click",listen)
   draw()

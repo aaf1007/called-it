@@ -1,7 +1,7 @@
 import {art,duoSVG} from "../art.ts"
 import {other,safe} from "../core.ts"
 import {gameTitles} from "../life/api.ts"
-import {button,header,mounted,primary,row,secondary,title,type Mount} from "./design.ts"
+import {button,header,mounted,paint,primary,row,secondary,title,type Mount} from "./design.ts"
 import {dateLabel} from "./paper.ts"
 
 export const inbox:Mount = (root,ui,detail) => {
@@ -36,8 +36,8 @@ export const inbox:Mount = (root,ui,detail) => {
       content += row("outgoing/"+outgoing.id,"play",partner+" accepted",gameTitles[outgoing.game],"game")
     else if (outgoing?.status==="waiting")
       content += row("outgoing/"+outgoing.id,"play","Invite sent",gameTitles[outgoing.game],"game")
-    root.innerHTML = header("Inbox")+ '<div class="sn-body inbox-stack">'+content+
-      '<footer class="sn-footer">'+button("notes","Go to Notes")+secondary("write","Write a note")+"</footer></div>"
+    paint(root,header("Inbox")+ '<div class="sn-body inbox-stack">'+content+
+      '<footer class="sn-footer">'+button("notes","Go to Notes")+secondary("write","Write a note")+"</footer></div>")
   }
   return mounted(root,draw,async id => {
     const [act,key] = id.split("/")

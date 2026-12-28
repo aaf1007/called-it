@@ -1,4 +1,4 @@
-import {check, Refusal, other, type Seat} from "../core.ts"
+import {check, record, Refusal, other} from "../core.ts"
 import type {Status, Invitation} from "../life/api.ts"
 import type {Homes,Screen} from "../life/home.ts"
 import {welcome} from "../life/setup.ts"
@@ -9,11 +9,13 @@ export class Session {
   private engine: Homes
   private tasks: Promise<unknown> = Promise.resolve()
   private skew = 0
+  private sample = {time:0,duration:Infinity}
   status?: Status
   screen?: Screen
   problem?: Error
   onChange: () => void = () => {}
   onWarning: (error:unknown) => void = () => {}
+  onReplay: (command:object) => void = () => {}
 
   constructor(storage:StoragePort,engine:Homes) {
     this.storage = storage
@@ -23,6 +25,10 @@ export class Session {
   get local() { return this.storage.data.useLocal ? this.storage.data.local : undefined }
   get home() { return this.local?.id ?? this.status?.apartment?.id }
   get active() { return !!this.local || this.storage.signed }
+  get needsConfirmation() {
+    const command = this.storage.data.pending?.command
+    return record(command) && ["unlink","approve","confirm","consent","request"].includes(String(command.type))
+  }
   get prefs() {
     const seat = this.screen?.seat ?? 0
     check(this.home)
@@ -71,7 +77,7 @@ export class Session {
   }
   switchSeat() { return this.queue(() => this.offline(undefined,true)) }
 
-  private async remote(pending?: Pending, history = false): Promise<void> {
+  private async remote(pending?: Pending, history = false, deferRender = false): Promise<boolean> {
     const data = this.storage.data
     const prior = this.status
     const sent = Date.now()
@@ -80,7 +86,12 @@ export class Session {
       home:prior?.apartment?.id,revision:this.screen ? prior?.apartment?.revision : undefined,
     })
     const received = Date.now()
-    if (received - sent < 1500) this.skew = status.now - Math.round((sent+received)/2)
+    const duration = received - sent
+    if (duration >= 0 && duration < 3000 && (duration <= this.sample.duration ||
+        received - this.sample.time > 60_000 || received < this.sample.time)) {
+      this.skew = status.now - Math.round((sent+received)/2)
+      this.sample = {time:received,duration}
+    }
     const changed = prior?.account !== status.account || prior?.apartment?.id !== status.apartment?.id
     const previous = prior?.apartment?.id
     if (previous && changed) {
@@ -97,29 +108,45 @@ export class Session {
       this.screen = status.apartment.screen ?? this.screen
       check(this.screen,"Please open Snoodle again.")
     } else this.screen = undefined
-    if (pending) delete data.pending
-    if (changed || pending) await this.storage.save()
-    if (update) this.onChange()
+    if (pending) {
+      const command = pending.command
+      const payload = record(command) && command.type==="act" && record(command.command) ? command.command : null
+      const action = payload?.area === "mail" && record(payload.action) ? payload.action : null
+      // Clear only this version, in the same save as its receipt. A new draft
+      // typed while the phone was sending belongs to the next letter.
+      if (this.screen && pending.home === this.home && action?.type==="write" &&
+          record(action.item) && action.item.kind==="note" && this.prefs.note === action.item.text) {
+        delete this.prefs.note
+      }
+      delete data.pending
+    }
+    if (changed || pending) {
+      try { await this.storage.save() }
+      catch { this.onWarning(new Refusal("Your change reached Snoodle. Free some storage to save it on this phone.")) }
+    }
+    if (update && !deferRender) this.onChange()
+    return update
   }
 
   private fail(error: unknown) {
     if (error instanceof Offline || error instanceof SignInNeeded) {
       this.problem = error
       this.screen = undefined
-      this.status = undefined
+      if (error instanceof SignInNeeded) this.status = undefined
+      else if (this.status?.apartment) delete this.status.apartment.screen
       this.onChange()
     }
     throw error
   }
 
-  private async retry(pending: Pending): Promise<void> {
+  private async retry(pending: Pending): Promise<boolean> {
     const {data} = this.storage
     if (this.status?.account !== pending.account || pending.home !== this.home) {
       delete data.pending
       await this.storage.save()
-      return
+      return false
     }
-    try { await this.remote(pending) }
+    try { await this.remote(pending); return true }
     catch (error) {
       if (error instanceof Refusal) {
         delete data.pending
@@ -134,9 +161,23 @@ export class Session {
       if (this.local) return this.offline()
       if (!this.storage.signed) return
       try {
-        await this.remote(undefined,history)
         const pending = this.storage.data.pending
-        if (pending) await this.retry(pending)
+        const render = await this.remote(undefined,history,!!pending)
+        if (!pending) return
+        // A reconnect can discover a completed unlink, but it must never start
+        // one. Confirming access also requires a fresh decision after a loss.
+        if (this.needsConfirmation) {
+          delete this.storage.data.pending
+          if (render) this.onChange()
+          await this.storage.save()
+          if (pending.home === this.home) this.onWarning(new Refusal("Check the current status before confirming again."))
+          return
+        }
+        try {
+          if (await this.retry(pending)) this.onReplay(pending.command)
+        } finally {
+          if (render) this.onChange()
+        }
       } catch (error) { this.fail(error) }
     })
   }
@@ -182,7 +223,10 @@ export class Session {
       const data = this.storage.data
       if (this.local) data.useLocal = false
       else {
-        if (this.storage.signed) await this.storage.api("logout",{})
+        if (this.storage.signed) {
+          try { await this.storage.api("logout",{}) }
+          catch (e) { if (!(e instanceof SignInNeeded)) throw e }
+        }
         delete data.key
         delete data.pending
         data.preferences = Object.fromEntries(Object.entries(data.preferences).filter(([key]) =>

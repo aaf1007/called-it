@@ -1,7 +1,7 @@
 import {art,faceSVG} from "../art.ts"
 import {check,other,safe,type Creation,type Memory} from "../core.ts"
 import type {PrivateArchive} from "../life/api.ts"
-import {button,header,icon,mounted,pressed,primary,row,secondary,title,type Mount} from "./design.ts"
+import {button,header,icon,mounted,paint,pressed,primary,row,secondary,title,type Mount} from "./design.ts"
 import {keyPage} from "./key.ts"
 import {input} from "./move.ts"
 import {dateLabel,itemIcon,paper} from "./paper.ts"
@@ -34,7 +34,7 @@ export const keepsakes:Mount = (root,ui,detail) => {
     const account = session.status
     const s = session.screen
     if (archive) {
-      root.innerHTML = header("Archive")+'<div class="sn-body">'+archived(account?.history ?? [],inspect)+"</div>"
+      paint(root,header("Archive")+'<div class="sn-body">'+archived(account?.history ?? [],inspect)+"</div>")
       return
     }
     if (!s) return
@@ -72,7 +72,7 @@ export const keepsakes:Mount = (root,ui,detail) => {
       body += s.memories.map(itemRow).join("") || "<p>Completed questions, stories, dates and framed drawings will appear here.</p>"
       if (account?.archives) body+=secondary("history","My private archive")
     }
-    root.innerHTML = header(confirm?"Unlinking":"Keepsakes")+'<div class="sn-body account-page">'+body+"</div>"
+    paint(root,header(confirm?"Unlinking":"Keepsakes")+'<div class="sn-body account-page">'+body+"</div>")
   }
   const go = () => {draw();root.scrollTop=0}
   return mounted(root,draw,async id => {
@@ -151,7 +151,7 @@ export const settings:Mount = (root,ui,detail) => {
       if (device.native) body+=row("classics","play","Original games","Date shows, arcade nights and more","game")
       body+=secondary("ask",account?"Sign out":"Back to welcome")
     }
-    root.innerHTML=header("Settings")+'<div class="sn-body account-page">'+body+"</div>"
+    paint(root,header("Settings")+'<div class="sn-body account-page">'+body+"</div>")
   }
   const listener=(e:Event) => {if(e.target instanceof HTMLInputElement)name=e.target.value}
   root.addEventListener("input",listener)

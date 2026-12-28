@@ -114,6 +114,9 @@ export function navigation(app:HTMLElement,ui:UI) {
   }
   function update(force=false) {
     const {screen}=session
+    // Leave the page under its cover until the apartment has been checked
+    // again. A different account, home or seat still clears it below.
+    if(session.problem && !screen)return
     const key=screen ? session.home+"/"+screen.seat : ""
     if(key!==identity){
       if(!screen || !identity || !key.startsWith(identity.slice(0,-1))) {
@@ -123,7 +126,6 @@ export function navigation(app:HTMLElement,ui:UI) {
       identity=key
       force=true
     }
-    if(session.problem && !screen) {clear();return}
     if(mounted && !force)mounted.update()
     else {
       clear()
