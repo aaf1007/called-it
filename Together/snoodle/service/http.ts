@@ -3,7 +3,7 @@ import {isIP} from "node:net"
 import {Busy,check,Closed,record,Refusal,safe} from "../core.ts"
 import type {Homes} from "../life/home.ts"
 import {apartments} from "./apartments.ts"
-import {Database} from "./database.ts"
+import {Database,digest} from "./database.ts"
 import {identity,SignedOut,type Providers} from "./identity.ts"
 import {widgets} from "./widgets.ts"
 
@@ -97,6 +97,23 @@ export function service(db: Database, engine: Homes, providers: Providers, site:
     }
     if (path === "widget") return {state:desk.read(session,input,Date.now())}
     const uid = auth.authorized(session)
+    if (path === "account") {
+      auth.throttle("account/" + uid,20,60_000)
+      check(input.account === digest("device/" + uid),"Check which account is signed in.")
+      if (input.action === "signOutOthers") {
+        db.run("DELETE FROM sessions WHERE uid=? AND key<>?",uid,digest(session))
+        return {}
+      }
+      const home = db.member(uid)?.home
+      check((home ?? null) === input.home,"Your apartment changed. Review it before deleting.")
+      const removal = {uid,session,home}
+      if (input.action === "begin") return auth.start(input,removal)
+      check(input.action === "delete")
+      await auth.confirmDeletion(input,removal)
+      check(auth.authorized(session) === uid)
+      rooms.erase(uid,home,Date.now())
+      return {deleted:true}
+    }
     if (path === "grant") return desk.link(session,uid,input.home)
     if (path === "logout") { auth.signOut(session); return {} }
     check(path === "sync")

@@ -9,25 +9,48 @@ import {picture,sections} from "./sections.ts"
 export function apartments(db: Database, engine: Homes) {
   const keys = invitations(db)
 
-  function separate(member: Member, now: number, replacing = false): Home {
+  function separate(member: Member, now: number, reason: "unlink" | "switch" | "erase"): Home {
     const {home} = member
     const {state} = db.load(home)
     engine.tick(state,now)
     const partner = keys.partner(member)
     for (const {uid,seat} of [member,partner]) {
-      const items = archive(state.shelf,seat)
-      db.run("INSERT INTO archives VALUES(?,?,?,?)",uid,home,now,JSON.stringify(items))
+      if (reason !== "erase" || uid !== member.uid) {
+        const items = archive(state.shelf,seat)
+        // Account deletion withdraws sharing in the current apartment. Their
+        // partner keeps their own drafts, strokes and separate contributions.
+        if (reason === "erase") items.together = []
+        db.run("INSERT INTO archives VALUES(?,?,?,?)",uid,home,now,JSON.stringify(items))
+      }
       db.run("DELETE FROM invites WHERE owner=? OR guest=?",uid,uid)
     }
     db.run("DELETE FROM apartments WHERE id=?",home)
-    if (replacing) db.run("DELETE FROM sessions WHERE uid=?",partner.uid)
+    if (reason === "switch") db.run("DELETE FROM sessions WHERE uid=?",partner.uid)
     return state
+  }
+
+  function erase(uid:string, home:string|undefined, now:number) {
+    db.transaction(()=>{
+      const member = db.member(uid)
+      check(member?.home === home,"Your apartment changed. Check it before deleting your account.")
+      if (member) separate(member,now,"erase")
+      const invite = keys.pending(uid,now)
+      if (invite?.side === "guest") {
+        keys.apply(uid,{type:"withdraw",id:invite.id,knock:invite.knock},now,()=>check(false))
+      }
+      db.run("DELETE FROM invites WHERE owner=? OR guest=?",uid,uid)
+      db.run("DELETE FROM archives WHERE uid=?",uid)
+      db.run("DELETE FROM sessions WHERE uid=?",uid)
+      db.run("DELETE FROM challenges WHERE address=?",uid)
+      db.run("DELETE FROM receipts WHERE uid=?",uid)
+    })
+    db.sql.exec("PRAGMA wal_checkpoint(TRUNCATE)")
   }
   function change(uid: string, cmd: Record<string,unknown>, now: number): void {
     const {type,home} = cmd
     if (type === "unlink") {
       if (typeof home === "string" && db.get("SELECT 1 FROM archives WHERE home=? AND uid=?",home,uid)) return
-      separate(db.require(uid,home),now)
+      separate(db.require(uid,home),now,"unlink")
       return
     }
     if (type === "consent") {
@@ -50,7 +73,7 @@ export function apartments(db: Database, engine: Homes) {
         return
       }
       const member = db.require(key.owner,key.home)
-      const old = separate(member,now,true)
+      const old = separate(member,now,"switch")
       const next = engine.replace(old,other(member.seat),name,now)
       if (member.seat === 0) db.open(next,member.uid,guest)
       else db.open(next,guest,member.uid)
@@ -118,6 +141,6 @@ export function apartments(db: Database, engine: Homes) {
       game:invite ? gameTitles[invite.game] : undefined, challenge:invite?.id,
     }
   }
-  return {request, peek:keys.peek, widget}
+  return {request, peek:keys.peek, widget, erase}
 }
 export type Apartments = ReturnType<typeof apartments>

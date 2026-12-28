@@ -4,11 +4,12 @@ import nodemailer from "nodemailer"
 import {Busy, check, record, Refusal} from "../core.ts"
 import {Database, digest, token, validToken} from "./database.ts"
 
-type SendCode = (email:string,code:string) => Promise<void>
+type SendCode = (email:string,code:string,reason:"access" | "deletion") => Promise<void>
 type VerifyApple = (jwt:string,nonce:string) => Promise<string>
 export interface Providers {
   send?: SendCode
   verify?: VerifyApple
+  revoke?: (authorizationCode:string,subject:string,nonce:string) => Promise<void>
   // Restricted to the isolated loopback test service. No external delivery.
   sandbox?: boolean
 }
@@ -31,10 +32,11 @@ export function smtp(options: {host:string,port:number,user:string,password:stri
     host,port,auth:{user,pass:password},secure:port === 465,requireTLS:true,disableFileAccess:true,
     disableUrlAccess:true,connectionTimeout:10_000,greetingTimeout:10_000,socketTimeout:15_000,
   })
-  return async (address,code) => {
+  return async (address,code,reason) => {
+    const purpose = reason === "deletion" ? "account deletion" : "sign-in"
     await mailer.sendMail({
-      from,to:{name:"",address},subject:"Your Snoodle sign-in code",
-      text:"Your Snoodle code is " + code + ". It expires in 10 minutes.\n\n" +
+      from,to:{name:"",address},subject:"Your Snoodle "+purpose+" code",
+      text:"Your Snoodle "+purpose+" code is " + code + ". It expires in 10 minutes.\n\n" +
         "Keep this code to yourself. If you didn’t request it, you can ignore this message.",
     })
   }
@@ -45,6 +47,18 @@ interface Challenge {
   address:string
   attempts:number
   expires:number
+}
+
+interface Deletion {
+  session: string
+  uid: string
+  home?: string
+}
+
+// A login challenge cannot authorize removal. Deletion is bound to the
+// requesting session and the exact pairing that the person reviewed.
+function challengeKey(key:string, removal?:Deletion):string {
+  return removal ? digest(["delete",removal.session,removal.home ?? "",key].join("/")) : digest(key)
 }
 
 export class SignedOut extends Error {}
@@ -60,15 +74,17 @@ export function identity(db: Database, providers: Providers, clock = Date.now) {
     if (!row || row.count > max) throw new Busy("Please wait before trying again.")
   }
 
-  async function start(body: unknown) {
+  async function start(body: unknown, removal?:Deletion) {
     check(record(body))
     const key = token()
+    const ticket = challengeKey(key,removal)
     const now = clock()
     db.run("DELETE FROM challenges WHERE expires<=?",now)
     db.run("DELETE FROM sessions WHERE expires<=?",now)
     if (body.method === "apple") {
       check(providers.verify,"Apple sign-in isn’t configured on this server.")
-      db.run("INSERT INTO challenges VALUES(?,?,?, ?,0)",digest(key),"apple","",now+timeout)
+      if (removal) check(providers.revoke,"Apple account verification is unavailable.")
+      db.run("INSERT INTO challenges VALUES(?,?,?, ?,0)",ticket,"apple","",now+timeout)
       return {key}
     }
     check(body.method === "email" && typeof body.email === "string")
@@ -78,31 +94,35 @@ export function identity(db: Database, providers: Providers, clock = Date.now) {
       "Enter one valid email address.")
     if (providers.sandbox) check(email.endsWith("@example.test"),"Use an @example.test address on this test server.")
     const address = digest("email/" + email)
+    check(!removal || removal.uid === address,"Use the email address you signed in with.")
     throttle(address,6,timeout)
     throttle(address + "/day",20,86_400_000)
     if (!providers.sandbox) throttle("outgoing-email",300,60_000)
     const code = String(randomInt(100_000_000)).padStart(8,"0")
-    db.run("INSERT INTO challenges VALUES(?,?,?,?,0)",digest(key),address,digest(key + code),now+timeout)
+    db.run("INSERT INTO challenges VALUES(?,?,?,?,0)",ticket,address,digest(key + code),now+timeout)
     if (providers.sandbox) return {key, testCode:code}
     try {
-      await providers.send!(email,code)
+      await providers.send!(email,code,removal ? "deletion" : "access")
       return {key}
     } catch {
-      db.run("DELETE FROM challenges WHERE key=?",digest(key))
+      db.run("DELETE FROM challenges WHERE key=?",ticket)
       throw new Refusal("Your code couldn’t be sent. Try again shortly.")
     }
   }
-  async function verify(body: unknown) {
+  async function authenticate(body: unknown, removal?:Deletion) {
     check(record(body) && validToken(body.key) && typeof body.proof === "string",invalid)
     const {key,proof} = body
+    const ticket = challengeKey(key,removal)
     const challenge = db.get<Challenge>(`UPDATE challenges SET attempts=attempts+1
-      WHERE key=? AND attempts<5 AND expires>? RETURNING *`,digest(key),clock())
+      WHERE key=? AND attempts<5 AND expires>? RETURNING *`,ticket,clock())
     check(challenge,invalid)
     let uid: string
+    let subject: string | undefined
     if (challenge.address === "apple") {
       check(providers.verify && proof.length <= 8192)
       try {
-        uid = digest("apple/" + await providers.verify(proof,key))
+        subject = await providers.verify(proof,key)
+        uid = digest("apple/" + subject)
       } catch {
         throw new Refusal("Apple sign-in couldn’t be verified. Try signing in again.")
       }
@@ -111,9 +131,24 @@ export function identity(db: Database, providers: Providers, clock = Date.now) {
         timingSafeEqual(Buffer.from(challenge.proof),Buffer.from(digest(key+proof))),invalid)
       uid = challenge.address
     }
+    check(!removal || uid === removal.uid,"Confirm with the same sign-in you used for this account.")
+    const removed = db.run("DELETE FROM challenges WHERE key=? AND expires>?",ticket,clock())
+    check(removed.changes === 1,invalid)
+    if (removal && subject) {
+      const {authorizationCode} = body
+      check(providers.revoke && typeof authorizationCode==="string" && authorizationCode.length>0 &&
+        authorizationCode.length<=4096,"Verify your Apple account again.")
+      try {
+        await providers.revoke(authorizationCode,subject,key)
+      } catch {
+        throw new Refusal("Apple couldn’t disconnect this account. Verify again to retry.")
+      }
+    }
+    return uid
+  }
+  async function verify(body:unknown) {
+    const uid = await authenticate(body)
     return db.transaction(() => {
-      const removed = db.run("DELETE FROM challenges WHERE key=? AND expires>?",digest(key),clock())
-      check(removed.changes === 1,invalid)
       const session = token()
       db.run("INSERT INTO sessions VALUES(?,?,?)",digest(session),uid,clock()+90*86_400_000)
       return {session}
@@ -127,5 +162,6 @@ export function identity(db: Database, providers: Providers, clock = Date.now) {
   }
   function signOut(session: string): void { db.run("DELETE FROM sessions WHERE key=?",digest(session)) }
 
-  return {start,verify,authorized,signOut,throttle}
+  return {start,verify,authorized,signOut,throttle,
+    confirmDeletion:(body:unknown,removal:Deletion)=>authenticate(body,removal)}
 }
