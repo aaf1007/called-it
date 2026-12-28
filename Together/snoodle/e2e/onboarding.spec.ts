@@ -76,6 +76,26 @@ test("a shared phone covers handoffs and keeps daily progress on reload",async({
   await expect(page.getByText("1/3",{exact:true})).toBeVisible()
 })
 
+test("compact names clear the keyboard and passing the phone never requests live drawing",async({page})=>{
+  await openApp(page)
+  await tap(page,"local")
+  await page.setViewportSize({width:390,height:477})
+  await page.locator("#app").evaluate(app=>(app as HTMLElement).style.setProperty("--sat","57px"))
+  await fill(page,"name","Lou")
+  await fill(page,"partner","Rae")
+  const next=page.locator("[data-sn=next]")
+  await expect(next).toBeInViewport({ratio:1})
+  expect(await next.evaluate(e=>innerHeight-e.getBoundingClientRect().bottom)).toBeGreaterThan(14)
+  await page.setViewportSize({width:390,height:844})
+  await tap(page,"next","skip","skip","handoff","take","play","doodle")
+  await expect(page.getByText("Lou goes first")).toBeVisible()
+  await expect(page.getByRole("button",{name:"Invite Lou to draw live"})).toBeVisible()
+  await page.getByRole("button",{name:"Pass to Lou"}).tap()
+  await tap(page,"take")
+  await expect(page.getByText("Your turn, Lou!")).toBeVisible()
+  await expect(page.locator(".invitation")).toHaveCount(0)
+})
+
 test("a temporarily busy invitation survives relaunch, cancellation really closes it",async({page,browser,baseURL})=>{
   const guest=await browser.newPage({baseURL,isMobile:true,hasTouch:true})
   try {
