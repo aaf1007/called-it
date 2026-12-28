@@ -1,0 +1,470 @@
+.sn .daily-games .race {
+  --wash: #cdf6e6;
+  background: var(--wash);
+  --raceInk: #13654e;
+  --board: #77d3a7;
+  --boardLip: #50b88a;
+  --pressed: #1b8059;
+  --tint: #def8ea;
+}
+.sn .daily-games .race.seat1 {
+  --wash: #d8eeff;
+  --raceInk: #185b93;
+  --board: #83bff0;
+  --boardLip: #589dd9;
+  --pressed: #296dab;
+  --tint: #e1f1ff;
+}
+.sn .daily-games .duelCount {
+  font: var(--sn-font-title);
+  font-size: 48px;
+  color: var(--raceInk);
+}
+.sn .daily-games .matchEyebrow {
+  font: var(--sn-font-caption);
+  font-size: 0.8125rem;
+  letter-spacing: 1.4px;
+  color: var(--raceInk);
+  text-transform: uppercase;
+}
+.sn .daily-games .duelSheet h1 {
+  margin: 8px 0;
+  font-size: clamp(1.75rem, 8.6cqw, 2.125rem);
+}
+.sn .daily-games .duelSheet > p {
+  margin: 15px 0;
+  font-size: 0.9375rem;
+  color: #536178;
+}
+.sn .daily-games .duelRules {
+  display: grid;
+  gap: 8px;
+  padding: 10px 0 7px;
+}
+.sn .daily-games .duelRule {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 16px;
+  min-height: 68px;
+  font: var(--sn-font-detail);
+  font-size: 1rem;
+  line-height: 1.29;
+}
+.sn .daily-games .duelRule svg {
+  width: 61px;
+  background: #f1eaff;
+  border-radius: 18px;
+  padding: 4px;
+}
+.sn .daily-games .duelRule:first-child svg {
+  background: #d9f7e8;
+}
+.sn .daily-games .duelRule:last-child svg {
+  background: #fff2cd;
+  padding: 6px;
+}
+
+/* Give the grid the space between the clock and the private list. The
+   square must stay put as the player collects words and swipes diagonally. */
+.sn .daily-games:has(.raceTrack) {
+  height: 100%;
+}
+.sn .daily-games .race:has(.raceTrack) {
+  display: grid;
+  grid-template-rows: auto auto minmax(204px, 1fr) auto;
+}
+.sn .daily-games .raceTrack {
+  padding: 0 var(--inset) 16px;
+}
+.sn .daily-games .raceTop {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  min-height: 50px;
+}
+.sn .daily-games .racer,
+.sn .daily-games .raceActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+}
+.sn .daily-games .raceActions {
+  flex: 1 0 55%;
+  justify-content: space-between;
+}
+.sn .daily-games .raceTop svg {
+  width: 44px;
+  background: white;
+  border-radius: 50%;
+}
+.sn .daily-games .raceTop b {
+  font: var(--sn-font-row);
+  font-size: min(1.125rem, 5.5cqw);
+}
+.sn .daily-games .duelTime {
+  font: var(--sn-font-title);
+  font-size: 1.875rem;
+  flex: none;
+  width: 2em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sn .daily-games .finishEarly {
+  font: var(--sn-font-caption);
+  color: var(--raceInk);
+  text-align: right;
+}
+.sn .daily-games .timeBar {
+  height: 9px;
+  background: #fff9;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 7px 0 0;
+}
+.sn .daily-games .timeBar div {
+  height: 100%;
+  background: var(--boardLip);
+  border-radius: 10px;
+}
+.sn .daily-games .urgent .timeBar div {
+  background: #ff5e79;
+}
+.sn .daily-games .urgent .duelTime {
+  color: #b12651;
+}
+
+.sn .daily-games .wordBed {
+  /* Match the 346-unit coordinate space used by centre() and tileAt(). */
+  --key: calc(100% * 76 / 346);
+  position: relative;
+  place-self: center;
+  height: 100%;
+  max-height: calc(100cqw - 2 * var(--inset));
+  aspect-ratio: 1;
+  display: grid;
+  place-content: center;
+  grid-template-columns: repeat(4, var(--key));
+  grid-template-rows: repeat(4, var(--key));
+  gap: calc(100% * 8 / 346);
+  border-radius: 24px;
+  background: var(--board);
+  box-shadow: 0 5px var(--boardLip);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.sn .daily-games .wordBed > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sn .daily-games .letter {
+  background: #fffefa;
+  color: #263b46;
+  border-radius: 17px;
+  font: var(--sn-font-title);
+  font-size: clamp(25px, 9cqw, 38px);
+  box-shadow: 0 4px var(--boardLip);
+  z-index: 1;
+  touch-action: none;
+  user-select: none;
+}
+.sn .daily-games .letter[aria-pressed="true"] {
+  background: var(--pressed);
+  box-shadow: 0 4px #265459;
+  color: #fff;
+}
+.sn .daily-games .letter.tip {
+  background: #ffcd54;
+  color: #513807;
+  box-shadow: 0 4px #e19725;
+}
+.sn .daily-games .letter:disabled {
+  opacity: 0.58;
+}
+
+.sn .daily-games .trailPane {
+  margin-top: 22px;
+  padding-top: 17px;
+  padding-bottom: 8px;
+}
+.sn .daily-games .wordControls {
+  display: grid;
+  grid-template-columns: 50px 1fr 50px;
+  align-items: center;
+  gap: 5px;
+}
+.sn .daily-games .findMark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  min-height: 46px;
+  border-radius: 50%;
+  background: var(--tint);
+}
+.sn .daily-games .findMark svg {
+  width: 44px;
+}
+.sn .daily-games .findMark svg + svg,
+.sn .daily-games .collected .findMark svg:first-child {
+  display: none;
+}
+.sn .daily-games .collected .findMark {
+  background: var(--pressed);
+}
+.sn .daily-games .collected .findMark svg + svg {
+  display: block;
+  width: 28px;
+}
+.sn .daily-games .collected .spelling {
+  color: var(--raceInk);
+}
+.sn .daily-games .backTrail {
+  width: 50px;
+  min-height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: #f0f4f9;
+}
+.sn .daily-games .backTrail svg {
+  width: 23px;
+}
+.sn .daily-games .backTrail:disabled {
+  color: #a2afbf;
+}
+.sn .daily-games .spelling {
+  font: var(--sn-font-title);
+  font-size: min(1.625rem, 8.5cqw);
+  letter-spacing: -0.4px;
+  min-width: 0;
+  text-align: center;
+}
+.sn .daily-games .growTip {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  min-height: 2lh;
+  line-height: 1.13;
+  overflow-wrap: anywhere;
+  font-size: min(0.9375rem, 5.5cqw);
+  font-weight: 820;
+  color: var(--raceInk);
+  margin: 15px auto 5px;
+}
+.sn .daily-games .bagTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding-top: 12px;
+  border-top: 2px solid #eceef4;
+}
+.sn .daily-games .bagTitle b {
+  font: var(--sn-font-row);
+  font-size: min(1.0625rem, 6cqw);
+  flex: none;
+}
+.sn .daily-games .bagTitle span,
+.sn .daily-games .emptyFinds {
+  font: var(--sn-font-detail);
+  font-size: min(0.875rem, 5cqw);
+  color: #536178;
+}
+.sn .daily-games .bagTitle span {
+  text-align: right;
+}
+.sn .daily-games .trailPane .mine {
+  display: flex;
+  align-content: flex-start;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 0.9375rem;
+  /* Two rows of chips plus breathing room for the collection animation. */
+  height: calc(2lh + 35px);
+  padding-block: 2px;
+  overflow: auto;
+  margin-top: 12px;
+  overscroll-behavior: contain;
+}
+.sn .daily-games .trailPane .mine span:not(.emptyFinds) {
+  padding: 6px 11px;
+  background: var(--tint);
+  color: var(--raceInk);
+  border-radius: 13px;
+  font-weight: 930;
+}
+.sn .daily-games .emptyFinds {
+  display: block;
+  text-align: center;
+  border: 2px dashed #dfe4ea;
+  border-radius: 16px;
+  width: 100%;
+  padding: 17px 10px;
+}
+
+.sn .daily-games .duelEnd h1 {
+  margin: 6px 0;
+}
+.sn .daily-games .duelEnd > p {
+  margin: 5px 0 13px;
+}
+.sn .daily-games .scoreLists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.sn .daily-games .raceColumn {
+  background: #e3f8ed;
+  padding: 10px 7px;
+  border-radius: 18px;
+  color: #155e46;
+}
+.sn .daily-games .raceColumn + .raceColumn {
+  background: #e0f1ff;
+  color: #185b93;
+}
+.sn .daily-games .raceColumn strong,
+.sn .daily-games .raceWords span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+}
+.sn .daily-games .raceColumn strong {
+  font: var(--sn-font-row);
+  font-size: 1rem;
+  padding: 2px 5px 10px;
+  flex-wrap: wrap;
+}
+.sn .daily-games .raceWords {
+  max-height: 172px;
+  min-height: 158px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.sn .daily-games .raceWords span {
+  background: #fffd;
+  border-radius: 10px;
+  padding: 6px 8px;
+  margin-bottom: 4px;
+  font-size: 0.875rem;
+  font-weight: 920;
+  overflow-wrap: anywhere;
+}
+.sn .daily-games .raceWords b {
+  flex: none;
+}
+.sn .daily-games .raceWords .bigFind {
+  background: #ffdf85;
+  color: #743e0a;
+}
+.sn .daily-games .raceWords .crossed {
+  color: #535f74;
+  background: #fff9;
+}
+.sn .daily-games .raceWords em {
+  display: block;
+  color: #53627b;
+  font-size: 0.875rem;
+  padding: 7px 0;
+}
+.sn .daily-games .duelEnd .prize {
+  margin: 9px auto;
+}
+.sn .daily-games .raceColumn strong b {
+  flex: none;
+}
+.sn .daily-games .raceWords s {
+  overflow-wrap: anywhere;
+}
+
+@container (max-width: 365px) {
+  .sn .daily-games .raceTop b {
+    font-size: min(0.9375rem, 5.5cqw);
+  }
+  .sn .daily-games .raceTop svg {
+    width: 34px;
+  }
+  .sn .daily-games .duelTime {
+    font-size: 1.625rem;
+  }
+}
+
+/* Keep the countdown above the longer instructions at accessibility sizes. */
+@container (width < 20rem) {
+  .sn .daily-games .duelSheet:has(.duelCount) {
+    display: flex;
+    flex-direction: column;
+  }
+  .sn .daily-games .duelSheet:has(.duelCount) .duelRules {
+    order: 1;
+  }
+}
+
+@media (max-height: 740px) {
+  .sn .daily-games .duelSheet {
+    padding-block: 14px 16px;
+  }
+  .sn .daily-games .duelRules {
+    padding: 4px 0;
+    gap: 5px;
+  }
+  .sn .daily-games .duelRule {
+    min-height: 54px;
+    gap: 10px;
+  }
+  .sn .daily-games .duelRule svg {
+    width: 47px;
+  }
+  .sn .daily-games .duelSheet > p {
+    margin: 9px 0;
+  }
+  .sn .daily-games .raceTop {
+    min-height: 44px;
+  }
+  .sn .daily-games .timeBar {
+    margin-top: 4px;
+  }
+  .sn .daily-games .raceTrack {
+    padding-bottom: 10px;
+  }
+  .sn .daily-games .trailPane {
+    margin-top: 15px;
+    padding-top: 10px;
+  }
+  .sn .daily-games .growTip {
+    margin: 6px auto 4px;
+  }
+  .sn .daily-games .bagTitle {
+    padding-top: 6px;
+  }
+  .sn .daily-games .trailPane .mine {
+    margin-top: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sn .daily-games .collected .findMark,
+  .sn .daily-games .trailPane .mine span:first-child:not(.emptyFinds) {
+    animation: daily-games-word 0.22s ease-out;
+  }
+}
+@keyframes daily-games-word {
+  from {
+    transform: scale(0.82);
+  }
+  65% {
+    transform: scale(1.07);
+  }
+  to {
+    transform: scale(1);
+  }
+}
