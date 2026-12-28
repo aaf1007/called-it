@@ -133,7 +133,7 @@ export const settings:Mount = (root,ui,detail) => {
       if (invite) body = keyPage(invite,device.origin,device.native,device.preview)
       else {
         body = title("Partner help","Your own Apple or email sign-in restores your apartment and inbox. If you lose it, you can let your partner help a new account move in.")+
-          '<p>After both confirmations, you keep your pet and furniture. Both inboxes and date plans start empty. Each original account keeps its own creations and only the memories you both saved.</p>'+
+          '<p>After both confirmations, you keep your pet and furniture. Both inboxes and date plans start empty. Each original account keeps its own creations and only the memories you both saved. Phones using the replaced account sign out and lose unsent drafts.</p>'+
           (account.recovery ? '<strong>There’s an active recovery key for your account. Turn help off to cancel it.</strong>' : "")+
           button("consent","Allow "+safe(partner)+" to help me<span>"+(account.help?"On":"Off")+"</span>","privacy-toggle","",pressed(account.help))+
           (account.canHelp ? primary("help","Help "+partner+" return") : "<p>"+safe(partner)+" hasn’t enabled your help.</p>")

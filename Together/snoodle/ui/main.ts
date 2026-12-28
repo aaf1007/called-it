@@ -114,6 +114,10 @@ function changed() {
     }
     if(ended)toast("This apartment is closed. Your private archive is ready.")
   }
+  // A fresh invitation belongs to the tap, even when checking the previous
+  // session signs us out. A widget destination belongs to the old account.
+  const newInvite=session.problem instanceof SignInNeeded && !!device.origin &&
+    lastLink.startsWith(device.origin+"/invite#")
   if(session.problem instanceof SignInNeeded) {
     session.problem=undefined
     privacy=false
@@ -122,13 +126,14 @@ function changed() {
   if (signedOut) {
     leavingOffline=false
     privacy=false
-    lastLink=""
+    if(!newInvite)lastLink=""
     later=""
     notice.hidden=true
     notice.textContent=""
   }
   lastAccount=session.status?.account ?? ""
   pages.update(signedOut)
+  if(newInvite && ready && !suspended)void follow().catch(warning)
   if(!pollTimer && ready && session.active)schedule()
   cover()
 }
@@ -216,7 +221,10 @@ async function follow() {
   const key=keyFromLink(href,device.origin)
   // The shared-phone apartment stays saved. "Resume on one phone" returns to it.
   if(session.local)await session.exit()
-  if(session.active && !session.status)await session.refresh()
+  if(session.active && !session.status) {
+    try {await session.refresh()}
+    catch(error){if(!(error instanceof SignInNeeded))throw error}
+  }
   check(!session.home && !session.status?.invitation,"You already have an apartment or an invitation in progress.")
   device.data.key=key
   await device.save()

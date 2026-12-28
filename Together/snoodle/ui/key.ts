@@ -50,7 +50,7 @@ export function keyPage(t:Invitation,origin:string,native:boolean,preview=false)
     const heading = host ? t.approved ? "One last step" : t.name + " is at the door!" :
       t.approved ? "Ready to come back?" : "You knocked!"
     const warning = t.approved ? (host ? "Your partner must confirm the new account." :
-      "This replaces your old sign-in for the apartment. Earlier notes and drafts stay with the original account.") :
+      "This replaces your old sign-in for the apartment. Earlier notes won’t move here. Your old phones will sign out and lose unsent drafts.") :
       "Compare these stickers in a conversation. Only continue if you know who’s on the other phone."
     const first = host && !t.approved ? primary("approve", recovery ? "Approve new account" : "Let them in") :
       !host && t.approved ? primary("confirm","Confirm new account") : ""

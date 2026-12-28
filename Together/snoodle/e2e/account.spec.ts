@@ -1,8 +1,47 @@
 import {randomUUID} from "node:crypto"
 import {test,expect,type Page} from "@playwright/test"
-import {fill,tap,together,read,openApp,signIn} from "./phones.ts"
+import {fill,tap,together,read,openApp,signIn,spareKey} from "./phones.ts"
 
 const address=()=>randomUUID()+"@example.test"
+test("a successful sign-in survives a failed first refresh",async({page})=>{
+  await openApp(page)
+  await tap(page,"restore")
+  await page.route("**/v1/sync",route=>route.abort(),{times:1})
+  await signIn(page)
+  await expect(page.locator('[data-sn="account"]')).toBeVisible()
+  await expect(page.getByText("Sign in to Snoodle")).toHaveCount(0)
+  await expect(page.locator("#app")).toContainText("Expected an apartment?")
+})
+
+test("sign-out cancellation preserves a pending key and a new link survives an expired session",async({page,browser,baseURL})=>{
+  const guest=await browser.newPage({baseURL,hasTouch:true,isMobile:true})
+  try {
+    await openApp(page)
+    await tap(page,"createHome")
+    await fill(page,"name","Mia")
+    await tap(page,"next","skip","skip","instant","create")
+    await signIn(page)
+    await tap(page,"create")
+    const key=await spareKey(page)
+    await tap(page,"logout")
+    await expect(page.locator("#app")).toContainText("Unsent notes and drafts")
+    await tap(page,"cancelLogout")
+    expect(await spareKey(page)).toBe(key)
+    await openApp(guest)
+    await tap(guest,"restore")
+    await signIn(guest)
+    await expect(guest.locator('[data-sn="account"]')).toBeVisible()
+    await guest.evaluate(url=>{
+      localStorage.setItem("snoodle.session","x".repeat(43))
+      window.snoodleLink?.(url)
+    },key)
+    await expect(guest.getByText("Move in together?")).toBeVisible()
+    await expect(guest.locator('[data-sn="request"]')).toContainText("Sign in to continue")
+    await tap(page,"logout","confirmLogout")
+    await expect(page.locator('[data-sn="restore"]')).toBeVisible()
+  } finally {await guest.close()}
+})
+
 async function verifyDeletion(page:Page,email:string) {
   await fill(page,"email",email)
   await tap(page,"sendCode")

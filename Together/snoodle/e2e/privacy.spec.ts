@@ -80,6 +80,10 @@ test("a draft survives the partner leaving even while this phone is closed",asyn
     await page.locator('[data-sn^="item/"]').first().tap()
     await expect(page.locator(".letter-paper")).toContainText(note)
     await tap(page,"back","back","logout")
+    await expect(page.locator("#app")).toContainText("Unsent notes and drafts")
+    await tap(page,"cancelLogout","archive")
+    await expect(page.getByText("Only on this phone")).toBeVisible()
+    await tap(page,"back","logout","confirmLogout")
     await expect(page.locator('[data-sn="restore"]')).toBeVisible()
     expect(await page.evaluate(()=>localStorage.getItem("snoodle.v1"))).not.toContain(note)
   } finally {await guest.close()}

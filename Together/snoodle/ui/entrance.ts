@@ -9,7 +9,7 @@ import {input,moveAction,movePage,pen,publishSetup,stops,type Stop} from "./move
 import "./entrance.css"
 import "./move.css"
 
-type Stage = Stop | "hello" | "paste" | "accept" | "access" | "sent" | "sign" | "code" | "closed"
+type Stage = Stop | "hello" | "paste" | "accept" | "access" | "sent" | "sign" | "code" | "closed" | "logout"
 const isMove = (step:string): step is Stop => stops.some(s => s === step)
 type Challenge = {key:string,testCode?:string}
 type Intent = "restore" | "create" | "join"
@@ -50,6 +50,8 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
       title(signed ? "Make a home for two" : "A little more us.",
         signed ? "You’re signed in. Create an apartment or use the key your partner sent." :
           "Play a quick game, leave a note and make a place that’s yours.") +
+      (signed && purpose==="restore" && !signed.archives ?
+        "<p>Expected an apartment? Sign out and use the same email or Apple account you used to move in.</p>" : "")+
       '<div class="sn-stack">' + back +
       (online ? row("createHome","home","Create an apartment","Decorate first, then invite your partner.")+
         row("paste","mail","I have a spare key","Open an invitation or recovery link.","note") : "")+
@@ -76,13 +78,16 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
       (purpose === "restore" ? secondary("paste","Use a partner recovery key") : "")
   }
   function body() {
+    if (stage === "logout") return title("Sign out on this phone?",
+      "Unsent notes and drafts saved only on this phone will be erased. Your account and private archive will stay.")+
+      secondary("cancelLogout","Stay signed in")+primary("confirmLogout","Sign out")
     if (stage === "paste") return title("Use a spare key","Paste the invitation you received. You’ll decide whether to join.")+
       input("link","Invitation link",checkKey,'autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste link"')+
       primary("look","Check invitation")+secondary("back","Not now")
     if (stage === "accept" && incoming) {
       const recovery = incoming.kind === "recovery"
       const ask = incoming.access === "ask"
-      const help = recovery ? "Your partner must approve the change. Earlier messages and drafts stay with the original sign-in." :
+      const help = recovery ? "Your partner must approve the change. Earlier messages won’t move here. Your old phones will sign out and lose unsent drafts." :
         ask ? "Ask your partner to approve your knock. Compare the two stickers before moving in." :
           "This key opens the door right away. Only accept if it came from your partner."
       return title(recovery?"Return with a new account?":"Move in together?",help)+
@@ -103,7 +108,7 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
   }
   function draw() {
     if (disposed) return
-    if (session.status?.invitation) stage = "sent"
+    if (session.status?.invitation && stage !== "logout") stage = "sent"
     else if (stage === "sent") stage = "closed"
     if (stage === "hello") inner.innerHTML = hello()
     else if (isMove(stage)) inner.innerHTML = movePage(stage,d,local)
@@ -145,6 +150,8 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
     await device.api("verify",{key,proof})
     code = undefined
     otp = ""
+    // The code has been used. A failed first sync must resume the next step.
+    stage = purpose === "create" ? "access" : purpose === "join" && incoming ? "accept" : "hello"
     await session.refresh()
     if (disposed || session.screen || session.status?.invitation) return
     if (purpose === "join" && data.key) return look(data.key,true)
@@ -216,10 +223,14 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
         otp = ""
         return go("code")
       case "verify": check(code); return verify(code.key,otp.trim())
-      case "logout":
+      case "logout":return go("logout")
+      case "cancelLogout":return go("hello")
+      case "confirmLogout":
+        check(stage==="logout")
         await session.exit()
         return go("hello")
       case "back":
+        if (stage === "logout") return go("hello")
         if (stage === "sign" || stage === "code") {
           code = undefined
           otp = ""
