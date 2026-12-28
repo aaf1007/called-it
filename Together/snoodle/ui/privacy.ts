@@ -127,7 +127,7 @@ export const settings:Mount = (root,ui,detail) => {
     if (page==="name") {
       body = title("Your name")+input("name","Shown in the apartment",name,'maxlength="24"')+primary("save","Save")
     } else if (page==="recovery" && account) {
-      if (invite) body = keyPage(invite,device.origin,device.native)
+      if (invite) body = keyPage(invite,device.origin,device.native,device.preview)
       else {
         body = title("Partner help","Your own Apple or email sign-in restores your apartment and inbox. If you lose it, you can let your partner help a new account move in.")+
           '<p>After both confirmations, you keep your pet and furniture. Both inboxes and date plans start empty. Each original account keeps its own creations and only the memories you both saved.</p>'+
@@ -155,7 +155,8 @@ export const settings:Mount = (root,ui,detail) => {
       if(account) {
         if (session.status?.archives) body+=row("archive","chest","My private archive","Past apartments","note")
         body+=row("recovery","heart","Partner help",invite?"Review a recovery request":account.help?"Enabled for you":"Off for you","game")+
-          row("widgets","mail","Widgets","Notes, hugs and game invites","note")
+          row("widgets","mail","Widgets","Notes, hugs and game invites","note")+
+          row("account","home","Account","Manage other phones or delete your account")
       } else body += row("swap","heart","Pass to "+partner,"Cover your screen for the next turn","note")
       if (device.native) body+=row("classics","play","Original games","Date shows, arcade nights and more","game")
       body+=secondary("ask",account?"Sign out":"Back to welcome")
@@ -172,7 +173,7 @@ export const settings:Mount = (root,ui,detail) => {
       case "name":case "recovery":case "widgets":page=id;break
       case "save": if(await session.send("name",name))page="";break
       case "swap":return ui.handoff()
-      case "apartment":case "inbox":case "keepsakes":return ui.open(id)
+      case "apartment":case "inbox":case "keepsakes":case "account":return ui.open(id)
       case "archive":await session.refresh(true);return ui.open("keepsakes","archive")
       case "classics":return device.classics()
       case "ask":page="exit";break
@@ -185,7 +186,7 @@ export const settings:Mount = (root,ui,detail) => {
       case "copy":case "share":
         check(invite?.key)
         await device.share(invite.key,id==="copy")
-        if(id==="copy")ui.toast("Link copied")
+        if(id==="copy")ui.toast(device.preview?"Invite ready above the phones":"Link copied")
         return
     }
     draw()

@@ -53,7 +53,7 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
       (online ? row("createHome","home","Create an apartment","Decorate first, then invite your partner.")+
         row("paste","mail","I have a spare key","Open an invitation or recovery link.","note") : "")+
       (!data.local && !signed ? row("local","play","Share one phone","Play offline and take private turns.","game"):"")+
-      history + '</div><footer class="sn-footer">'+
+      history + (signed ? secondary("account","Account") : "") + '</div><footer class="sn-footer">'+
       (online ? secondary(signed?"logout":"restore",signed?"Sign out":"Already paired? Sign in") : "")+
       (device.native ? secondary("classics","Original date-night games"):"")+"</footer></section>"
   }
@@ -92,7 +92,7 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
     if (stage === "sign" || stage === "code") return sign()
     if (stage === "access") return access(d)
     if (stage === "sent" && session.status?.invitation) {
-      return keyPage(session.status.invitation,device.origin,device.native)+secondary("logout","Sign out")
+      return keyPage(session.status.invitation,device.origin,device.native,device.preview)+secondary("account","Account")+secondary("logout","Sign out")
     }
     return title("This key is closed","It may have expired or been canceled. An old link can’t open a new apartment.") +
       primary("back","Back to Snoodle")+secondary("paste","Check a different key")
@@ -167,6 +167,7 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
         ui.hold()
         await session.refresh()
         return
+      case "account":return ui.open("account")
       case "archive": await session.refresh(true); ui.open("keepsakes","archive"); return
       case "createHome": case "local": local = id === "local";return go("make")
       case "edit": return go("make")
@@ -198,7 +199,7 @@ export function entrance(root:HTMLElement,ui:UI):Mounted {
       case "share": case "copy":
         check(invite?.key)
         await device.share(invite.key,id === "copy")
-        if (id === "copy") ui.toast("Link copied")
+        if (id === "copy") ui.toast(device.preview?"Invite ready above the phones":"Link copied")
         return
       case "methods": return go("sign")
       case "apple": {

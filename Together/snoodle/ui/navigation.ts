@@ -6,6 +6,7 @@ import {mount as doodle} from "../doodle/view.ts"
 import {mount as games} from "../games/view.ts"
 import {home,journey,closet,daily,streak} from "../today/index.ts"
 import {button,icon,type Mount,type UI} from "./design.ts"
+import {account} from "./account.ts"
 import {entrance} from "./entrance.ts"
 import {inbox} from "./inbox.ts"
 import {notes,badges} from "./notes.ts"
@@ -63,7 +64,7 @@ function activity<V>(name:Activity,mount:(root:HTMLElement,client:Client<V>)=>Mo
   }
 }
 const views:Record<Page,Mount>={
-  home,journey,closet,daily,streak,play,inbox,notes,keepsakes,settings,
+  home,journey,closet,daily,streak,play,inbox,notes,keepsakes,settings,account,
   games:activity("games",games), apartment:activity("apartment",apartment),
   dates:activity("dates",dates),doodle:activity("doodle",doodle),
 }
@@ -118,6 +119,11 @@ export function navigation(app:HTMLElement,ui:UI) {
     // again. A different account, home or seat still clears it below.
     if(session.problem && !screen)return
     const key=screen ? session.home+"/"+screen.seat : ""
+    if (!screen && !session.status && (page.route==="account" || page.route==="keepsakes")) {
+      page=first
+      stack=[]
+      force=true
+    }
     if(key!==identity){
       if(!screen || !identity || !key.startsWith(identity.slice(0,-1))) {
         page=first
@@ -132,8 +138,8 @@ export function navigation(app:HTMLElement,ui:UI) {
       const root=document.createElement("div")
       root.className="sn-scroll"
       const {route,detail}=page
-      const showArchive=route==="keepsakes" && detail==="archive" && session.status
-      if(!screen && !showArchive){
+      const signedPage=session.status && (route==="account" || (route==="keepsakes" && detail==="archive"))
+      if(!screen && !signedPage){
         app.append(root)
         mounted=entrance(root,ui)
         return
@@ -151,7 +157,7 @@ export function navigation(app:HTMLElement,ui:UI) {
   }
   function open(route:Route,detail="") {
     if(route==="classics")return device.classics()
-    if(!session.screen && !(route==="keepsakes" && detail==="archive" && session.status))return
+    if(!session.screen && !(session.status && (route==="account" || (route==="keepsakes" && detail==="archive"))))return
     if(!detail && tabs.some(([name])=>name===route))stack=[]
     else if(!(route==="games" && page.route==="games")){
       stack=stack.filter(p=>p.route!==route || p.detail!==detail)

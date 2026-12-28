@@ -37,12 +37,12 @@ export async function spareKey(page:Page) {
 
 // Set up both accounts through the product's actual sign-in and spare-key UI.
 // Every test has a clean browser context per partner and its own two accounts.
-export async function together(owner:Page,guest:Page) {
+export async function together(owner:Page,guest:Page,ownerEmail?:string) {
   await Promise.all([openApp(owner),openApp(guest)])
   await tap(owner,"createHome")
   await fill(owner,"name","Mia")
   await tap(owner,"next","skip","skip","instant","create")
-  await signIn(owner)
+  await signIn(owner,ownerEmail)
   await tap(owner,"create")
   const key=await spareKey(owner)
   await tap(guest,"paste")

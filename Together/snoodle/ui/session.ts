@@ -2,7 +2,7 @@ import {check, record, Refusal, other, type Stroke} from "../core.ts"
 import type {Apartment,Status,Invitation} from "../life/api.ts"
 import {workingCopy, type Homes, type Screen} from "../life/home.ts"
 import {welcome} from "../life/setup.ts"
-import {nonce, Offline, SignInNeeded, type StoragePort, type Pending} from "./device.ts"
+import {fresh, nonce, Offline, SignInNeeded, type StoragePort, type Pending} from "./device.ts"
 
 function restoreParts(next:Apartment, previous:Apartment, screen:Screen) {
   const {parts} = next
@@ -203,7 +203,11 @@ export class Session {
       this.problem = error
       this.screen = undefined
       this.ink.clear()
-      if (error instanceof SignInNeeded) this.status = undefined
+      if (error instanceof SignInNeeded) {
+        this.clearAccount()
+        this.problem = error
+        void this.storage.save().catch(this.onWarning)
+      }
       else if (this.status?.apartment) delete this.status.apartment.screen
       this.onChange()
     }
@@ -286,7 +290,49 @@ export class Session {
   }
 
   peek(key:string): Promise<Invitation> {
-    return this.storage.api("peek",{key})
+    return this.storage.api<Invitation>("peek",{key}).catch(error=>{
+      if (error instanceof SignInNeeded) this.fail(error)
+      throw error
+    })
+  }
+
+  private clearAccount() {
+    const {data} = this.storage
+    delete data.key
+    delete data.guestName
+    data.draft = fresh()
+    delete data.pending
+    data.preferences = Object.fromEntries(Object.entries(data.preferences).filter(([key]) =>
+      data.local && key.startsWith(data.local.id + "/")))
+    this.screen = undefined
+    this.ink.clear()
+    this.problem = undefined
+    this.status = undefined
+  }
+
+  // A destructive operation is never placed in the offline retry queue.
+  account<T>(action:"begin" | "delete" | "signOutOthers", input:object = {}):Promise<T> {
+    const account = this.status?.account
+    const home = this.home
+    return this.queue(async () => {
+      check(!this.local && account && this.status?.account===account && home===this.home)
+      check(!this.storage.data.pending,"Finish your previous change first.")
+      try {
+        const result = await this.storage.api<T>("account",{...input,action,account,home:home ?? null})
+        if (action==="delete") {
+          check(record(result) && result.deleted===true)
+          this.clearAccount()
+          this.onChange()
+          await this.storage.save()
+        }
+        return result
+      } catch (error) {
+        if (error instanceof SignInNeeded) this.fail(error)
+        if (error instanceof Offline && action==="delete")
+          throw new Refusal("Deletion couldn’t be confirmed. Check your account. We won’t retry automatically.")
+        throw error
+      }
+    })
   }
 
   async exit(): Promise<void> {
@@ -298,17 +344,14 @@ export class Session {
           try { await this.storage.api("logout",{}) }
           catch (e) { if (!(e instanceof SignInNeeded)) throw e }
         }
-        delete data.key
-        delete data.pending
-        data.preferences = Object.fromEntries(Object.entries(data.preferences).filter(([key]) =>
-          data.local && key.startsWith(data.local.id + "/")))
+        this.clearAccount()
       }
       this.screen = undefined
       this.ink.clear()
       this.problem = undefined
       this.status = undefined
-      await this.storage.save()
       this.onChange()
+      await this.storage.save()
     })
   }
 }

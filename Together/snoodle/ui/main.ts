@@ -29,6 +29,8 @@ let blocked=""
 let later=""
 let misses=0
 let lastHome=""
+let lastAccount=""
+let leavingOffline=false
 let lastLink=""
 let acknowledgedRecovery=""
 let pollTimer=0
@@ -43,11 +45,11 @@ function toast(text:string) {
 }
 function warning(error:unknown) {
   // The cover already explains a lost connection. The change is saved and will be retried.
-  if(session.problem)return
+  if(session.problem && !leavingOffline)return
   device.haptic("error")
   const text=error instanceof Refusal || error instanceof Offline || error instanceof SignInNeeded ?
     error.message:"Couldn’t finish that. Try again."
-  if(ready && !suspended && (swapping || privacy))blocked=text
+  if(ready && !suspended && (swapping || privacy || leavingOffline))blocked=text
   else toast(text)
 }
 
@@ -60,12 +62,17 @@ function cover() {
     primary("reload","Try again")+(device.native?secondary("classics","Original date-night games"):"")
   else if(!ready)content=art("home","sn-stamp")+title("Opening Snoodle…",slow?"Still checking your apartment.":"")+
     (slow && device.native?secondary("classics","Original date-night games"):"")
-  else if(session.problem instanceof Offline) {
+  else if(leavingOffline) {
+    content=title("Sign out on this phone?",
+      "Unsent drafts and changes on this phone will be cleared. Anything already delivered stays in the apartment.")+
+      trouble+primary("confirmLogout","Sign out",moving)+secondary("stayOnline","Keep trying")
+  } else if(session.problem instanceof Offline) {
     content=art("home","sn-stamp")+title("Let’s reconnect",session.needsConfirmation?
       "We couldn’t confirm the change to your apartment. We’ll check its status without sending the request again.":
       device.data.pending?"Your last change is saved. We’ll finish it when you’re back online.":
       "We’ll check the apartment before showing your private things.")+
       primary("retry","Try again",moving)
+    if(device.signed)content+=secondary("offlineLogout","Sign out on this phone")
     if(device.native)content+=secondary("classics","Original date-night games")
   } else if(swapping && s) {
     const next=other(s.seat)
@@ -110,10 +117,18 @@ function changed() {
   if(session.problem instanceof SignInNeeded) {
     session.problem=undefined
     privacy=false
-    delete device.data.pending
-    void device.save().catch(warning)
   }
-  pages.update()
+  const signedOut=!!lastAccount && !session.status && !session.local
+  if (signedOut) {
+    leavingOffline=false
+    privacy=false
+    lastLink=""
+    later=""
+    notice.hidden=true
+    notice.textContent=""
+  }
+  lastAccount=session.status?.account ?? ""
+  pages.update(signedOut)
   if(!pollTimer && ready && session.active)schedule()
   cover()
 }
@@ -140,7 +155,7 @@ function hold() {
 function schedule() {
   clearTimeout(pollTimer)
   pollTimer=0
-  if(!ready || suspended || !session.active)return
+  if(!ready || suspended || !session.active || leavingOffline)return
   const {route}=pages.page
   const live=route==="games" || route==="doodle"
   const ms=session.problem ? (misses<3 ? 700 : 5000) : live ? 175 : session.local ? 475 : route==="apartment" ? 430 : 1150
@@ -170,6 +185,13 @@ veil.onclick=async e=>{
   cover()
   try {
     switch(target.dataset.sn){
+      case "offlineLogout":leavingOffline=true;break
+      case "stayOnline":leavingOffline=false;break
+      case "confirmLogout":
+        await session.exit()
+        privacy=leavingOffline=false
+        lastLink=""
+        break
       case "retry":case "resume":await resume();break
       case "aware":acknowledgedRecovery=session.status?.apartment?.recovery ?? "";break
       case "stopHelp":await session.command({type:"consent",home:session.home,value:false});break
@@ -225,7 +247,7 @@ window.snoodleActive=active
 document.addEventListener("visibilitychange",()=>active(!document.hidden))
 window.addEventListener("pagehide",()=>active(false))
 window.addEventListener("pageshow",()=>active(!document.hidden))
-window.addEventListener("online",()=>{if(ready && !suspended && session.problem)void session.refresh().catch(warning)})
+window.addEventListener("online",()=>{if(ready && !suspended && !leavingOffline && session.problem)void session.refresh().catch(warning)})
 async function start() {
   cover()
   setTimeout(()=>{slow=true;if(!ready)cover()},2500)

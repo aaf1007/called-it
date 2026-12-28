@@ -69,6 +69,18 @@ export function nonce(): string {
 export class SignInNeeded extends Error {}
 export class Offline extends Error {}
 
+async function replyOf(bridge:Bridge, message:object):Promise<unknown> {
+  let timeout: ReturnType<typeof setTimeout> | undefined
+  try {
+    return await Promise.race([
+      bridge.postMessage(message),
+      new Promise<never>((_,reject)=>{
+        timeout=setTimeout(()=>reject(new Offline("Snoodle isn’t responding. Try again.")),35_000)
+      }),
+    ])
+  } finally {clearTimeout(timeout)}
+}
+
 export interface StoragePort {
   data: Saved
   signed: boolean
@@ -81,6 +93,7 @@ export class Device implements StoragePort {
   private saving: Promise<void> = Promise.resolve()
   private memory = "snoodle.v1"
   private access = "snoodle.session"
+  preview = false
   readonly native = !!this.bridge
   origin = ""
   apple = false
@@ -89,8 +102,14 @@ export class Device implements StoragePort {
 
   async launch(): Promise<string | undefined> {
     const local = location.hostname === "127.0.0.1" && location.protocol === "http:"
+    if (!this.native && local && window.parent !== window && location.pathname === "/app" &&
+        /^\?phone=[AB]$/.test(location.search)) {
+      this.preview = true
+      this.memory += location.search
+      this.access += location.search
+    }
     const info: Boot = this.bridge
-      ? await this.bridge.postMessage({op:"load"}) as Boot
+      ? await replyOf(this.bridge,{op:"load"}) as Boot
       : {origin:local ? location.origin : "", apple:false,
         signed:local && !!localStorage.getItem(this.access),saved:localStorage.getItem(this.memory) ?? undefined}
     this.origin = info.origin
@@ -107,7 +126,7 @@ export class Device implements StoragePort {
   save(): Promise<void> {
     const value = JSON.stringify(this.data)
     const write = async () => {
-      if (this.bridge) await this.bridge.postMessage({op:"save",value})
+      if (this.bridge) await replyOf(this.bridge,{op:"save",value})
       else localStorage.setItem(this.memory,value)
     }
     this.saving = this.saving.catch(() => {}).then(write)
@@ -121,7 +140,7 @@ export class Device implements StoragePort {
       if (this.bridge) {
         // Match JSON's omission of optional fields. WebKit otherwise bridges
         // undefined to null, which would turn an idle poll into a malformed action.
-        reply = await this.bridge.postMessage({op:"request",path,params:JSON.parse(JSON.stringify(params))}) as typeof reply
+        reply = await replyOf(this.bridge,{op:"request",path,params:JSON.parse(JSON.stringify(params))}) as typeof reply
       } else {
         // The browser harness runs only on the local test service. iPhones
         // keep the account session in Keychain, outside the document.
@@ -129,7 +148,7 @@ export class Device implements StoragePort {
         const session = localStorage.getItem(this.access)
         if (session) headers.set("authorization","Bearer " + session)
         const response = await fetch(this.origin + "/v1/" + path, {
-          method:"POST",headers,body:JSON.stringify(params),signal:AbortSignal.timeout(12000),redirect:"error",
+          method:"POST",headers,body:JSON.stringify(params),signal:AbortSignal.timeout(path==="logout"?3000:12000),redirect:"error",
         })
         reply = {status:response.status,body:await response.json()}
         if (response.ok && path === "verify" && record(reply.body)) {
@@ -138,9 +157,15 @@ export class Device implements StoragePort {
         }
       }
     } catch {
+      if (!this.native && path === "logout") {
+        localStorage.removeItem(this.access)
+        this.signed = false
+        return {} as T
+      }
       throw new Offline("Can’t reach Snoodle. Check your connection and try again.")
     }
-    if (reply.status === 401 || (path === "logout" && reply.status === 200)) {
+    const deleted = path === "account" && record(reply.body) && reply.body.deleted === true
+    if (reply.status === 401 || ((path === "logout" || deleted) && reply.status === 200)) {
       this.signed = false
       if (!this.native) localStorage.removeItem(this.access)
     }
@@ -158,16 +183,27 @@ export class Device implements StoragePort {
   async appleProof(key:string): Promise<string> {
     check(this.bridge && this.apple)
     try {
-      const proof = await this.bridge.postMessage({op:"apple",key})
+      const proof = await replyOf(this.bridge,{op:"apple",key})
       check(typeof proof === "string")
       return proof
     } catch {
       throw new Refusal("Apple sign-in didn’t finish. Your setup is still here.")
     }
   }
+  async confirmAppleDeletion(key:string) {
+    check(this.bridge && this.apple)
+    try {
+      const response = await replyOf(this.bridge,{op:"apple",key,deleting:true})
+      check(record(response) && typeof response.proof==="string" && typeof response.authorizationCode==="string")
+      return {proof:response.proof,authorizationCode:response.authorizationCode}
+    } catch { throw new Refusal("Your account is still here. Verify with Apple to continue.") }
+  }
   async share(key: string, copy = false): Promise<void> {
     check(/^[\w-]{43}$/.test(key))
-    if (this.bridge) await this.bridge.postMessage({op:copy ? "copy" : "share",key})
+    if (this.bridge) await replyOf(this.bridge,{op:copy ? "copy" : "share",key})
+    else if (this.preview) {
+      window.parent.postMessage({type:"snoodle-preview-invite",url:this.origin + "/invite#" + key},this.origin)
+    }
     else await navigator.clipboard.writeText(this.origin + "/invite#" + key)
   }
   classics(): void {

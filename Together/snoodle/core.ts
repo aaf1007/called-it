@@ -9,7 +9,7 @@ export const gameIds = [
 ] as const
 export type GameId = typeof gameIds[number]
 export type Route = "play" | "home" | "journey" | "daily" | "streak" | "notes" | "closet" |
-  "apartment" | "games" | "dates" | "doodle" | "inbox" | "settings" | "keepsakes" | "classics"
+  "apartment" | "games" | "dates" | "doodle" | "inbox" | "settings" | "account" | "keepsakes" | "classics"
 
 // Drawing coordinates are normalized to [0,1], width is a fraction of paper width.
 export interface Stroke {

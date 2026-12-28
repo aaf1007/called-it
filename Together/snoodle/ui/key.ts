@@ -42,7 +42,7 @@ export function access(draft:Draft) {
     '<footer class="sn-footer">'+primary("create","Create invite")+secondary("edit","Edit my welcome")+"</footer>"
 }
 
-export function keyPage(t:Invitation,origin:string,native:boolean) {
+export function keyPage(t:Invitation,origin:string,native:boolean,preview=false) {
   const host = t.side === "owner"
   const expires = new Date(t.expires).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})
   const recovery = t.kind === "recovery"
@@ -71,5 +71,5 @@ export function keyPage(t:Invitation,origin:string,native:boolean) {
     title(recovery?"Your recovery key":"Their key is ready",message)+
     qr(origin + "/invite#" + t.key)+ '<small>Expires '+safe(expires)+'</small>'+
     '<footer class="sn-footer">'+(native ? primary("share","Share invite") + secondary("copy","Copy link") :
-      primary("copy","Copy link"))+secondary("cancel","Cancel invite")+"</footer>"
+      primary("copy",preview?"Prepare invite":"Copy link"))+secondary("cancel","Cancel invite")+"</footer>"
 }
