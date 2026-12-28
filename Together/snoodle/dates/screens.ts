@@ -96,7 +96,7 @@ export function roundScreen(s: Screen, page: number): string {
         button("next", next, "arrow", 'aria-label="Next match"')
   const label = plan.offer?.by === other(s.seat)
     ? "See suggestion"
-    : plan.offer || plan.time !== null
+    : plan.offer || plan.time !== null || plan.mission || plan.expiredOffer
       ? "See plan"
       : plan.past !== undefined ? "Plan it again" : "Pick a time"
   return `<section class="result" data-kind="game">
@@ -109,15 +109,16 @@ export function roundScreen(s: Screen, page: number): string {
 
 export function jarScreen(s: Screen): string {
   const slips = s.view.jar
-    .map(({ id, time, past, offer }) => {
+    .map(({ id, time, past, offer, mission, expiredOffer }) => {
       const label = offer
         ? offer.by === s.seat
           ? "Waiting for " + partner(s)
           : "Reply to " + partner(s)
         : time !== null
           ? safe(when(time))
-          : past !== undefined ? "Past date · " + safe(when(past)) : "Ready to plan"
-      const body = paint[id](false) + `<span>${ideas[id].title}<small>${label}</small></span>` + next
+          : past !== undefined ? (mission ? "Date started · " : "Past date · ") + safe(when(past)) : "Ready to plan"
+      const expired = expiredOffer ? "<small>Suggested time passed</small>" : ""
+      const body = paint[id](false) + `<span>${ideas[id].title}<small>${label}</small>${expired}</span>` + next
       return button("slip", body, "slip", `data-id="${id}"`)
     })
     .join("")
@@ -192,6 +193,7 @@ export function planScreen(s: Screen, plan: Entry, picker: Picker | null, opened
         button("choose", "Suggest another time") +
         button("leave", time !== null ? "Keep our agreed time" : "Keep it in the jar", "minor muted")
     }
+    if (mission) body += button("mission", locked + "Open my mission")
   } else if (time !== null) {
     kind = "done"
     label = "It’s a date!"
@@ -199,6 +201,13 @@ export function planScreen(s: Screen, plan: Entry, picker: Picker | null, opened
       `<h2>${safe(when(time))}</h2><p>Want a secret mission? Your partner gets a different one. Open yours or leave it sealed.</p>` +
       button("mission", locked + "Open my mission", "primary") +
       button("choose", "Find another time")
+  } else if (past !== undefined && mission) {
+    kind = "done"
+    label = "Date started"
+    body =
+      `<h2>${safe(when(past))}</h2><p>Your secret mission stays available for 12 hours after your date starts.</p>` +
+      button("mission", locked + "Open my mission", "primary") +
+      button("choose", "Plan it again")
   } else if (past !== undefined) {
     label = "Past date"
     body =
@@ -209,6 +218,9 @@ export function planScreen(s: Screen, plan: Entry, picker: Picker | null, opened
       `<h2>Make it a date</h2><p>${ideas[id].plan}</p>` +
       button("choose", "Pick a time", "primary") +
       button("jar", "See all our dates")
+  }
+  if (plan.expiredOffer && !opened && !picker) {
+    body = `<p role="status">The suggestion for ${safe(when(plan.expiredOffer))} passed without a reply.</p>` + body
   }
   return `<section class="planning ${picker ? "choosing" : ""}" data-kind="${kind}">
     <header>${button("jar", back + "Date jar", "jar-link")}<h1>${ideas[id].title}</h1></header>

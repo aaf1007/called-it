@@ -76,11 +76,16 @@ interface Schedule {
   offer: { by: Seat; at: number } | null
   time: number | null
   past?: number
+  expiredOffer?: number
 }
+
+// A mission can be something to do on the date itself, including after midnight.
+const missionWindow = 12 * 60 * 60_000
 
 interface Plan extends Schedule {
   // First bookings, including previously saved plans, use the original date-<idea> key.
   occurrence?: number
+  missionClosed?: boolean
 }
 
 export interface State {
@@ -179,6 +184,7 @@ function schedule(state: State, actor: Seat, action: Record<string, unknown>, co
     check(plan.offer?.by !== actor, "Take back your suggestion before sending another.")
     check(at !== plan.offer?.at && at !== plan.time, "Pick a different time.")
     plan.offer = { by: actor, at }
+    delete plan.expiredOffer
   } else {
     check(plan.offer)
     if (action.type === "accept") {
@@ -189,6 +195,7 @@ function schedule(state: State, actor: Seat, action: Record<string, unknown>, co
       if (pastDate(plan, context.now) !== undefined) {
         plan.occurrence = (plan.occurrence ?? 1) + 1
         delete plan.past
+        delete plan.missionClosed
       }
       plan.time = plan.offer.at
       const suffix = plan.occurrence ? "-" + plan.occurrence : ""
@@ -221,7 +228,10 @@ export const feature: Feature<State, View> = {
     }
   },
   nextTick({ jar }) {
-    return jar.reduce((next, plan) => Math.min(next, plan.time ?? Infinity, plan.offer?.at ?? Infinity), Infinity)
+    return jar.reduce((next, plan) => {
+      const close = plan.past !== undefined && !plan.missionClosed ? plan.past + missionWindow : Infinity
+      return Math.min(next, plan.time ?? Infinity, plan.offer?.at ?? Infinity, close)
+    }, Infinity)
   },
   tick(state, context) {
     let changed = false
@@ -231,7 +241,12 @@ export const feature: Feature<State, View> = {
         plan.time = null
         changed = true
       }
+      if (plan.past !== undefined && !plan.missionClosed && plan.past + missionWindow <= context.now) {
+        plan.missionClosed = true
+        changed = true
+      }
       if (plan.offer && plan.offer.at <= context.now) {
+        plan.expiredOffer = plan.offer.at
         plan.offer = null
         plan.version++
         changed = true
@@ -254,13 +269,15 @@ export const feature: Feature<State, View> = {
         const { id, version, offer } = plan
         const past = pastDate(plan, context.now)
         const time = past === undefined ? plan.time : null
+        const active = past !== undefined && !plan.missionClosed && context.now < past + missionWindow
         return {
           id,
           version,
           time,
           ...(past === undefined ? {} : { past }),
+          ...(plan.expiredOffer === undefined ? {} : { expiredOffer: plan.expiredOffer }),
           offer: offer && { ...offer },
-          mission: time === null ? null : { ...missions[id][seat] },
+          mission: time !== null || active ? { ...missions[id][seat] } : null,
         }
       }),
     }

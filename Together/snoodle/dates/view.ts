@@ -74,7 +74,7 @@ export function mount(root: HTMLElement, client: Client<View>): Mounted {
       page = 0
     }
     const plan = selected()
-    if (!plan || mission !== plan.time) mission = null
+    if (!plan?.mission || mission !== (plan.time ?? plan.past)) mission = null
     // Never replace the native date editor underneath a keyboard or calendar.
     if (picker && plan && container.querySelector("input")) {
       refreshPicker(plan)
@@ -173,11 +173,11 @@ export function mount(root: HTMLElement, client: Client<View>): Mounted {
         if (!matches?.length) return
         detail = matches[page]
         const item = selected()
-        if (item && !item.offer && item.time === null) return choose(item)
+        if (item && !item.offer && !item.mission && !item.expiredOffer && item.time === null) return choose(item)
         break
       }
       case "mission":
-        if (plan?.mission) mission = plan.time
+        if (plan?.mission) mission = plan.time ?? plan.past ?? null
         break
       case "cover":
         return hideMission()

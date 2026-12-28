@@ -264,11 +264,64 @@ test("server time governs suggestions and expiry, including while both phones ar
   assert.equal(see(0).jar[0].offer, null)
   assert.equal(see(0).jar[0].time, context.now + 60_000)
   assert.equal(memories.length, 1)
+  for (const seat of [0, 1] as const) {
+    const screen = { ...context, seat, view: see(seat) }
+    const plan = screen.view.jar[0]
+    assert.equal(plan.expiredOffer, context.now)
+    assert.match(jarScreen(screen), /Suggested time passed/)
+    assert.match(planScreen(screen, plan, null, false, context.now), /passed without a reply/)
+    assert.ok(plan.mission)
+  }
+  send(1, planAction("suggest", context.now + 180_000))
+  assert.equal(see(0).jar[0].expiredOffer, undefined)
 })
 
-test("an elapsed legacy date loses its mission and upcoming copy, even on a direct read before the first tick", () => {
+test("both private missions survive the start and a counteroffer until the twelve-hour cut-off", () => {
+  const { state, see, context, send, planAction } = game()
+  const start = context.now + 60_000
+  state.jar.push({ id: "movie", version: 2, time: start, offer: null })
+  send(0, planAction("suggest", start + 24 * 3600_000))
+  assert.equal(feature.nextTick!(state), start)
+  const end = start + 12 * 3600_000
+  const missions = [see(0).jar[0].mission!, see(1).jar[0].mission!]
+  assert.notEqual(missions[0].text, missions[1].text)
+  for (const now of [start - 1, start, end - 1]) {
+    context.now = now
+    assert.equal(feature.tick!(state, context), now === start)
+    for (const seat of [0, 1] as const) {
+      const screen = { ...context, seat, view: see(seat) }
+      const plan = screen.view.jar[0]
+      const covered = planScreen(screen, plan, null, false, now)
+      const opened = planScreen(screen, plan, null, true, now)
+      assert.deepEqual(plan.mission, missions[seat])
+      assert.ok(covered.includes("Open my mission"))
+      assert.ok(!covered.includes(missions[seat].text))
+      assert.ok(opened.includes(missions[seat].text))
+      assert.ok(!JSON.stringify(screen).includes(missions[1 - seat].text))
+    }
+  }
+  send(0, planAction("leave"))
+  const screen = { ...context, seat: 0 as const, view: see(0) }
+  assert.match(jarScreen(screen), /Date started/)
+  assert.match(planScreen(screen, screen.view.jar[0], null, false, context.now), /Open my mission/)
+  assert.equal(feature.nextTick!(state), end)
+  context.now = end
+  assert.equal(see(1).jar[0].mission, null)
+  assert.equal(feature.tick!(state, context), true)
+  assert.equal(feature.nextTick!(state), Infinity)
+  assert.equal(feature.tick!(state, context), false)
+  assert.equal(see(0).jar[0].mission, null)
+  send(0, planAction("suggest", end + 3600_000))
+  send(1, planAction("accept"))
+  assert.ok(see(0).jar[0].mission)
+  context.now += 3600_000
+  assert.equal(feature.tick!(state, context), true)
+  assert.ok(see(1).jar[0].mission)
+})
+
+test("an elapsed legacy date outside the mission window stays in the jar before the first tick", () => {
   const { context, state, see, send, planAction } = game()
-  const past = context.now
+  const past = context.now - 12 * 3600_000
   state.jar.push({ id: "movie", version: 2, time: past, offer: null })
   const screen = () => ({ ...context, seat: 0 as const, view: see(0) })
   const plan = () => planScreen(screen(), see(0).jar[0], null, true, context.now)
@@ -285,7 +338,7 @@ test("an elapsed legacy date loses its mission and upcoming copy, even on a dire
   assert.equal(feature.tick!(state, context), true)
   assert.equal(feature.tick!(state, context), false)
   assert.deepEqual(see(0), first)
-  send(1, planAction("suggest", past + 60_000))
+  send(1, planAction("suggest", context.now + 60_000))
   assert.doesNotMatch(plan(), /Still on for|Keep our agreed time/)
   send(0, planAction("leave"))
   assert.equal(see(0).jar[0].past, past)
