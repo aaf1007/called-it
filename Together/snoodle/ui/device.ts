@@ -1,4 +1,5 @@
 import {Busy, check, Closed, record, Refusal, type Seat, type Stroke} from "../core.ts"
+import {challengeLifetime} from "../life/api.ts"
 import type {Home} from "../life/home.ts"
 import type {Access, Sofa} from "../life/setup.ts"
 import type {Moment} from "../life/daily.ts"
@@ -73,13 +74,13 @@ export function nonce(): string {
 export class SignInNeeded extends Error {}
 export class Offline extends Error {}
 
-async function replyOf(bridge:Bridge, message:object):Promise<unknown> {
+async function replyOf(bridge:Bridge, message:object, limit=35_000):Promise<unknown> {
   let timeout: ReturnType<typeof setTimeout> | undefined
   try {
     return await Promise.race([
       bridge.postMessage(message),
       new Promise<never>((_,reject)=>{
-        timeout=setTimeout(()=>reject(new Offline("Snoodle isn’t responding. Try again.")),35_000)
+        timeout=setTimeout(()=>reject(new Offline("Snoodle isn’t responding. Try again.")),limit)
       }),
     ])
   } finally {clearTimeout(timeout)}
@@ -191,7 +192,7 @@ export class Device implements StoragePort {
   async appleProof(key:string): Promise<string> {
     check(this.bridge && this.apple)
     try {
-      const proof = await replyOf(this.bridge,{op:"apple",key})
+      const proof = await replyOf(this.bridge,{op:"apple",key},challengeLifetime)
       check(typeof proof === "string")
       return proof
     } catch {
@@ -201,7 +202,7 @@ export class Device implements StoragePort {
   async confirmAppleDeletion(key:string) {
     check(this.bridge && this.apple)
     try {
-      const response = await replyOf(this.bridge,{op:"apple",key,deleting:true})
+      const response = await replyOf(this.bridge,{op:"apple",key,deleting:true},challengeLifetime)
       check(record(response) && typeof response.proof==="string" && typeof response.authorizationCode==="string")
       return {proof:response.proof,authorizationCode:response.authorizationCode}
     } catch { throw new Refusal("Your account is still here. Verify with Apple to continue.") }

@@ -91,7 +91,7 @@ export function service(db: Database, engine: Homes, providers: Providers, site:
       const ip = caller(req.socket.remoteAddress ?? "",
         !providers.sandbox && typeof forwarded === "string" ? forwarded : undefined)
       auth.throttle((path === "peek" ? "peek/" : "entry/") + ip,providers.sandbox ? 3000 : 180,60_000)
-      if (path === "begin") return auth.start(input)
+      if (path === "begin") return auth.start(input,undefined,ip)
       if (path === "verify") return auth.verify(input)
       return rooms.peek(input.key,Date.now(),session ? auth.authorized(session) : undefined)
     }

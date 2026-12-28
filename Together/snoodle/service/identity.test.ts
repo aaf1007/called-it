@@ -79,3 +79,49 @@ test("each address has its own daily code limit across many short windows",async
   now+=86_400_000
   assert.ok((await request()).testCode)
 })
+
+test("regularly used phones renew independently, idle and revoked sessions stay closed",async t=>{
+  const db=new Database(":memory:")
+  t.after(()=>db.close())
+  const day=86_400_000
+  let now=0
+  const auth=identity(db,{sandbox:true},()=>now)
+  async function login(){
+    const {key,testCode}=await auth.start({method:"email",email:"tulip@example.test"})
+    return (await auth.verify({key,proof:testCode})).session
+  }
+  const active=await login(),idle=await login()
+  const uid=auth.authorized(active)
+  for(let i=1;i<=180;i++){
+    now=i*day
+    assert.equal(auth.authorized(active),uid)
+    assert.equal(auth.authorized(active),uid)
+    if(i===90)assert.throws(()=>auth.authorized(idle),SignedOut)
+  }
+  auth.signOut(active)
+  assert.throws(()=>auth.authorized(active),SignedOut)
+})
+
+test("one network cannot exhaust sign-in elsewhere or consume the deletion allowance",async t=>{
+  const db=new Database(":memory:")
+  t.after(()=>db.close())
+  let now=0,proof=""
+  const auth=identity(db,{send:async (_,code)=>{proof=code}},()=>now)
+  const email={method:"email",email:"rain@example.test"}
+  const begin=(ip:string)=>auth.start(email,undefined,ip)
+  for(let i=0;i<10;i++){
+    await begin("192.0.2.5")
+    now+=601_000
+  }
+  await assert.rejects(begin("192.0.2.5"),/wait/)
+  const {key}=await begin("192.0.2.9")
+  const {session}=await auth.verify({key,proof})
+  const account={uid:auth.authorized(session),session}
+  for(let i=1;i<10;i++){
+    now+=601_000
+    await begin("192.0.2.9")
+  }
+  await assert.rejects(begin("192.0.2.3"),/wait/)
+  const deletion=await auth.start(email,account)
+  assert.equal(await auth.confirmDeletion({key:deletion.key,proof},account),account.uid)
+})

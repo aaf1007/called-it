@@ -3,6 +3,8 @@ import type {Access} from "./setup.ts"
 import type {Screen} from "./home.ts"
 import type {Archive} from "./shelf.ts"
 
+export const challengeLifetime = 10 * 60_000
+
 export interface Invitation {
   id: string
   kind: "join" | "recovery"

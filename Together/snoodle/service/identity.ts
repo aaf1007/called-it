@@ -2,6 +2,7 @@ import {randomInt, timingSafeEqual} from "node:crypto"
 import {createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey} from "jose"
 import nodemailer from "nodemailer"
 import {Busy, check, record, Refusal} from "../core.ts"
+import {challengeLifetime as timeout} from "../life/api.ts"
 import {Database, digest, token, validToken} from "./database.ts"
 
 type SendCode = (email:string,code:string,reason:"access" | "deletion") => Promise<void>
@@ -62,8 +63,10 @@ function challengeKey(key:string, removal?:Deletion):string {
 }
 
 export class SignedOut extends Error {}
+const day = 86_400_000
+const sessionLifetime = 90 * day
+
 export function identity(db: Database, providers: Providers, clock = Date.now) {
-  const timeout = 600_000
   const invalid = "That code is incorrect or expired. Check it or request a new one."
 
   function throttle(bucket: string, max: number, interval: number): void {
@@ -74,7 +77,7 @@ export function identity(db: Database, providers: Providers, clock = Date.now) {
     if (!row || row.count > max) throw new Busy("Please wait before trying again.")
   }
 
-  async function start(body: unknown, removal?:Deletion) {
+  async function start(body: unknown, removal?:Deletion, network?:string) {
     check(record(body))
     const key = token()
     const ticket = challengeKey(key,removal)
@@ -95,9 +98,16 @@ export function identity(db: Database, providers: Providers, clock = Date.now) {
     if (providers.sandbox) check(email.endsWith("@example.test"),"Use an @example.test address on this test server.")
     const address = digest("email/" + email)
     check(!removal || removal.uid === address,"Use the email address you signed in with.")
-    throttle(address,6,timeout)
-    throttle(address + "/day",20,86_400_000)
-    if (!providers.sandbox) throttle("outgoing-email",300,60_000)
+    // Give an already signed-in member a separate allowance for fresh proof.
+    // Repeated requests from one network stop before spending the whole day's allowance.
+    const budget = removal ? "deletion/" + address : address
+    if (network && !removal && !providers.sandbox) {
+      throttle(network + "/" + address,4,timeout)
+      throttle(network + "/" + address + "/day",10,day)
+    }
+    throttle(budget,6,timeout)
+    throttle(budget + "/day",20,day)
+    if (!providers.sandbox) throttle(removal ? "deletion-email" : "outgoing-email",removal ? 30 : 300,60_000)
     const code = String(randomInt(100_000_000)).padStart(8,"0")
     db.run("INSERT INTO challenges VALUES(?,?,?,?,0)",ticket,address,digest(key + code),now+timeout)
     if (providers.sandbox) return {key, testCode:code}
@@ -150,14 +160,19 @@ export function identity(db: Database, providers: Providers, clock = Date.now) {
     const uid = await authenticate(body)
     return db.transaction(() => {
       const session = token()
-      db.run("INSERT INTO sessions VALUES(?,?,?)",digest(session),uid,clock()+90*86_400_000)
+      db.run("INSERT INTO sessions VALUES(?,?,?)",digest(session),uid,clock()+sessionLifetime)
       return {session}
     })
   }
   function authorized(session: unknown): string {
-    const user = validToken(session) && db.get<{uid:string}>(
-      "SELECT uid FROM sessions WHERE key=? AND expires>?",digest(session),clock())
+    const now = clock()
+    const user = validToken(session) && db.get<{uid:string,expires:number}>(
+      "SELECT uid,expires FROM sessions WHERE key=? AND expires>?",digest(session),now)
     if (!user) throw new SignedOut("Sign in again to continue.")
+    // One renewal per active day. Passive widget reads never extend sign-in.
+    if (user.expires <= now + sessionLifetime - day) {
+      db.run("UPDATE sessions SET expires=? WHERE key=? AND expires=?",now+sessionLifetime,digest(session),user.expires)
+    }
     return user.uid
   }
   function signOut(session: string): void { db.run("DELETE FROM sessions WHERE key=?",digest(session)) }
