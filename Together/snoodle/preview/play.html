@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Snoodle · Two-phone playtest</title>
+  <link rel="stylesheet" href="/play.css">
+  <script defer src="/play.js"></script>
+</head>
+<body data-phone="A">
+<main>
+  <header>
+    <svg aria-hidden="true" viewBox="0 0 48 44" width="46" height="44" fill="none" stroke="#293243" stroke-width="2">
+      <g transform="rotate(-12 16 22)"><rect x="4" y="4" width="23" height="36" rx="6" fill="#ffad87"/>
+        <path d="M13 35h5" stroke-linecap="round"/></g>
+      <g transform="rotate(12 31 22)"><rect x="20" y="4" width="23" height="36" rx="6" fill="#90d6ff"/>
+        <path d="M29 35h5" stroke-linecap="round"/></g>
+      <path d="M24 30c-3-2-10-7-10-12a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-7 10-10 12Z" fill="#ff5574" stroke="white"/>
+    </svg>
+    <div><h1>Snoodle playtest</h1><p>Local only · No email is sent</p></div>
+    <button id="help" aria-haspopup="dialog">How to pair</button>
+  </header>
+  <div id="invite" hidden>
+    <strong role="status"></strong>
+    <button id="send"></button>
+    <button id="dismiss" aria-label="Dismiss invitation">×</button>
+  </div>
+  <nav aria-label="Switch phones">
+    <button aria-controls="A" aria-pressed="true">Phone A</button>
+    <button aria-controls="B" aria-pressed="false">Phone B</button>
+  </nav>
+  <div class="desk">
+    <section id="A" aria-label="Phone A">
+      <h2>Phone A <span>a@example.test</span></h2>
+      <iframe title="Phone A" src="/app?phone=A"></iframe>
+    </section>
+    <section id="B" aria-label="Phone B">
+      <h2>Phone B <span>b@example.test</span></h2>
+      <iframe title="Phone B" src="/app?phone=B"></iframe>
+    </section>
+  </div>
+</main>
+<dialog aria-labelledby="steps">
+  <h2 id="steps">Pair the phones</h2>
+  <ol>
+    <li>On either phone, choose <b>Create an apartment</b>. Set up your welcome and create an invite.</li>
+    <li>Sign in with the test address above that phone. Enter the code shown on screen, then finish creating the invite.</li>
+    <li>Choose <b>Prepare invite</b>. Above the phones, open it on the other phone.</li>
+    <li>Join with the second test address. If you chose <b>Ask me first</b>, let your partner in on the first phone.</li>
+  </ol>
+  <p>Press Return in Terminal to stop and clear the test database. Close your private window to clear browser data.</p>
+  <form method="dialog"><button>Got it</button></form>
+</dialog>
+</body>
+</html>

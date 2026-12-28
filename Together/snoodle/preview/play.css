@@ -1,0 +1,53 @@
+* { box-sizing:border-box }
+:root { color:#263347; background:#f3f5f8; font:500 15px/1.4 ui-rounded,system-ui,sans-serif }
+body { margin:0 }
+main { width:min(824px,100% - 32px); height:100dvh; margin:0 auto; padding:16px 0; display:flex; flex-direction:column }
+header, h2, #invite { display:flex; align-items:center; gap:10px; flex:none }
+header { padding:0 2px 15px; border-bottom:1px solid #d9dfe7 }
+h1, h2, p { margin:0 }
+h1 { font-size:21px; letter-spacing:-.65px; line-height:1.25 }
+header p, span { color:#546278; font-size:13px; font-weight:550 }
+button { min-height:44px; padding:0 15px; font:700 14px ui-rounded,system-ui,sans-serif;
+  cursor:pointer; background:white; color:inherit; border:1px solid #cbd3de; border-radius:12px }
+button:hover { filter:brightness(.96) }
+button:active { transform:translateY(1px) }
+:focus-visible { outline:3px solid #1766c3; outline-offset:2px }
+#help, span, #send { margin-left:auto }
+nav { display:none }
+[hidden] { display:none !important }
+.desk { flex:1; min-height:370px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px }
+section { display:flex; flex-direction:column }
+section h2 { height:48px; padding:0 8px; font-size:16px; letter-spacing:-.25px }
+section h2::before { content:""; width:11px; height:11px; border-radius:50%; background:#ff9969; box-shadow:inset 0 0 0 1px #23334f24 }
+#B h2::before { background:#67c7fa }
+span { user-select:all; -webkit-user-select:all; letter-spacing:0 }
+iframe { flex:1; width:100%; min-height:320px; max-height:854px; background:white;
+  border:5px solid #293243; border-radius:30px; box-shadow:0 12px 26px -10px #22304738,0 2px 4px #22304718 }
+#invite { margin:10px 0 0; padding:6px 6px 6px 16px; border-radius:16px; background:#dbedff; color:#17476b }
+#dismiss { padding:0; min-width:44px; font-size:21px; border:none; background:transparent }
+dialog { max-width:min(420px,100% - 24px); padding:24px; border:none; border-radius:22px; color:inherit }
+dialog::backdrop { background:#18223473 }
+ol { padding-left:22px }
+li { margin:12px 0; padding-left:5px }
+dialog p { font-size:14px; color:#546278 }
+dialog button, #send, [aria-pressed=true] { background:#08679d; color:white; border-color:#08679d }
+dialog button { margin-top:20px; width:100%; min-height:44px }
+@media(max-width:719px) {
+  main { width:min(400px,100%); padding:10px 0 }
+  header { margin:0 10px; gap:7px; padding:0 0 10px; border:none }
+  header svg { width:34px }
+  h1 { font-size:17px }
+  header p { font-size:12px }
+  button { padding:0 10px; font-size:13px }
+  nav { display:flex; flex:none; margin:0 10px; gap:8px }
+  nav button { flex:1 }
+  #invite { margin:0 8px 10px; padding-left:10px; gap:4px; font-size:13px }
+  .desk { grid-template-columns:minmax(0,1fr) }
+  section h2 { padding:0 12px; height:42px }
+  [data-phone=A] #B, [data-phone=B] #A { display:none }
+}
+@media(max-width:360px) {
+  header svg { display:none }
+  #invite { font-size:12px }
+  iframe { border:0; border-radius:0 }
+}
