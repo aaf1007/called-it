@@ -29,18 +29,24 @@ export function welcome(host:boolean,initial:GameId|"",name:string,rejoin?:GameI
     '</section></div>'
 }
 
-export function inviteScreen(link:string) {
-  return '<span class="sn-brand">snoodle</span>'+title("Scan to join","Open the camera on the other phone. Both phones need to be on the same Wi-Fi.")+
-    qr(link)+primary("copy","Copy invite link")+secondary("quit","Cancel room")
+export function returnPrompt(partner:string){
+  return title("Reconnect "+partner+"?","The old link will stop working. Only let the same partner back in. They’ll see their previous private turns and drafts.")+
+    primary("reissue","Create new code")+secondary("wait","Keep waiting")
 }
 
-export function approveScreen(host:boolean,code:string) {
-  return duoSVG([0,0],"open")+title("Do the codes match?",host?
-    "Compare this code with the one on your partner’s phone before letting them in.":
-    "Ask your partner to check this code and let you in.")+
+export function inviteScreen(link:string,replacing=false) {
+  return '<span class="sn-brand">snoodle</span>'+title("Scan to join","Open the camera on the other phone. Both phones need to be on the same Wi-Fi.")+
+    qr(link)+primary("copy","Copy invite link")+(replacing?secondary("ask","Leave room"):secondary("quit","Cancel room"))
+}
+
+export function approveScreen(host:boolean,code:string,returning?:string) {
+  const help=returning?"Compare the code with "+returning+". Only they should get their earlier answers and drafts.":
+    host?"Compare this code with the one on your partner’s phone before letting them in.":
+    "Ask your partner to check this code and let you in."
+  return duoSVG([0,0],"open")+title("Do the codes match?",help)+
     '<strong class="near-code" aria-label="Code '+code.split("").join(" ")+'">'+safe(code)+'</strong>'+
     (host ? primary("approve","Let them in")+secondary("replace","Make a new code") :
-      '<b class="sn-chip">Waiting for your partner</b>')+secondary("quit","Cancel")
+      '<b class="sn-chip">Waiting for your partner</b>')+(returning?secondary("ask","Leave room"):secondary("quit","Cancel"))
 }
 
 export function partners(my:0|1,names:[string,string],request:GameId|"") {

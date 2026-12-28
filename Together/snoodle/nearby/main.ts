@@ -7,7 +7,7 @@ import {nickname} from "../life/setup.ts"
 import {primary,secondary,title} from "../ui/design.ts"
 import {frames,Reader} from "./frames.ts"
 import {Guest,Host,isGame,type Board,type Player} from "./play.ts"
-import {approveScreen,inviteScreen,leaving,partners,proposal,welcome} from "./room.ts"
+import {approveScreen,inviteScreen,leaving,partners,proposal,returnPrompt,welcome} from "./room.ts"
 
 const app=document.querySelector<HTMLElement>("#app")!
 const cover=document.querySelector<HTMLElement>("#cover")!
@@ -23,7 +23,7 @@ let board:Board|undefined, game:Mounted|undefined
 let detail="", proposed:GameId|""=""
 let hiding=false, covered=false, asking=false
 let connecting=false, offline=false, approved=false
-let unreachable=false
+let unreachable=false,confirming=false
 let url="", code="", ended=""
 let noticeTimer=0, watch=0
 
@@ -67,15 +67,21 @@ function showCover(){
   else if(asking)content=leaving(isHost)
   else if(unreachable)content=title("Can’t reach the room","Keep this tab open. Check that both phones are on the same Wi-Fi and the host still has Snoodle open.")+
     primary("reconnect","Try again")+secondary("ask","Leave room")
-  else if(offline)content=title("Waiting for your partner","Keep both phones on the same Wi-Fi and reopen the original tab. The clock keeps running.")+
-    secondary("ask","Leave room")
+  else if(confirming && board)content=returnPrompt(board.names[1])
+  else if(offline){
+    const lost=isHost && !link
+    content=title(lost?"Reconnect both phones":"Waiting for your partner",lost?
+      "Join the same Wi-Fi and invite your partner back. Your progress is still on this phone.":
+      "Keep both phones on the same Wi-Fi and reopen the original tab. The clock keeps running.")+
+      (isHost && board?primary("reinvite","Invite again"):"")+secondary("ask","Leave room")
+  }
   else if(covered)content=title("Welcome back","Your turn is covered. Timed games keep running.")+
     primary("continue","Continue playing")+secondary("ask","Leave room")
-  else if(!board && connecting){
-    if(code && !approved)content=approveScreen(isHost,code)
-    else if(url && !approved)content=inviteScreen(url)
+  else if(connecting){
+    if(code && !approved)content=approveScreen(isHost,code,isHost?board?.names[1]:undefined)
+    else if(url && !approved)content=inviteScreen(url,!!board)
     else content=title(approved?"Joining the games…":"Connecting…","Keep both phones on the same Wi-Fi.")+
-      secondary("quit","Cancel")
+      (board?secondary("ask","Leave room"):secondary("quit","Cancel"))
   }
   if(lastCover===content)return
   lastCover=content
@@ -147,7 +153,7 @@ function render(next:Board) {
 }
 function reset(){
   clearTimeout(watch)
-  connecting=approved=asking=covered=offline=unreachable=false
+  connecting=approved=asking=covered=offline=unreachable=confirming=false
   code=url=proposed=""
   const previous=link
   link=undefined
@@ -200,7 +206,8 @@ function packet(input:Record<string,unknown>){
 }
 function ready(){
   approved=true
-  offline=false
+  offline=confirming=false
+  if(board)connecting=false
   send({type:"ready"})
   showCover()
 }
@@ -210,7 +217,7 @@ function handleEvent(event:LinkEvent){
     case "ready":
       if(event.link)url=event.link
       clearTimeout(watch)
-      if(!isHost)offline=false
+      if(!isHost && !board)offline=false
       break
     case "peer":
       code=event.code
@@ -231,9 +238,44 @@ function handleEvent(event:LinkEvent){
     case "guestLeft":return finish("Your partner left. Your saved apartment hasn’t changed.")
     case "ended":
       if(!isHost && event.retryable)return pauseGuest()
+      if(isHost && board)return lostListener()
       return finish(event.reason)
   }
   showCover()
+}
+
+function lostListener(){
+  clearTimeout(watch)
+  link?.close()
+  link=undefined
+  reader.reset()
+  connecting=approved=confirming=false
+  offline=true
+  code=url=""
+  showCover()
+}
+
+function hostRoom(){
+  watch=window.setTimeout(()=>{
+    if(board)lostListener()
+    else finish("Check Wi-Fi and allow Snoodle to use your local network.")
+  },18_000)
+  link=hostNearby(handleEvent)
+}
+
+function replaceGuestLink(){
+  if(!board || !(player instanceof Host) || !(confirming || (connecting && !approved)))return
+  // Keep the old seat usable until the host explicitly requests a new code.
+  // The native bridge rejects callbacks bearing the previous room ID.
+  clearTimeout(watch)
+  approved=confirming=offline=false
+  connecting=true
+  code=url=""
+  link?.close()
+  reader.reset()
+  player.resumeAt(detail)
+  showCover()
+  hostRoom()
 }
 
 // A network timeout is local. Keep the tab's seat, editor and move queue
@@ -267,8 +309,7 @@ function begin(){
   connecting=true
   showCover()
   if(!isHost)return connectGuest()
-  watch=window.setTimeout(()=>finish("Check Wi-Fi and allow Snoodle to use your local network."),18_000)
-  link=hostNearby(handleEvent)
+  hostRoom()
 }
 
 function click(e:MouseEvent){
@@ -278,7 +319,10 @@ function click(e:MouseEvent){
     case "begin":begin();break
     case "copy":phone({t:"copy",link:url});toast("Link copied");break
     case "approve":if(code && isHost)link?.approve(code);break
-    case "replace":reset();begin();break
+    case "replace":if(board)replaceGuestLink();else {reset();begin()}break
+    case "reinvite":if(isHost && offline && board){confirming=true;showCover()}break
+    case "wait":confirming=false;showCover();break
+    case "reissue":if(confirming)replaceGuestLink();break
     case "retry":intro();break
     case "reconnect":if(unreachable)connectGuest();break
     case "ask":asking=true;showCover();break
@@ -309,5 +353,15 @@ installBridge(active,()=>{})
 document.addEventListener("visibilitychange",()=>active(!document.hidden))
 window.addEventListener("pagehide",()=>active(false))
 window.addEventListener("pageshow",()=>active(!document.hidden))
+// A newly scanned link can reuse the same address and port. Changing only
+// its fragment doesn't reload the page or read the new room automatically.
+if(!isHost)window.addEventListener("hashchange",()=>{
+  const url=new URL(location.href)
+  const next=readInvite(url)
+  if(!next || !new URLSearchParams(url.hash.slice(1)).has("ws"))return
+  if(ended || unreachable || (!board && !connecting))return location.reload()
+  history.replaceState(null,"",location.pathname)
+  if(next.id!==invitation?.id)toast("Leave this room before opening a different invite.")
+})
 window.setInterval(()=>{if(!hiding && !ended && approved && !offline)player?.tick()},150)
 intro()

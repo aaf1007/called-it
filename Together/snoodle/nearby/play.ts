@@ -36,6 +36,9 @@ export class Host implements Player {
     this.options=options
     this.start=start
   }
+  // A fresh tab has no last page. Resume the game on the host's screen
+  // without replacing the table or resetting the guest's sequence.
+  resumeAt(page:string){this.start=isGame(page)?page:""}
   now(){return Date.now()}
   private update(now:number){
     if(!this.table || this.display===this.table.revision)return

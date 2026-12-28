@@ -9,6 +9,7 @@ import {after,test} from "node:test"
 import {WebSocketServer} from "ws"
 import {chromium,webkit} from "@playwright/test"
 import {solve} from "../games/bloom.ts"
+import {Reader} from "./frames.ts"
 
 const temp=await mkdtemp(join(tmpdir(),"nearby-"))
 after(()=>rm(temp,{recursive:true,force:true}))
@@ -31,6 +32,7 @@ async function fixture(t,host){
   const base="http://127.0.0.1:"+server.address().port+"/"
   let id="",key="",link="",socket,allowed=false,dismissed=false
   let network="up",departures=0
+  const saved=Promise.withResolvers()
   const code=()=>key.slice(-4).toUpperCase()
   const emit=data=>host.evaluate(input=>window.receiveFromPhone(input),{id,...data})
   t.after(()=>{
@@ -70,6 +72,7 @@ async function fixture(t,host){
   })
   sockets.on("connection",client=>{
     if(network==="down")return client.terminate()
+    const reader=new Reader(1)
     client.on("message",raw=>{
       const msg=JSON.parse(raw)
       if(msg.t==="end")departures++
@@ -84,14 +87,18 @@ async function fixture(t,host){
         void emit({t:"peer",code:code()})
       }else if(client!==socket)return
       else if(msg.t==="ping")client.send('{"t":"pong"}')
-      else if(msg.t==="data" && allowed)void emit(msg)
+      else if(msg.t==="data" && allowed){
+        const action=reader.read(msg.data)?.action
+        const delivered=emit(msg)
+        if(action?.type==="draft")void delivered.then(saved.resolve,saved.reject)
+      }
       else if(msg.t==="end")void emit({t:"guestLeft"})
     })
     client.on("close",()=>{
       if(socket===client && !host.isClosed())void emit({t:"left"}).catch(()=>{})
     })
   })
-  return {base,invite:()=>link,left:()=>dismissed,departures:()=>departures,
+  return {base,invite:()=>link,left:()=>dismissed,departures:()=>departures,saved:saved.promise,
     setNetwork:mode=>{network=mode;if(mode==="down")socket?.terminate()}}
 }
 
@@ -123,6 +130,52 @@ async function playing(t,engine){
 }
 
 for(const engine of [webkit,chromium]){
+  test(engine.name()+" nearby · only a new host-approved code can restore a lost tab",{timeout:25000},async t=>{
+    const {a,b,bridge,phone}=await playing(t,engine)
+    const old=bridge.invite()
+    await button(b,"Back to all games").tap()
+    await b.locator('[data-game-action="open:plot"]').tap()
+    await click(a,"accept")
+    const draft="apple pie on the moon"
+    await b.getByRole("textbox").fill(draft)
+    // Wait for server confirmation by reloading the original tab.
+    await bridge.saved
+    await b.reload()
+    await click(b,"begin")
+    await b.getByRole("textbox").waitFor()
+    assert.equal(await b.getByRole("textbox").inputValue(),draft)
+    await b.close()
+    await button(a,"Invite again").tap()
+    await button(a,"Keep waiting").tap()
+    assert.equal(bridge.invite(),old)
+    await button(a,"Invite again").tap()
+    await button(a,"Create new code").tap()
+    await a.locator(".sn-qr").waitFor()
+    assert.notEqual(bridge.invite(),old)
+    const c=await phone()
+    await c.goto(old)
+    await click(c,"begin")
+    await c.getByText("Room closed",{exact:true}).waitFor()
+    await c.goto(bridge.invite())
+    await click(c,"begin")
+    await a.locator(".near-code").waitFor()
+    await c.locator(".near-code").waitFor()
+    assert.equal(await c.locator(".near-code").innerText(),await a.locator(".near-code").innerText())
+    // The nickname field still exists behind the inert code sheet.
+    assert.equal(await c.locator(".arena, textarea").count(),0)
+    assert.equal(await c.locator("#app").evaluate(el=>el.inert),true)
+    assert.ok(!(await c.locator("body").innerText()).includes("Blair"))
+    assert.ok((await a.locator("#cover").innerText()).includes("Blair"))
+    await click(a,"approve")
+    await c.locator(".arena.plot").waitFor()
+    await c.getByRole("textbox").waitFor()
+    assert.equal(await c.getByRole("textbox").inputValue(),draft)
+    assert.equal(await a.getByRole("textbox").inputValue(),"")
+    await c.getByRole("textbox").fill("With extra cinnamon")
+    await button(c,"Seal my half").tap()
+    await button(c,"Change my line").waitFor()
+  })
+
   test(engine.name()+" nearby · refused connections keep the tab's approved seat for retries",{timeout:35000},async t=>{
     const {a,b,bridge}=await playing(t,engine)
     await b.reload()
