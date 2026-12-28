@@ -36,6 +36,7 @@ export interface Context {
   day: string // YYYY-MM-DD in the home's time zone
   week: string // Monday's day key
   startedAt: number
+  startedOn?: string // move-in day in the apartment's calendar
   mode: "local" | "paired"
   names: Pair<string>
   characters: Pair<Seat> // animal IDs (0 dog, 1 cat) by seat

@@ -7,6 +7,7 @@ import {finishGame, keep, own, remember, reward, shelf, spend, type Shelf} from 
 export interface Home {
   schema?: number
   startedAt: number
+  startedOn?: string
   mode: Context["mode"]
   zone: string
   names: Pair<string>
@@ -50,9 +51,9 @@ interface Furnish {
 }
 
 function context(h: Home, now: number): Context {
-  const {names,startedAt,mode,characters} = h
+  const {names,startedAt,startedOn,mode,characters} = h
   const {hearts,memories,stamps,week} = h.shelf
-  return {now,day:h.plan.day,week,names,characters,startedAt,mode,looks:h.plan.looks,hearts,stamps,memories}
+  return {now,day:h.plan.day,week,names,characters,startedAt,startedOn,mode,looks:h.plan.looks,hearts,stamps,memories}
 }
 
 function mutation(h: Home, now: number, module: string): Mutation {
@@ -90,7 +91,7 @@ export function homes(library: Library, furnishing: Furnish = {}) {
   function create(setup: Welcome, partner: string, mode: Home["mode"], now: number): Home {
     const day = dayAt(now,setup.zone)
     const home: Home = {
-      schema, startedAt:now, mode, zone:setup.zone, names:[setup.name,nickname(partner)],
+      schema, startedAt:now, startedOn:day, mode, zone:setup.zone, names:[setup.name,nickname(partner)],
       characters:[setup.character,other(setup.character)], plan:daily(day,setup.pick),
       post:postbox(), shelf:shelf(monday(day)), features:{},
     }
@@ -112,6 +113,7 @@ export function homes(library: Library, furnishing: Furnish = {}) {
     // Retain joint possessions. Private drafts, correspondence, in-flight games
     // and approvals belong to the original two accounts.
     h.startedAt = old.startedAt
+    h.startedOn = old.startedOn ?? dayAt(old.startedAt,old.zone)
     h.shelf.hearts = old.shelf.hearts
     h.shelf.credits = [...old.shelf.credits]
     if (h.shelf.week === old.shelf.week) h.shelf.stamps = [...old.shelf.stamps]
@@ -124,8 +126,9 @@ export function homes(library: Library, furnishing: Furnish = {}) {
 
   function tick(h: Home, now: number): boolean {
     check(h.schema === undefined || h.schema <= schema,"Update Snoodle to open this apartment.")
-    let changed = h.schema !== schema
+    let changed = h.schema !== schema || !h.startedOn
     h.schema = schema
+    h.startedOn ??= dayAt(h.startedAt,h.zone)
     const day = dayAt(now,h.zone)
     if (day > h.plan.day) {
       newDay(h.plan,day)
