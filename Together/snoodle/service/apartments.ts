@@ -4,6 +4,7 @@ import type {Home, Homes} from "../life/home.ts"
 import {archive} from "../life/shelf.ts"
 import {Database, digest, type Member} from "./database.ts"
 import {invitations} from "./invitations.ts"
+import {picture,sections} from "./sections.ts"
 
 export function apartments(db: Database, engine: Homes) {
   const keys = invitations(db)
@@ -63,12 +64,21 @@ export function apartments(db: Database, engine: Homes) {
     const member = db.member(uid)
     if (!member) return result
     const {home,seat} = member
-    const book = db.load(home)
+    const compact = record(request.parts)
+    const book = db.load(home, compact ? "catalog" : "all")
     if (engine.tick(book.state,now)) db.save(home,book)
     const unchanged = request.home === home && request.revision === book.revision
     result.apartment = {
       id:home, revision:book.revision, creations:book.state.shelf.personal[seat].length, help:!!member.help, canHelp:!!keys.partner(member).help,
-      screen:unchanged ? undefined : engine.project(book.state,seat,now),
+    }
+    const fetch = compact && request.home === home && typeof request.picture === "string"
+    if (!unchanged || fetch) {
+      const screen = engine.project(book.state,seat,now)
+      if (fetch) picture(db,result.apartment,screen,request.picture as string)
+      if (!unchanged) {
+        if (compact) sections(db,result.apartment,screen,request.home === home ? request.parts : {})
+        result.apartment.screen = screen
+      }
     }
     return result
   }

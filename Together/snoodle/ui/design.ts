@@ -66,9 +66,9 @@ export function scene(draft: Pick<Draft,"sofa"|"character">, alone: boolean, spo
     (top || '<span class="sn-brand">snoodle</span>')+spots+'</div>'
 }
 
-export function lineArt(lines: Stroke[]) {
+export function lineArt(lines: Stroke[], height = 650) {
   return lines.map(({color,width,points}) => {
-    const coords = points.map(([x,y]) => [Math.round(x*1000),Math.round(y*650)])
+    const coords = points.map(([x,y]) => [Math.round(x*1000),Math.round(y*height)])
     if (!coords.length) return ""
     const paint = safe(color)
     return coords.length === 1 ? E(coords[0][0],coords[0][1],width*500,paint) :

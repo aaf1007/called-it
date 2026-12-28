@@ -1,8 +1,33 @@
-import {check, record, Refusal, other} from "../core.ts"
-import type {Status, Invitation} from "../life/api.ts"
+import {check, record, Refusal, other, type Stroke} from "../core.ts"
+import type {Apartment,Status,Invitation} from "../life/api.ts"
 import {workingCopy, type Homes, type Screen} from "../life/home.ts"
 import {welcome} from "../life/setup.ts"
 import {nonce, Offline, SignInNeeded, type StoragePort, type Pending} from "./device.ts"
+
+function restoreParts(next:Apartment, previous:Apartment, screen:Screen) {
+  const {parts} = next
+  if (!next.screen) {
+    next.parts = previous.parts
+    return
+  }
+  if (!parts || next.screen.seat !== screen.seat) return
+  for (const [key,id] of Object.entries(parts)) {
+    if (previous.parts?.[key] !== id) continue
+    if (key === "letters") next.screen.inbox.letters = screen.inbox.letters
+    if (key === "memories") next.screen.memories = screen.memories
+    if (key.startsWith("activity/")) {
+      const name = key.slice(9)
+      next.screen.features[name] = screen.features[name]
+    }
+  }
+}
+
+interface Sync {
+  pending?: Pending
+  history?: boolean
+  deferRender?: boolean
+  picture?: string
+}
 
 export class Session {
   private storage: StoragePort
@@ -10,6 +35,7 @@ export class Session {
   private tasks: Promise<unknown> = Promise.resolve()
   private skew = 0
   private sample = {time:0,duration:Infinity}
+  private ink = new Map<string,Stroke[] | null | undefined>()
   status?: Status
   screen?: Screen
   problem?: Error
@@ -77,12 +103,13 @@ export class Session {
   }
   switchSeat() { return this.queue(() => this.offline(undefined,true)) }
 
-  private async remote(pending?: Pending, history = false, deferRender = false): Promise<boolean> {
+  private async remote({pending,history = false,deferRender,picture}: Sync): Promise<boolean> {
     const data = this.storage.data
     const prior = this.status
     const sent = Date.now()
     const status = await this.storage.api<Status>("sync",{
-      id:pending?.id,command:pending?.command,history,
+      id:pending?.id,command:pending?.command,history,picture,
+      parts:this.screen ? prior?.apartment?.parts ?? {} : {},
       home:prior?.apartment?.id,revision:this.screen ? prior?.apartment?.revision : undefined,
     })
     const received = Date.now()
@@ -101,7 +128,13 @@ export class Session {
     const update = changed || !!this.problem || !!status.apartment?.screen || history ||
       prior?.apartment?.help !== status.apartment?.help || prior?.apartment?.canHelp !== status.apartment?.canHelp ||
       prior?.archives !== status.archives || JSON.stringify(prior?.invitation) !== JSON.stringify(status.invitation)
-    if (changed) this.screen = undefined
+    if (changed) {
+      this.screen = undefined
+      this.ink.clear()
+    } else if (this.screen && status.apartment && prior?.apartment) {
+      restoreParts(status.apartment,prior.apartment,this.screen)
+      if (picture) this.ink.set(picture,status.apartment.picture?.ink ?? null)
+    }
     this.problem = undefined
     this.status = status
     if (status.apartment) {
@@ -124,14 +157,34 @@ export class Session {
       try { await this.storage.save() }
       catch { this.onWarning(new Refusal("Your change reached Snoodle. Free some storage to save it on this phone.")) }
     }
-    if (update && !deferRender) this.onChange()
+    if ((update || picture) && !deferRender) this.onChange()
     return update
+  }
+
+  // Keep only the last few opened pages in memory and discard them whenever
+  // the identity, link, or connection changes.
+  drawing(id:string): Stroke[] | undefined | null {
+    if (this.ink.has(id)) return this.ink.get(id)
+    const origin = this.home
+    if (!origin || this.local) return null
+    if (this.ink.size >= 4) this.ink.delete(this.ink.keys().next().value!)
+    this.ink.set(id,undefined)
+    void this.queue(async () => {
+      if (origin !== this.home || !this.screen) return
+      try { await this.remote({picture:id}) }
+      catch (error) {
+        this.ink.set(id,null)
+        this.fail(error)
+      }
+    }).catch(this.onWarning)
+    return undefined
   }
 
   private fail(error: unknown) {
     if (error instanceof Offline || error instanceof SignInNeeded) {
       this.problem = error
       this.screen = undefined
+      this.ink.clear()
       if (error instanceof SignInNeeded) this.status = undefined
       else if (this.status?.apartment) delete this.status.apartment.screen
       this.onChange()
@@ -146,7 +199,7 @@ export class Session {
       await this.storage.save()
       return false
     }
-    try { await this.remote(pending); return true }
+    try { await this.remote({pending}); return true }
     catch (error) {
       if (error instanceof Refusal) {
         delete data.pending
@@ -162,7 +215,7 @@ export class Session {
       if (!this.storage.signed) return
       try {
         const pending = this.storage.data.pending
-        const render = await this.remote(undefined,history,!!pending)
+        const render = await this.remote({history,deferRender:!!pending})
         if (!pending) return
         // A reconnect can discover a completed unlink, but it must never start
         // one. Confirming access also requires a fresh decision after a loss.
@@ -233,6 +286,7 @@ export class Session {
           data.local && key.startsWith(data.local.id + "/")))
       }
       this.screen = undefined
+      this.ink.clear()
       this.problem = undefined
       this.status = undefined
       await this.storage.save()

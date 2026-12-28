@@ -1,4 +1,4 @@
-import type {Pair} from "../core.ts"
+import type {Pair, Stroke} from "../core.ts"
 import type {Access} from "./setup.ts"
 import type {Screen} from "./home.ts"
 import type {Archive} from "./shelf.ts"
@@ -26,6 +26,8 @@ export interface Apartment {
   help: boolean
   canHelp: boolean
   creations: number
+  parts?: Record<string,string>
+  picture?: {id:string,ink:Stroke[]}
   screen?: Screen
 }
 export interface Status {

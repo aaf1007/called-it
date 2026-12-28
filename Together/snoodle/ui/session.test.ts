@@ -132,3 +132,34 @@ test("a more recent note draft survives sending and an interrupted read never er
   assert.equal(first.home,undefined)
   assert.equal(phone.data.preferences[home+"/0"],undefined)
 })
+
+test("a phone merges unchanged lists, loads an older drawing and discards it on unlink", async t => {
+  const db = new Database(":memory:")
+  t.after(() => db.close())
+  const engine = homes({})
+  const api = apartments(db,engine)
+  const state = engine.create(draft,"Jo","paired",Date.now())
+  const art = {kind:"doodle",drawing:[{color:"#666666",width:0.02,points:[[0.5,0.5]]}]}
+  engine.apply(state,0,{area:"mail",action:{type:"write",item:art}},Date.now())
+  const home = db.open(state,"a","b")
+  const phone: StoragePort = {data:disk(),signed:true,async save(){},
+    async api<T>(_:string,payload:object) {
+      return JSON.parse(JSON.stringify(api.request("a",payload,Date.now()))) as T
+    }}
+  const client = new Session(phone,engine)
+  await client.refresh()
+  const item = client.screen!.inbox.letters[0].item!
+  const key = item.picture!
+  assert.ok(key)
+  assert.equal(item.drawing,undefined)
+  await client.refresh()
+  assert.equal(await client.send("mail",{type:"hug"}),true)
+  assert.equal(client.screen!.inbox.letters[0].item,item)
+  assert.equal(client.drawing(key),undefined)
+  await client.refresh()
+  assert.deepEqual(client.drawing(key),art.drawing)
+  api.request("b",{id:"unique-unlink-request",command:{type:"unlink",home}},Date.now())
+  await client.refresh()
+  assert.equal(client.screen,undefined)
+  assert.equal(client.drawing(key),null)
+})

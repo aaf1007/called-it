@@ -86,7 +86,7 @@ export const notes:Mount = (root,ui,detail) => {
       (letter.loved ? "Heart sent!" : "Only tapping the heart sends a reaction.")
     return header("Envelope") + '<section class="sn-body sn-center" data-kind="note">'+
       '<div class="sn-chip">'+(fromYou?"For ":"From ")+safe(partner)+" · "+dateLabel(letter.at)+"</div>"+
-      paper(letter.item)+"<p>"+heart+"</p><footer class=\"sn-footer\">"+
+      paper(letter.item,session)+"<p>"+heart+"</p><footer class=\"sn-footer\">"+
       (!fromYou && !letter.loved ? button("heart",art("heart")+"Send a heart","sn-primary heart-back"):"")+
       secondary(fromYou?"back":"compose",fromYou?"Done":"Write back")+"</footer></section>"
   }
@@ -109,7 +109,7 @@ export const notes:Mount = (root,ui,detail) => {
       body = title(folders[folder][0])+(rows.length?rows.join(""):"<p>Make your first one together.</p>")+
         primary(["compose","gift","question","games"][folder],["Write a note","Hide a surprise","Today’s question","Choose a game"][folder])
     } else if(page==="memory" && message) {
-      body = paper(message)+secondary("keep","Review keepsakes")
+      body = paper(message,session)+secondary("keep","Review keepsakes")
     } else if (page==="compose") {
       body = art("mail","sn-stamp")+title("A note for "+partner,"What would make them smile today?")+
         '<textarea name="letter" aria-label="Your note" rows="6" maxlength="500" placeholder="I was just thinking…">'+

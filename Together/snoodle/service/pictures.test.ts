@@ -74,3 +74,59 @@ test("legacy drawings migrate on save without changing who can see a sealed deli
   assert.deepEqual(rooms.request("a",{},12).apartment!.screen!.inbox.letters[0].item,page(9))
   assert.ok(db.load(id,"catalog").state.post.letters[0].item.picture)
 })
+
+test("thirty framed and mailed doodles stay out of the next live update", t => {
+  const db = new Database(":memory:")
+  t.after(() => db.close())
+  const state = engine.create(start,"Taylor","paired",10)
+  for (let n=0;n<30;n++) {
+    remember(state.shelf,10+n,"page"+n,page(n))
+    deliver(state.post,0,page(n),10+n,state.plan.day)
+  }
+  const home = db.open(state,"a","b")
+  const rooms = apartments(db,engine)
+  const big = rooms.request("a",{},41)
+  const first = rooms.request("a",{parts:{}},41).apartment!
+  const {parts,revision} = first
+  const request = {home,parts,revision}
+  assert.deepEqual(first.screen!.memories[0].drawing,page(29).drawing)
+  assert.equal(first.screen!.memories[29].drawing,undefined)
+  const id = first.screen!.memories[29].picture!
+  const sizes = (data:unknown) => Buffer.byteLength(JSON.stringify(data))
+  const album = db.get<{n:number}>("SELECT length(body) n FROM apartments WHERE id=?",home)!.n
+  assert.ok(album < 25_000)
+  assert.ok(sizes(first) < sizes(big)/15)
+  const again = rooms.request("a",{...request,picture:id},42)
+  assert.deepEqual(again.apartment!.picture?.ink,page(0).drawing)
+  assert.equal(again.apartment?.screen,undefined)
+  const change = rooms.request("a",{...request,id:token(),command:{type:"act",home,
+    command:{area:"mail",action:{type:"hug"}}}},43)
+  assert.deepEqual(change.apartment!.parts,parts)
+  assert.equal(change.apartment!.screen!.memories.length,0)
+  assert.equal(change.apartment!.screen!.inbox.letters.length,0)
+  assert.ok(sizes(change) < 2200)
+  t.diagnostic(JSON.stringify({full:sizes(big),first:sizes(first),update:sizes(change),album}))
+})
+
+test("looking up someone else's private drawing always checks the current projection", t => {
+  const db = new Database(":memory:")
+  t.after(() => db.close())
+  const state = engine.create(start,"Taylor","paired",10)
+  const id = deliver(state.post,0,page(37),10,state.plan.day)
+  const home = db.open(state,"a","b")
+  const rooms = apartments(db,engine)
+  const author = rooms.request("a",{parts:{}},10).apartment!
+  const picture = author.screen!.inbox.letters[0].item!.picture
+  const lookup = {home,parts:author.parts,picture}
+  const recipient = rooms.request("b",lookup,11)
+  assert.doesNotMatch(JSON.stringify(recipient),/points|picture|ink/)
+  assert.equal(recipient.apartment!.screen!.inbox.letters[0].item,undefined)
+  assert.deepEqual(rooms.request("a",lookup,12).apartment!.picture?.ink,page(37).drawing)
+  const opened = rooms.request("b",{...lookup,id:token(),command:{type:"act",home,
+    command:{area:"mail",action:{type:"open",id}}}},13)
+  assert.deepEqual(opened.apartment!.picture?.ink,page(37).drawing)
+  rooms.request("a",{id:token(),command:{type:"unlink",home}},14)
+  assert.equal(rooms.request("b",lookup,15).apartment,undefined)
+  db.open(engine.create(start,"Robin","paired",16),"b","c")
+  assert.doesNotMatch(JSON.stringify(rooms.request("b",lookup,17)),/points|picture|ink/)
+})
