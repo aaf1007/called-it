@@ -46,6 +46,9 @@ export interface State extends Paper {
   invitationNumber: number
   framedCount: number
   sent: Pair<boolean>
+  // The artwork already lives in Keepsakes. Only remember who has yet to see it.
+  reveal?: { seat: Seat; paper: number }
+  claimed?: boolean
 }
 
 export interface View extends Paper {
@@ -63,6 +66,8 @@ export interface View extends Paper {
   sent: boolean
   room: number
   marksLeft: number
+  waitingPicture?: number
+  claimed?: boolean
 }
 
 // Reserve space independently so a long first turn can never crowd the second person off the paper.
@@ -276,10 +281,28 @@ function finishSession(state: State, actor: Seat, type: "pass" | "leave" | "fram
   state.redo = [[], []]
   state.hint = ""
   state.resumed = type === "leave"
+  delete state.claimed
   state.phase = type === "frame" ? "framed" : "turn"
   state.turn = partner
   state.session++
-  if (type === "frame") remember(state, context)
+  if (type === "frame") {
+    remember(state, context)
+    state.reveal = { seat: partner, paper: state.paper }
+  }
+}
+
+function takePaper(state: State, actor: Seat, context: Mutation): void {
+  check(context.mode === "paired" && state.phase === "turn" && actor !== state.turn && !state.invite)
+  // An untouched paper can change hands once. Never steal an unfinished line,
+  // a private undo history or a handoff back from the person who requested it.
+  check(!state.claimed && !state.current.length && !state.active.some(Boolean) &&
+    !state.redo.some(lines => lines.length) && !onFridge(state) && !state.resumed,
+    "Your partner has this turn. Leave a hint or invite them to draw together.")
+  check(!state.fixed.length || state.fixed.at(-1)?.by === actor)
+  state.turn = actor
+  state.claimed = true
+  state.hint = ""
+  state.session++
 }
 
 export const feature: Feature<State, View> = {
@@ -291,6 +314,12 @@ export const feature: Feature<State, View> = {
       "The paper changed. Take another look.",
     )
     switch (action.type) {
+      case "take":
+        return takePaper(state, actor, context)
+      case "review":
+        check(state.reveal?.seat === actor && state.reveal.paper === action.paper)
+        delete state.reveal
+        return
       case "invite":
       case "join":
       case "decline":
@@ -309,9 +338,12 @@ export const feature: Feature<State, View> = {
         check(onFridge(state) && !state.sent[actor] && (state.phase === "framed" || !mayDraw(state, actor)))
         context.deliver(actor, creation(ink(state.fixed), "Our doodle"))
         state.sent[actor] = true
+        if (state.reveal?.seat === actor && state.reveal.paper === state.paper) delete state.reveal
         return
       case "another":
         check(state.phase === "framed")
+        if (state.reveal?.seat === actor) delete state.reveal
+        delete state.claimed
         Object.assign(state, blank(actor, state.paper + 1, state.session + 1))
         return
       default:
@@ -339,6 +371,8 @@ export const feature: Feature<State, View> = {
     const openLineId = state.active[seat]?.id
     const active = (by: Seat) => (by === seat || state.phase === "live" ? (state.active[by]?.stroke ?? null) : null)
     return {
+      ...(state.reveal?.seat === seat ? {waitingPicture:state.reveal.paper} : {}),
+      ...(state.claimed ? {claimed:true} : {}),
       paper: state.paper,
       session: state.session,
       phase: state.phase,

@@ -133,6 +133,7 @@ function tray(s: Screen, hint: string | null): string {
           ? '<p class="receipt" role="status">Sent in a sealed envelope</p>'
           : button("send", art("mail") + "Send to " + name, "primary")
       }
+      ${view.waitingPicture === view.paper ? button("seen", "Back to Play") : ""}
       ${finished ? button("another", "Draw another", view.sent ? "primary" : "minor") :
         s.mode === "local" ? button("handoff", "Pass to " + name) : button("invite", "Draw together")}`
   }
@@ -147,10 +148,26 @@ function tray(s: Screen, hint: string | null): string {
   const action = s.mode === "local"
     ? button("handoff", "Pass to " + name, "primary")
     : button("invite", "Draw together", "primary")
+  const take = s.mode === "paired" && !view.claimed && !view.resumed
+    ? button("take", view.drawing.length ? "Take back the paper if untouched" : "Go first if the paper is blank")
+    : ""
   return `<div class="caption">${view.drawing.length ? "Taking turns" : "Doodle together"}</div>
     <h1>${title}</h1><p>${text}</p>${action}
     <div class="tray-actions">${button("hint", view.hint ? "Edit hint" : "Leave a hint")}
-      ${view.canFrame ? button("frame", "Hang it on the fridge") : ""}</div>`
+      ${view.canFrame ? button("frame", "Hang it on the fridge") : ""}</div>${take}`
+}
+
+export function previousPicture(s: Screen): string {
+  const id = "doodle/doodle-" + s.view.waitingPicture
+  const ink = s.memories.find(memory => memory.id === id)?.drawing
+  const partner = other(s.seat)
+  const caption = safe(s.names[partner]) + " started another drawing. This one is saved in Keepsakes."
+  return `<section class="kitchen framed">
+    ${refrigerator(s.characters[partner], lines(ink ?? []), true, looks(s))}
+    <header><span class="sn-wordmark">snoodle</span><span class="tag">${art("heart")}On our fridge</span></header>
+  </section>
+  <div class="tray" data-kind="done"><h1>Made by both of you</h1><p>${caption}</p>
+    ${button("review", "See the new paper", "primary")}</div>`
 }
 
 export function fridge(s: Screen, hint: string | null): string {

@@ -117,6 +117,10 @@ test("live ink appears before pen lift, supports undo and redo, and frames on bo
   // The frame follows the newest finished picture, never the draft in progress.
   await Promise.all([tap(mia, "back", "doodle"), tap(sam, "back", "doodle")])
   await press(mia, "Draw another", "Add a cat", "Pass to Sam")
+  await expect(sam.locator(".print path[d]").filter({visible:true}).first()).toBeVisible()
+  await expect(sam.locator(`.print path[d="${stroke}"]`)).toHaveCount(1)
+  await expect(sam.getByText(/Mia started another drawing/)).toBeVisible()
+  await press(sam, "See the new paper")
   await press(sam, "Add face", "Pass to Mia")
   await expect(button(mia, "Hang it on the fridge")).toBeEnabled()
   const next = await mia.locator(".ink path").count()
@@ -125,6 +129,24 @@ test("live ink appears before pen lift, supports undo and redo, and frames on bo
   await expect(wall).toHaveAttribute("d", stroke)
   await press(mia, "Hang it on the fridge")
   await expect(wall).toHaveCount(next)
+})
+
+test("the second person can start untouched paper and revisit a framed sketch after a new one starts", async ({page:mia,sam}) => {
+  await tap(sam,"play","doodle")
+  await press(sam,"Go first if the paper is blank","Add a cat","Pass to Mia")
+  await tap(mia,"play","doodle")
+  await press(mia,"Add face","Hang it on the fridge","Draw another","Add a cat")
+  await expect(sam.getByText(/Mia started another drawing/)).toBeVisible()
+  await sam.reload()
+  await tap(sam,"play","doodle")
+  const printed = sam.locator(".print path")
+  expect(await printed.count()).toBeGreaterThan(1)
+  await press(sam,"See the new paper")
+  await expect(sam.getByText("Mia goes first")).toBeVisible()
+  await press(sam,"Go first if the paper is blank")
+  await expect(sam.getByText(/Your partner has this turn/)).toBeVisible()
+  await press(mia,"Pass to Sam")
+  await expect(button(sam,"Add face")).toBeVisible()
 })
 
 async function vote(phone: Page, picks: number[]) {

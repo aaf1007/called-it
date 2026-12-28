@@ -2,7 +2,7 @@ import { other, type Client, type Mounted } from "../core.ts"
 import { drawingTip, lines } from "./artwork.ts"
 import type { Point } from "./ink.ts"
 import { penQueue } from "./pen.ts"
-import { controls, desk, fridge, invitation, prompt } from "./screens.ts"
+import { controls, desk, fridge, invitation, previousPicture, prompt } from "./screens.ts"
 import type { View } from "./server.ts"
 import "./doodle.css"
 
@@ -82,10 +82,18 @@ export function mount(root: HTMLElement, client: Client<View>): Mounted {
       root.scrollTop = 0
     }
     if (v.invite || confirmation !== v.revision) confirmation = null
+    if (v.waitingPicture !== undefined && v.waitingPicture < v.paper) {
+      const key = "reveal-" + v.waitingPicture
+      if (key !== layoutKey) {
+        layoutKey = key
+        container.innerHTML = previousPicture(s)
+      }
+      return
+    }
     const studio = v.phase === "live" || (v.phase === "turn" && v.turn === seat)
     const signature = [s.names, s.characters, s.looks, session, seat]
     if (!studio) {
-      const key = JSON.stringify([...signature, v.invite, hint !== null, v.hint, v.sent, v.onFridge])
+      const key = JSON.stringify([...signature, v.invite, hint !== null, v.hint, v.sent, v.onFridge, v.waitingPicture])
       if (key !== layoutKey) {
         layoutKey = key
         container.innerHTML = fridge(s, hint)
@@ -175,6 +183,7 @@ export function mount(root: HTMLElement, client: Client<View>): Mounted {
       confirmation = null
       if (type === "hint") hint = null
       if (type === "frame") client.haptic("win")
+      if (type === "review") root.scrollTop = 0
       if (type === "send") client.toast("Sent in a sealed envelope.")
       if (mode === "local" && ["pass", "leave", "invite"].includes(type)) client.handoff()
     } finally {
@@ -228,6 +237,13 @@ export function mount(root: HTMLElement, client: Client<View>): Mounted {
       case "stamp":
         void send("stamp", { stamp: v.stamp })
         return
+      case "review":
+      case "seen":
+        void send("review", { paper: v.waitingPicture }).then(() => {
+          if (action === "seen" && !destroyed && !client.current.view.waitingPicture) client.back()
+        })
+        return
+      case "take":
       case "undo":
       case "redo":
       case "pass":
