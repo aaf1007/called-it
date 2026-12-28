@@ -87,3 +87,22 @@ npm run test:relay
 ```
 
 The browser tests use isolated local profiles and test services. The Wi-Fi smoke tests use loopback and decoded QR images. Before distribution, repeat the camera scan and reconnect on two devices, test the router and Mac firewall, lock and unlock both phones, verify widget refresh, and check provider sign-in, deletion, app links and recovery on a provisioned build.
+
+### Test a simulator room with a WebKit guest
+
+Open **Play nearby** on the iPhone Simulator, create a room and save a screenshot of the QR code in a private temporary folder. From `Together`, use the path of the screenshot for `SNOODLE_HOST_QR`.
+
+```sh
+SNOODLE_HOST_QR=/path/to/first.png node --test snoodle/nearby/device.test.mjs
+```
+
+Compare the code printed in Terminal with the one on the simulator. Approve the matching guest and follow the prompts for Word Bloom. The test saves a word, reloads the guest and checks the score. Close the room for both players to finish.
+
+For lost-tab recovery, create a new room and replace the first screenshot. Use an unused path for the second screenshot.
+
+```sh
+SNOODLE_HOST_QR=/path/to/first.png SNOODLE_REISSUED_QR=/path/to/second.png \
+  node --test snoodle/nearby/device.test.mjs
+```
+
+Approve the guest after comparing codes and open Plot Twist on the host. The guest writes a private draft, reloads and closes its tab. Choose **Invite again** and **Create new code**, then save the new QR screenshot at the second path. Compare codes again before approving. The replacement tab must recover the draft and seal it. Close the room for both players, then delete the two screenshots and any transcript containing a code. Each run exercises one scenario and skips the other.
