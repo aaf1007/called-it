@@ -39,7 +39,8 @@ function world(t: TestContext, access = "ask") {
     }
     return get("a").apartment!.id
   }
-  return {get,peek,widget,add,restart,offer,key,request,join,now}
+  const review = (uid:string,home:string) => server.request(uid,{review:home},now)
+  return {get,peek,widget,add,restart,offer,key,request,join,now,review}
 }
 
 for (const [mode,days] of [["instant",1],["ask",7]] as const) {
@@ -189,4 +190,30 @@ test("partner-assisted return requires opt-in, a verified new identity, approval
   assert.equal(get("b").apartment,undefined)
   assert.equal(widget("b",home),null)
   assert.throws(() => get("new",confirm),Refusal)
+})
+
+test("review lists personal pages only for their author and only inside the current home", t => {
+  const {get,join,offer,review,now} = world(t)
+  const home = join()
+  assert.equal(get("a").apartment!.review,undefined)
+  assert.equal(review("a",offer.id).apartment!.review,undefined)
+  assert.deepEqual(review("a",home).apartment!.review,[{title:"secret sunrise",at:now}])
+  const guest = review("b",home)
+  assert.deepEqual(guest.apartment!.review,[])
+  assert.doesNotMatch(JSON.stringify(guest),/secret sunrise/)
+  assert.equal(review("c",home).apartment,undefined)
+})
+
+test("the original account can stop a replacement before any request or approval", t => {
+  const {get,join,request} = world(t)
+  const home = join()
+  get("b",{type:"consent",home,value:true})
+  const link = get("a",{type:"help",home}).invitation!
+  const original = get("b")
+  assert.equal(original.apartment!.recovery,link.id)
+  assert.equal(original.invitation,undefined)
+  assert.ok(!JSON.stringify(original).includes(link.key!))
+  get("b",{type:"consent",home,value:false})
+  assert.equal(get("b").apartment!.recovery,undefined)
+  assert.throws(()=>get("new",{...request,key:link.key}),Refusal)
 })

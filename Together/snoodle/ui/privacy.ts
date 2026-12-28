@@ -14,7 +14,8 @@ function archived(history:PrivateArchive[], inspect:string) {
       "<h2>"+heading+"</h2>"+list.map((item,i)=>{
         const key = home+"-"+type+i
         if (key === inspect) selected = item
-        return row("item/"+key,itemIcon(item),item.title,item.drawing?"Drawing":"Read privately","note")
+        const preview = item.kind==="note" ? item.text?.slice(0,64) : undefined
+        return row("item/"+key,itemIcon(item),item.title,preview || (item.drawing?"Drawing":"Read privately"),"note")
       }).join("") : ""
     return '<b class="sn-chip">'+dateLabel(closed)+'</b>'+
       (entries("Yours",items.personal.map(p=>p.item),"p")+entries("Kept together",items.together,"t") ||
@@ -49,11 +50,18 @@ export const keepsakes:Mount = (root,ui,detail) => {
     const owned = account?.apartment?.creations ?? 0
     const personal = owned+" of your own creations"
     const together = count+" shared "+(count===1?"memory":"memories")
+    const entries = (name:string,items:{title:string,at:number}[]) => !items.length ? "" :
+      '<div class="archive-review"><h3>'+name+'</h3><ul>'+items.map(item=>
+        '<li>'+safe(item.title)+'<small>'+dateLabel(item.at)+'</small></li>').join("")+"</ul></div>"
     let body:string
     if (confirm) body=art("home","sn-stamp")+title("Unlink this apartment?",
       "Both of you lose access to this apartment, partner widgets, invites and recovery. You can’t undo this.")+
       '<section class="sn-paper sn-stack"><h2>If you leave now</h2><p>'+personal+" and "+together+
-      " will go to your private archive.</p></section><p>Shared copies use both people’s latest choices at the moment you leave. You don’t need to wait for an answer.</p>"+
+      " will go to your private archive.</p>"+
+      entries("Your own work",account?.apartment?.review ?? [])+
+      entries("Kept together",s.memories.filter(m=>m.kept.every(Boolean)))+
+      entries("No shared copy",s.memories.filter(m=>!m.kept.every(Boolean)))+
+      "</section><p>Messages from your partner stay with them. Shared copies use both people’s latest choices when you leave. You don’t need to wait for an answer.</p>"+
       '<footer class="sn-footer sn-danger">'+primary("unlink","Unlink now")+secondary("stay","Stay together")+"</footer>"
     else if (selected) {
       const kept = selected.kept[s.seat]
@@ -77,12 +85,12 @@ export const keepsakes:Mount = (root,ui,detail) => {
   const go = () => {draw();root.scrollTop=0}
   return mounted(root,draw,async id => {
     if (id==="back" || id==="stay") {
-      if (confirm || inspect) {inspect="";confirm=false;return go()}
+      if (confirm || inspect) {session.endReview();inspect="";confirm=false;return go()}
       return ui.back()
     }
     if (id.startsWith("item/")) {inspect=id.slice(5);return go()}
     if (id==="history") {await session.refresh(true);return ui.open("keepsakes","archive")}
-    if (id==="leave") {confirm=true;return go()}
+    if (id==="leave") {await session.review();confirm=true;return go()}
     if (id==="unlink" && confirm && session.home) {
       await session.command({type:"unlink",home:session.home})
       ui.toast("Unlinked. Your private archive is ready.")
@@ -99,7 +107,7 @@ export const keepsakes:Mount = (root,ui,detail) => {
       }
     } else version=item.version
     go()
-  },ui.warning)
+  },ui.warning,()=>session.endReview())
 }
 
 export const settings:Mount = (root,ui,detail) => {
@@ -122,7 +130,8 @@ export const settings:Mount = (root,ui,detail) => {
       if (invite) body = keyPage(invite,device.origin,device.native)
       else {
         body = title("Partner help","Your own Apple or email sign-in restores your apartment and inbox. If you lose it, you can let your partner help a new account move in.")+
-          '<p>You both confirm the switch. Your old messages and drafts stay with your original account. The new pairing keeps your pet and furniture.</p>'+
+          '<p>After both confirmations, you keep your pet and furniture. Both inboxes and date plans start empty. Each original account keeps its own creations and only the memories you both saved.</p>'+
+          (account.recovery ? '<strong>There’s an active recovery key for your account. Turn help off to cancel it.</strong>' : "")+
           button("consent","Allow "+safe(partner)+" to help me<span>"+(account.help?"On":"Off")+"</span>","privacy-toggle","",pressed(account.help))+
           (account.canHelp ? primary("help","Help "+partner+" return") : "<p>"+safe(partner)+" hasn’t enabled your help.</p>")
       }

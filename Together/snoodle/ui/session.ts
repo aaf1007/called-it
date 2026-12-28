@@ -27,6 +27,7 @@ interface Sync {
   history?: boolean
   deferRender?: boolean
   picture?: string
+  review?: boolean
 }
 
 export class Session {
@@ -103,12 +104,14 @@ export class Session {
   }
   switchSeat() { return this.queue(() => this.offline(undefined,true)) }
 
-  private async remote({pending,history = false,deferRender,picture}: Sync): Promise<boolean> {
+  private async remote({pending,history = false,deferRender,picture,review}: Sync): Promise<boolean> {
     const data = this.storage.data
     const prior = this.status
     const sent = Date.now()
     const status = await this.storage.api<Status>("sync",{
       id:pending?.id,command:pending?.command,history,picture,
+      review:review || prior?.apartment?.review ? prior?.apartment?.id : undefined,
+      reviewRevision:prior?.apartment?.review ? prior.apartment.revision : undefined,
       parts:this.screen ? prior?.apartment?.parts ?? {} : {},
       home:prior?.apartment?.id,revision:this.screen ? prior?.apartment?.revision : undefined,
     })
@@ -127,12 +130,14 @@ export class Session {
     if (prior?.account === status.account && status.archives === prior.archives) status.history ??= prior.history
     const update = changed || !!this.problem || !!status.apartment?.screen || history ||
       prior?.apartment?.help !== status.apartment?.help || prior?.apartment?.canHelp !== status.apartment?.canHelp ||
+      prior?.apartment?.recovery !== status.apartment?.recovery ||
       prior?.archives !== status.archives || JSON.stringify(prior?.invitation) !== JSON.stringify(status.invitation)
     if (changed) {
       this.screen = undefined
       this.ink.clear()
     } else if (this.screen && status.apartment && prior?.apartment) {
       restoreParts(status.apartment,prior.apartment,this.screen)
+      if (status.apartment.revision === prior.apartment.revision) status.apartment.review ??= prior.apartment.review
       if (picture) this.ink.set(picture,status.apartment.picture?.ink ?? null)
     }
     this.problem = undefined
@@ -159,6 +164,19 @@ export class Session {
     }
     if ((update || picture) && !deferRender) this.onChange()
     return update
+  }
+
+  review(): Promise<void> {
+    const home = this.home
+    return this.queue(async () => {
+      check(home && home === this.home && !this.local)
+      try { await this.remote({review:true}) }
+      catch (error) { this.fail(error) }
+      check(home === this.home && this.status?.apartment?.review,"Your apartment has changed.")
+    })
+  }
+  endReview() {
+    if (this.status?.apartment) delete this.status.apartment.review
   }
 
   // Keep only the last few opened pages in memory and discard them whenever

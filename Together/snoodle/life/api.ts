@@ -25,6 +25,8 @@ export interface Apartment {
   revision: number
   help: boolean
   canHelp: boolean
+  recovery?: string
+  review?: {title:string, at:number}[]
   creations: number
   parts?: Record<string,string>
   picture?: {id:string,ink:Stroke[]}

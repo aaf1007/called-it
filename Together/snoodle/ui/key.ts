@@ -54,9 +54,13 @@ export function keyPage(t:Invitation,origin:string,native:boolean) {
       "Compare these stickers in a conversation. Only continue if you know who’s on the other phone."
     const first = host && !t.approved ? primary("approve", recovery ? "Approve new account" : "Let them in") :
       !host && t.approved ? primary("confirm","Confirm new account") : ""
+    const reset = recovery ? '<section class="sn-paper"><h2>What changes for both of you</h2>'+
+      '<p>Your pet, furniture, outfits and hearts move with you. Your inboxes, scheduled dates and unfinished games start empty.</p>'+
+      '<p>Each original account keeps its own work and only the memories you both chose to keep. Messages from your partner won’t be copied.</p>'+
+      (host ? secondary("keepsakes","Review keepsakes") : "")+'</section>' : ""
     return '<b class="sn-chip">'+(recovery?"Partner help":"Spare key")+"</b>"+title(heading,warning)+
       '<div class="key-pair">'+t.stickers.map(i => '<span>'+art(stickers[i][0])+safe(stickers[i][1])+'</span>').join("")+
-      '</div><small>Expires '+safe(expires)+'</small><footer class="sn-footer">'+first+
+      '</div><small>Expires '+safe(expires)+'</small>'+reset+'<footer class="sn-footer">'+first+
       (host ? secondary("cancel",t.approved?"Cancel switch":"Decline request") : secondary("withdraw","Withdraw request"))+
       "</footer>"
   }

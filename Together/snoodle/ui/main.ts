@@ -30,6 +30,7 @@ let later=""
 let misses=0
 let lastHome=""
 let lastLink=""
+let acknowledgedRecovery=""
 let pollTimer=0
 
 function toast(text:string) {
@@ -74,6 +75,11 @@ function cover() {
     const name=session.local && s ? "Continue as "+s.names[s.seat] : "Continue"
     content=art("home","sn-stamp")+title("Welcome back")+trouble+
       primary("resume",name,moving)+(s && session.local ? secondary("swap","Switch partner"):"")
+  } else if(s && !session.local && session.status?.apartment?.recovery &&
+    acknowledgedRecovery!==session.status.apartment.recovery) {
+    content=art("mail","sn-stamp")+title("Was this you?",
+      "Your partner made a recovery key. If they approve a new account and that person confirms, this account will lose access to the apartment.")+
+      trouble+primary("stopHelp","Turn off partner help",moving)+secondary("aware","I asked for help")
   }
   app.inert=!!content
   if(content)notice.hidden=true
@@ -165,6 +171,8 @@ veil.onclick=async e=>{
   try {
     switch(target.dataset.sn){
       case "retry":case "resume":await resume();break
+      case "aware":acknowledgedRecovery=session.status?.apartment?.recovery ?? "";break
+      case "stopHelp":await session.command({type:"consent",home:session.home,value:false});break
       case "stay":swapping=false;break
       case "swap":handoff();break
       case "take":await session.switchSeat();swapping=false;privacy=false;break

@@ -68,8 +68,17 @@ export function apartments(db: Database, engine: Homes) {
     const book = db.load(home, compact ? "catalog" : "all")
     if (engine.tick(book.state,now)) db.save(home,book)
     const unchanged = request.home === home && request.revision === book.revision
+    const partner = keys.partner(member)
+    const recovery = member.help ? keys.pending(partner.uid,now) : undefined
     result.apartment = {
-      id:home, revision:book.revision, creations:book.state.shelf.personal[seat].length, help:!!member.help, canHelp:!!keys.partner(member).help,
+      id:home, revision:book.revision, creations:book.state.shelf.personal[seat].length,
+      help:!!member.help, canHelp:!!partner.help,
+      recovery:recovery?.kind==="recovery" && recovery.side==="owner" ? recovery.id : undefined,
+    }
+    if (request.review === home && (!unchanged || request.reviewRevision !== book.revision)) {
+      result.apartment.review = book.state.shelf.personal[seat].map(({item,at})=>({
+        at, title:item.kind==="note" && item.text ? item.text.slice(0,64) : item.title,
+      }))
     }
     const fetch = compact && request.home === home && typeof request.picture === "string"
     if (!unchanged || fetch) {
